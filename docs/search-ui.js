@@ -1,7 +1,21 @@
 /** キャスト名・別名・コメント本文のキーワード検索 */
 (function (global) {
+  function kanaToHiragana(s) {
+    return String(s || "").replace(/[\u30a1-\u30f6]/g, (ch) =>
+      String.fromCharCode(ch.charCodeAt(0) - 0x60)
+    );
+  }
+
   function normalize(q) {
-    return String(q || "").trim().toLowerCase();
+    let s = String(q || "").trim();
+    try {
+      s = s.normalize("NFKC");
+    } catch (_) {
+      /* ignore */
+    }
+    s = kanaToHiragana(s).toLowerCase();
+    s = s.replace(/\s+/g, " ");
+    return s;
   }
 
   function aliasesFor(data, name) {
@@ -99,10 +113,26 @@
   function bindSearchBox(input, onChange) {
     if (!input) return;
     let timer = null;
+    let composing = false;
     const fire = () => onChange(input.value || "");
-    input.addEventListener("input", () => {
+    const schedule = () => {
       clearTimeout(timer);
       timer = setTimeout(fire, 120);
+    };
+    input.addEventListener("compositionstart", () => {
+      composing = true;
+    });
+    input.addEventListener("compositionend", () => {
+      composing = false;
+      schedule();
+    });
+    input.addEventListener("input", () => {
+      if (composing) return;
+      schedule();
+    });
+    input.addEventListener("search", () => {
+      clearTimeout(timer);
+      fire();
     });
     input.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter") {

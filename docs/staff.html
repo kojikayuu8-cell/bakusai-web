@@ -63,6 +63,7 @@
         </label>
         <p class="search-hint" id="searchHint" hidden></p>
       </div>
+      <div id="staffCommentHits" class="staff-comment-hits" hidden></div>
       <div class="roster-all" id="rosterAll" aria-label="在籍キャスト一覧"></div>
     </section>
   </main>
@@ -71,8 +72,8 @@
     <p>公開情報のまとめページです。公式の写真・料金は店舗サイトで確認してください。</p>
   </footer>
 
-  <script src="shop.js"></script>
-  <script src="search-ui.js"></script>
+  <script src="/shop.js"></script>
+  <script src="/search-ui.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
 
@@ -184,14 +185,67 @@
       if (hint) {
         hint.hidden = !q.trim();
         hint.textContent = q.trim()
-          ? "コメント数を押すと爆サイ、カード本体で出勤表へ。"
+          ? "下にヒットコメント、続けて一致キャストを表示します。"
           : "";
+      }
+
+      const hitsBox = $("staffCommentHits");
+      if (hitsBox) {
+        hitsBox.innerHTML = "";
+        if (q.trim() && window.MitechoSearch) {
+          const hits = MitechoSearch.searchComments(data, q, 40);
+          hitsBox.hidden = false;
+          if (!hits.length) {
+            hitsBox.innerHTML = `<p class="empty">「${escapeHtml(
+              q.trim()
+            )}」に一致するコメントはありません。</p>`;
+          } else {
+            const head = document.createElement("div");
+            head.className = "staff-hits-head";
+            head.innerHTML = `<h3>ヒットコメント</h3><p>先頭 ${hits.length} 件（店舗内検索）</p>`;
+            hitsBox.appendChild(head);
+            for (const c of hits) {
+              const art = document.createElement("article");
+              art.className = "comment" + (c.thread_url ? " is-link" : "");
+              const cast = c.cast_name
+                ? `<span class="hit-cast">${escapeHtml(c.cast_name)}</span>`
+                : "";
+              const open = c.thread_url
+                ? `<a class="comment-open" href="${escapeAttr(
+                    c.thread_url
+                  )}" target="_blank" rel="noopener">爆サイで開く</a>`
+                : "";
+              art.innerHTML = `
+                <div class="meta">
+                  ${cast}
+                  <span>#${escapeHtml(String(c.res ?? "?"))}</span>
+                  <span>${escapeHtml(c.datetime || "")}</span>
+                  ${open}
+                </div>
+                <p class="body">${escapeHtml(c.body || "")}</p>
+              `;
+              if (c.thread_url) {
+                art.addEventListener("click", (e) => {
+                  if (e.target.closest("a")) return;
+                  window.open(c.thread_url, "_blank", "noopener");
+                });
+              }
+              hitsBox.appendChild(art);
+            }
+          }
+        } else {
+          hitsBox.hidden = true;
+        }
       }
 
       const root = $("rosterAll");
       root.innerHTML = "";
       if (!people.length) {
-        root.innerHTML = `<p class="empty">一致するキャストがありません。</p>`;
+        root.innerHTML = `<p class="empty">${
+          q.trim()
+            ? "一致する在籍キャストはいません（上のヒットコメントは店舗全体です）。"
+            : "一致するキャストがありません。"
+        }</p>`;
         return;
       }
       for (const p of people) {
