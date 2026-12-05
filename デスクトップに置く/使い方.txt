@@ -2,6 +2,6 @@
 あとはデスクトップのアイコンをダブルクリックするだけで nippori-heaven が開きます。
 
 公開URL:
-  https://nippori-heaven.delta-annzai.workers.dev/
+  https://nippori-heaven.nippori.workers.dev/
 在籍一覧:
-  https://nippori-heaven.delta-annzai.workers.dev/staff.html
+  https://nippori-heaven.nippori.workers.dev/staff.html
