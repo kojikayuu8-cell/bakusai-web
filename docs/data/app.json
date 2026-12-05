@@ -7,7 +7,7 @@
     "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON",
     "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/"
   },
-  "updated_at": "2026-12-05 10:15 JST",
+  "updated_at": "2026-12-05 10:17 JST",
   "note": "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。写真は公開サムネをリポジトリに同梱。爆サイは公開レスのキーワード一致のみ。ランキングは高評価−悪評（/rating_list/）があればそれを、無ければ本文の粗めキーワード極性で集計。",
   "aliases": {
     "みれ": [
@@ -2292,20 +2292,72 @@
       "score_method": "heuristic",
       "pos": 0,
       "neg": 0
+    },
+    {
+      "res": 754,
+      "datetime": "2025/09/14 07:36",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑨",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=12251734/",
+      "tid": "12251734",
+      "body": ">>752\nそれはあるとおもいます！\nみれちゃん・D表記だけどF！\nミツキちゃん・C表記→爆乳　　ちょっと前に表記かわってたかも。",
+      "quote": ">>751\n知らないけど偽乳の子は入れる前の表記にしてるような気がしなくもない",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 918,
+      "datetime": "2024/10/21 06:41",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑧",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=12125887/",
+      "tid": "12125887",
+      "body": ">>917\nさすがにHPみればわかるやろ",
+      "quote": ">>913\n何て名前でいるの？",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
     }
   ],
   "ranking": [
     {
       "name": "みれ",
-      "comment_count": 44,
+      "comment_count": 46,
       "pos": 10,
       "neg": 5,
-      "neu": 29,
+      "neu": 31,
       "net_score": 4,
       "good_votes": 0,
       "bad_votes": 0,
       "vote_scored": 0,
-      "heuristic_scored": 44,
+      "heuristic_scored": 46,
       "photo": "assets/photos/02_みれ.jpg",
       "age": "19",
       "rank": 1
