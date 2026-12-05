@@ -332,18 +332,35 @@ function renderCastSummary(summary, name) {
   el.setAttribute("aria-label", `${name}のコメント要約`);
   const tone = summaryTone(summary);
   const lead = summaryLeadText(summary);
+  const profile = summary.profile_points || [];
   const appeals = summary.appeal_points || summary.good_points || [];
   const cautions = summary.caution_points || summary.bad_points || [];
+  const hasEpisodes =
+    (summary.good_examples && summary.good_examples.length) ||
+    (summary.bad_examples && summary.bad_examples.length);
+  const count = Number(summary.comment_count || 0);
   el.innerHTML = `
     <div class="cast-summary-head">
       <div class="summary-kicker">
-        <h3>コメント要約</h3>
+        <h3>ひとこと要約</h3>
         <span class="summary-tone-pill">${escapeHtml(tone)}</span>
       </div>
-      <p class="summary-stats">${escapeHtml(String(summary.comment_count || 0))}件 · 良い ${escapeHtml(String(summary.pos || 0))} · 悪い ${escapeHtml(String(summary.neg || 0))} · 中立 ${escapeHtml(String(summary.neu || 0))}</p>
+      <p class="summary-stats">${
+        count
+          ? `${escapeHtml(String(count))}件 · 良い ${escapeHtml(String(summary.pos || 0))} · 悪い ${escapeHtml(String(summary.neg || 0))} · 中立 ${escapeHtml(String(summary.neu || 0))}`
+          : "コメント未取込 · プロフィールから特徴を表示"
+      }</p>
     </div>
     <div class="summary-lead">
       <p class="summary-lead-text">${escapeHtml(lead)}</p>
+      ${
+        profile.length
+          ? `<div class="summary-lead-col profile"><h4>特徴</h4>${summaryPointChips(
+              profile,
+              "profile"
+            )}</div>`
+          : ""
+      }
       <div class="summary-lead-grid">
         <div class="summary-lead-col appeal">
           <h4>アピールポイント</h4>
@@ -355,7 +372,9 @@ function renderCastSummary(summary, name) {
         </div>
       </div>
     </div>
-    <details class="summary-detail" open>
+    ${
+      hasEpisodes
+        ? `<details class="summary-detail" open>
       <summary>詳細エピソード</summary>
       <div class="summary-detail-grid">
         <div class="summary-detail-col good">
@@ -367,8 +386,13 @@ function renderCastSummary(summary, name) {
           ${summaryEpisodeCards(summary.bad_examples, "bad")}
         </div>
       </div>
-      <p class="cast-summary-note">${escapeHtml(summary.method || "本文キーワード極性の集計です。")}</p>
-    </details>
+      <p class="cast-summary-note">${escapeHtml(summary.method || "プロフィールと本文キーワード極性の集計です。")}</p>
+    </details>`
+        : `<p class="cast-summary-note">${escapeHtml(
+            summary.method ||
+              "コメントが少ないため、在籍プロフィールの特徴をリード表示しています。"
+          )}</p>`
+    }
   `;
   return el;
 }

@@ -636,6 +636,10 @@ main {
   padding: 0.7rem 0.8rem;
   min-width: 0;
 }
+.summary-lead-col.profile {
+  background: rgba(26, 20, 16, 0.04);
+  border: 1px solid rgba(26, 20, 16, 0.1);
+}
 .summary-lead-col.appeal {
   background: rgba(15, 106, 98, 0.08);
   border: 1px solid rgba(15, 106, 98, 0.22);
@@ -643,6 +647,10 @@ main {
 .summary-lead-col.caution {
   background: rgba(138, 75, 40, 0.08);
   border: 1px solid rgba(138, 75, 40, 0.22);
+}
+.summary-chip.profile {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.9);
 }
 .summary-lead-col h4,
 .summary-detail-col h4 {

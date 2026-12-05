@@ -25,9 +25,42 @@ from sync_web_data import (
     localize_photos,
 )
 
-SUMMARY_MIN_COMMENTS = 100
+SUMMARY_MIN_COMMENTS = 0  # 全キャストにリードを付ける
+SUMMARY_RICH_THRESHOLD = 100  # これ以上で詳細キーワード要約を厚くする
 SUMMARY_MAX_POINTS = 6
 SUMMARY_SNIP_LEN = 72
+
+# 出身・国籍っぽい表現（「スタイル」内のタイ等は除外）
+ORIGIN_RULES: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"ベトナム|越南|ベトナム人|ベトナム娘"), "ベトナム"),
+    (re.compile(r"タイ人|タイ出身|タイ娘|タイの子|タイ美女|タイ系"), "タイ"),
+    (re.compile(r"韓国|コリア|韓流"), "韓国"),
+    (re.compile(r"中国|大陸|上海|北京"), "中国"),
+    (re.compile(r"台湾|台北"), "台湾"),
+    (re.compile(r"フィリピン|ピノイ"), "フィリピン"),
+    (re.compile(r"ロシア"), "ロシア"),
+    (re.compile(r"ウクライナ"), "ウクライナ"),
+    (re.compile(r"ハーフ"), "ハーフ"),
+]
+
+PROFILE_TRAITS = [
+    "色白",
+    "黒髪",
+    "金髪",
+    "スレンダー",
+    "細身",
+    "低身長",
+    "長身",
+    "巨乳",
+    "美乳",
+    "貧乳",
+    "ロリ",
+    "ギャル",
+    "清楚",
+    "癒し",
+    "可愛い",
+    "かわいい",
+]
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -83,12 +116,90 @@ def staff_from_roster(roster: dict) -> list[dict]:
                 "name": g.get("name") or "",
                 "age": str(g.get("age") or ""),
                 "size": g.get("size") or "",
+                "copy": g.get("copy") or "",
+                "labels": list(g.get("labels") or []),
                 "photo": g.get("photo_url") or "",
                 "schedule_today": normalize_time(g.get("today") or g.get("working")),
                 "official_href": g.get("girl_url") or "",
             }
         )
     return staff
+
+
+def parse_body_size(size: str) -> dict[str, str]:
+    """T160 85(C)-53-84 形式から身長・カップ・巨乳ラベルを取る。"""
+    text = size or ""
+    out: dict[str, str] = {}
+    hm = re.search(r"[TtＴｔ]?(\d{2,3})", text)
+    if hm:
+        out["height"] = f"T{hm.group(1)}"
+    cm = re.search(r"\(([A-Ka-k])\)", text)
+    if cm:
+        cup = cm.group(1).upper()
+        out["cup"] = f"{cup}カップ"
+        order = "ABCDEFGHIJ"
+        idx = order.find(cup)
+        if idx >= order.find("E"):
+            out["bust"] = "巨乳"
+        elif idx >= order.find("D"):
+            out["bust"] = "美乳寄り"
+        elif idx >= 0 and idx <= order.find("B"):
+            out["bust"] = "控えめバスト"
+    return out
+
+
+def detect_origin(*blobs: str) -> str:
+    text = "\n".join(b for b in blobs if b)
+    if not text:
+        return ""
+    for pat, label in ORIGIN_RULES:
+        if pat.search(text):
+            return label
+    return ""
+
+
+def profile_feature_points(person: dict, comments: list[dict] | None = None) -> list[str]:
+    """出身国・巨乳・身長など、リード用の特徴チップ。"""
+    points: list[str] = []
+    age = str(person.get("age") or "").strip()
+    if age:
+        points.append(f"{age}歳")
+
+    size_bits = parse_body_size(person.get("size") or "")
+    if size_bits.get("height"):
+        points.append(size_bits["height"])
+    if size_bits.get("cup"):
+        points.append(size_bits["cup"])
+    if size_bits.get("bust"):
+        points.append(size_bits["bust"])
+
+    copy = person.get("copy") or ""
+    labels = " ".join(person.get("labels") or [])
+    comment_blob = "\n".join(
+        f"{c.get('body') or ''}\n{c.get('quote') or ''}" for c in (comments or [])[:80]
+    )
+    origin = detect_origin(copy, labels, comment_blob)
+    if origin:
+        points.append(f"{origin}出身" if origin != "ハーフ" else "ハーフ")
+
+    for trait in PROFILE_TRAITS:
+        if trait in copy or trait in labels:
+            if trait not in points and trait not in {size_bits.get("bust", "")}:
+                points.append(trait)
+
+    # コピー自体も短ければアピールとして残す
+    clean_copy = re.sub(r"[♡♥★☆\s]+", " ", copy).strip(" 。．")
+    if clean_copy and len(clean_copy) <= 24 and clean_copy not in points:
+        points.append(clean_copy)
+
+    # 重複除去（順序維持）
+    seen: set[str] = set()
+    out: list[str] = []
+    for p in points:
+        if p and p not in seen:
+            seen.add(p)
+            out.append(p)
+    return out[:10]
 
 
 def load_extra_aliases(shop_id: str) -> dict[str, list[str]]:
@@ -237,11 +348,9 @@ def summarize_cast_comments(
     *,
     cast_name: str = "",
     protect_names: list[str] | None = None,
-) -> dict | None:
-    """コメントが多いキャスト向けに良い点・悪い点を集約する。"""
-    if len(comments) < SUMMARY_MIN_COMMENTS:
-        return None
-
+    person: dict | None = None,
+) -> dict:
+    """在籍プロフィール＋コメントからリード／詳細要約を作る（件数問わず）。"""
     pos_counter: dict[str, int] = {}
     neg_counter: dict[str, int] = {}
     good_snips: list[dict] = []
@@ -263,7 +372,6 @@ def summarize_cast_comments(
         for word in neg_hits:
             neg_counter[word] = neg_counter.get(word, 0) + 1
 
-        # 表示用スコアも名前影の誤ヒットを除いて再計算
         score = len(pos_hits) - len(neg_hits)
         if score > 0:
             pos_n += 1
@@ -294,14 +402,26 @@ def summarize_cast_comments(
     bad_top = _top_counts(neg_counter)
     good_points = [f"{t['term']}（{t['count']}件）" for t in good_top]
     bad_points = [f"{t['term']}（{t['count']}件）" for t in bad_top]
-    # fallback: still show snips even when keyword hits are sparse
     if not good_points and good_snips:
         good_points = [f"好意的な言及（{pos_n}件）"]
     if not bad_points and bad_snips:
         bad_points = [f"否定的な言及（{neg_n}件）"]
 
     total = len(comments)
-    if pos_n >= max(3, neg_n * 2):
+    profile_points = profile_feature_points(person or {}, comments)
+
+    if total == 0:
+        tone = "プロフィールのみ"
+    elif total < SUMMARY_RICH_THRESHOLD:
+        if pos_n >= max(2, neg_n * 2):
+            tone = "好評の芽あり"
+        elif neg_n >= max(2, pos_n * 2):
+            tone = "注意の声あり"
+        elif pos_n or neg_n:
+            tone = "コメント少なめ・賛否あり"
+        else:
+            tone = "コメント少なめ"
+    elif pos_n >= max(3, neg_n * 2):
         tone = "好評寄り"
     elif neg_n >= max(3, pos_n * 2):
         tone = "厳しい声が目立つ"
@@ -310,13 +430,26 @@ def summarize_cast_comments(
     else:
         tone = "言及は控えめ"
 
-    appeal = "、".join(t["term"] for t in good_top[:4]) or "目立つアピール語は少ない"
-    caution = "、".join(t["term"] for t in bad_top[:3]) or "目立つ注意点は少ない"
-    lead = (
-        f"{tone}。"
-        f"コメント{total}件のうち良い傾向{pos_n}・悪い傾向{neg_n}・中立{neu_n}。"
-        f"アピールは「{appeal}」。注意点は「{caution}」。"
-    )
+    feature_txt = "、".join(profile_points[:6]) or "公開プロフィールは少なめ"
+    if total == 0:
+        lead = f"{tone}。特徴は「{feature_txt}」。爆サイコメントはまだ取り込めていません。"
+    elif total < SUMMARY_RICH_THRESHOLD:
+        appeal = "、".join(t["term"] for t in good_top[:3])
+        caution = "、".join(t["term"] for t in bad_top[:2])
+        bits = [f"{tone}。特徴は「{feature_txt}」。コメント{total}件。"]
+        if appeal:
+            bits.append(f"アピールは「{appeal}」。")
+        if caution:
+            bits.append(f"注意点は「{caution}」。")
+        lead = "".join(bits)
+    else:
+        appeal = "、".join(t["term"] for t in good_top[:4]) or "目立つアピール語は少ない"
+        caution = "、".join(t["term"] for t in bad_top[:3]) or "目立つ注意点は少ない"
+        lead = (
+            f"{tone}。特徴は「{feature_txt}」。"
+            f"コメント{total}件のうち良い傾向{pos_n}・悪い傾向{neg_n}・中立{neu_n}。"
+            f"アピールは「{appeal}」。注意点は「{caution}」。"
+        )
 
     def _episode(row: dict) -> dict:
         return {
@@ -327,7 +460,6 @@ def summarize_cast_comments(
             "thread_url": row.get("thread_url") or "",
         }
 
-    # attach thread_url onto snips from original comments when present
     by_res = {
         c.get("res"): c
         for c in comments
@@ -335,28 +467,31 @@ def summarize_cast_comments(
     }
     for row in good_snips + bad_snips:
         src = by_res.get(row.get("res")) or {}
-        row["thread_url"] = src.get("thread_url") or ""
+        if not row.get("thread_url"):
+            row["thread_url"] = src.get("thread_url") or ""
+
+    # 件数少なめでも特徴チップはアピール側へ
+    appeal_points = list(dict.fromkeys(profile_points + good_points))[:SUMMARY_MAX_POINTS]
+    caution_points = bad_points[:SUMMARY_MAX_POINTS]
 
     return {
         "comment_count": total,
-        "threshold": SUMMARY_MIN_COMMENTS,
+        "threshold": SUMMARY_RICH_THRESHOLD,
         "pos": pos_n,
         "neg": neg_n,
         "neu": neu_n,
         "tone": tone,
         "lead": lead,
-        "appeal_points": good_points,
-        "caution_points": bad_points,
+        "profile_points": profile_points,
+        "appeal_points": appeal_points,
+        "caution_points": caution_points,
         "good_points": good_points,
         "bad_points": bad_points,
         "good_examples": [_episode(r) for r in good_snips[:4]],
         "bad_examples": [_episode(r) for r in bad_snips[:4]],
         "method": (
-            "本文キーワード極性の集計（"
-            + "/".join(POS_KEYWORDS[:3])
-            + " … 対 "
-            + "/".join(NEG_KEYWORDS[:3])
-            + " …）。100件超のみ表示。"
+            "在籍プロフィール（年齢・サイズ・キャッチ）と本文キーワード極性の集計。"
+            f"詳細エピソードはコメントがある場合に表示（目安{SUMMARY_RICH_THRESHOLD}件超で厚め）。"
         ),
     }
 
@@ -364,19 +499,27 @@ def summarize_cast_comments(
 def build_summaries(
     comments: list[dict],
     protect_names: list[str] | None = None,
+    staff: list[dict] | None = None,
 ) -> dict[str, dict]:
     buckets: dict[str, list[dict]] = {}
     for c in comments:
         for name in c.get("names") or []:
             buckets.setdefault(name, []).append(c)
-    protect = protect_names or sorted(buckets.keys())
+    staff_by_name = {
+        (p.get("name") or ""): p for p in (staff or []) if p.get("name")
+    }
+    names = sorted(set(buckets.keys()) | set(staff_by_name.keys()))
+    protect = protect_names or names
     out: dict[str, dict] = {}
-    for name, rows in buckets.items():
-        summary = summarize_cast_comments(
-            rows, cast_name=name, protect_names=protect
+    for name in names:
+        if not name:
+            continue
+        out[name] = summarize_cast_comments(
+            buckets.get(name) or [],
+            cast_name=name,
+            protect_names=protect,
+            person=staff_by_name.get(name) or {"name": name},
         )
-        if summary:
-            out[name] = summary
     return out
 
 
@@ -418,7 +561,9 @@ def build_shop(shop_id: str, meta: dict | None = None) -> dict:
     ranking = build_ranking(comments, staff, schedule)
     protect = sorted({*(aliases.keys()), *(g.get("name") or "" for g in staff + schedule)})
     protect = [n for n in protect if n]
-    summaries = build_summaries(comments, protect_names=protect)
+    summaries = build_summaries(
+        comments, protect_names=protect, staff=staff
+    )
 
     fetched = week.get("fetched_at") or roster.get("fetched_at") or ""
     now = datetime.now(JST)
@@ -440,7 +585,7 @@ def build_shop(shop_id: str, meta: dict | None = None) -> dict:
             "爆サイは収集済み公開レスをキャスト名キーワードで突き合わせ。"
             f"posts={len(posts)} → hits={len(comments)}。"
             "ランキングは本文キーワード極性（高評価APIは未取得）。"
-            f"コメント{SUMMARY_MIN_COMMENTS}件超は良い点・悪い点の要約を付与。"
+            "在籍全員にプロフィール／コメントのリード要約を付与。"
         ),
         "aliases": aliases,
         "ranking_method": {
@@ -448,7 +593,7 @@ def build_shop(shop_id: str, meta: dict | None = None) -> dict:
             "heuristic": "本文に対する日本語キーワード極性",
             "prefer": "heuristic",
         },
-        "summary_threshold": SUMMARY_MIN_COMMENTS,
+        "summary_threshold": SUMMARY_RICH_THRESHOLD,
         "stats": {
             "posts": len(posts),
             "comment_hits": len(comments),
