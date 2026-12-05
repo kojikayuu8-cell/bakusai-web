@@ -348,7 +348,24 @@ def parse_results() -> list[dict]:
                     "source_file": path.name,
                 }
             )
-    return comments
+    # Dual-keyword runs (ミレ + みれ) can record the same res twice.
+    by_key: dict[str, dict] = {}
+    for c in comments:
+        key = f"{c.get('tid') or ''}:{c.get('res')}"
+        prev = by_key.get(key)
+        if prev is None:
+            by_key[key] = c
+            continue
+        # Prefer the copy that already has Good/Bad or a longer body.
+        prev_score = (prev.get("good") is not None) + (prev.get("bad") is not None) + len(
+            prev.get("body") or ""
+        )
+        cur_score = (c.get("good") is not None) + (c.get("bad") is not None) + len(
+            c.get("body") or ""
+        )
+        if cur_score > prev_score:
+            by_key[key] = c
+    return list(by_key.values())
 
 
 def heuristic_polarity(text: str) -> dict:

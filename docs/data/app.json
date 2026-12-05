@@ -1915,32 +1915,6 @@
       "neg": 0
     },
     {
-      "res": 707,
-      "datetime": "2026/05/30 09:53",
-      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
-      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
-      "tid": "13238438",
-      "body": ">>702\nミレは生なんかやらないでしょー\n理由はとても書けないが。",
-      "quote": "みれに5回入ってやっと無課金NN、最高すぎた",
-      "names": [
-        "みれ"
-      ],
-      "good": 0,
-      "bad": 0,
-      "source_file": "result_mire_hira.txt",
-      "rating_source": "result_file",
-      "heuristic": {
-        "polarity": 0,
-        "label": "neu",
-        "pos_hits": [],
-        "neg_hits": []
-      },
-      "score": 0,
-      "score_method": "heuristic",
-      "pos": 0,
-      "neg": 0
-    },
-    {
       "res": 515,
       "datetime": "2026/05/20 22:08",
       "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
@@ -2613,15 +2587,15 @@
   "ranking": [
     {
       "name": "みれ",
-      "comment_count": 56,
+      "comment_count": 55,
       "pos": 11,
       "neg": 6,
-      "neu": 39,
+      "neu": 38,
       "net_score": 4,
       "good_votes": 0,
       "bad_votes": 0,
       "vote_scored": 0,
-      "heuristic_scored": 56,
+      "heuristic_scored": 55,
       "photo": "assets/photos/02_みれ.jpg",
       "age": "19",
       "rank": 1
