@@ -1,0 +1,5 @@
+# Cloudflare Pages — 静的サイト（docs/）
+# ダッシュボードで Git 接続するときも、この出力先を使う
+name = "mitecho"
+compatibility_date = "2025-12-01"
+pages_build_output_dir = "docs"
