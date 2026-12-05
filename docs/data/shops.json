@@ -12,5 +12,12 @@
     "short_name": "飾り窓日暮里",
     "area": "日暮里",
     "data_file": "kazarimado.json"
+  },
+  {
+    "id": "ayame",
+    "name": "菖蒲（あやめ）",
+    "short_name": "あやめ",
+    "area": "日暮里",
+    "data_file": "ayame.json"
   }
 ]

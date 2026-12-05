@@ -9,7 +9,11 @@
     "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/",
     "cache_dir": "mire_work/cache",
     "data_dir": "bra",
-    "search_placeholders": ["ミレ", "コヨリ", "ぱふぃ"]
+    "search_placeholders": [
+      "ミレ",
+      "コヨリ",
+      "ぱふぃ"
+    ]
   },
   {
     "id": "kazarimado",
@@ -21,6 +25,26 @@
     "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5919/tid=13643066/p=1/",
     "cache_dir": "mire_work/cache_kazarimado",
     "data_dir": "kazarimado",
-    "search_placeholders": ["ハルジオン", "サクラ", "ザクロ"]
+    "search_placeholders": [
+      "ハルジオン",
+      "サクラ",
+      "ザクロ"
+    ]
+  },
+  {
+    "id": "ayame",
+    "fujoho_id": "69566",
+    "name": "菖蒲（あやめ）",
+    "short_name": "あやめ",
+    "area": "日暮里",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=69566",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5869/tid=13579128/p=1/",
+    "cache_dir": "mire_work/cache_ayame",
+    "data_dir": "ayame",
+    "search_placeholders": [
+      "キヨシ",
+      "さくらば",
+      "ここみ"
+    ]
   }
 ]

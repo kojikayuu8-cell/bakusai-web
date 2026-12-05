@@ -51,6 +51,16 @@ SHOP_META = {
         "photo_prefix": "k",
         "staff_photo_prefix": "ks",
     },
+    "ayame": {
+        "name": "菖蒲（あやめ）",
+        "area": "日暮里",
+        "official": "http://ayame.click/",
+        "staff": "https://fujoho.jp/index.php?p=shop_girl_list&id=69566",
+        "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=69566&h=ON",
+        "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5869/tid=13579128/p=1/",
+        "photo_prefix": "a",
+        "staff_photo_prefix": "as",
+    },
 }
 
 
