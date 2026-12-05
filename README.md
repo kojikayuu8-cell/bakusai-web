@@ -20,6 +20,21 @@ GitHub のリポジトリ画面はソースコードだけです。ブラウザ�
 
 数分後に上記 github.io の URL が使えるようになります。
 
+### いちばん速い見方（ワンクリック / ワンコマンド）
+
+**すでに公開済みを見る（PCブラウザ・1クリック）**  
+→ [https://kojikayuu8-cell.github.io/bakusai-web/](https://kojikayuu8-cell.github.io/bakusai-web/)
+
+**自分のPCでローカル確認（clone 後）**
+
+| 環境 | やり方 |
+|---|---|
+| macOS | `みて帳を開く.command` をダブルクリック |
+| どれでも | `./scripts/open.sh`（店舗指定: `./scripts/open.sh ayame`） |
+| Windows | `scripts\open.bat` |
+
+サーバ起動とブラウザオープンまで自動です。止めるときはターミナルで Ctrl+C、またはそのポートの python http.server を終了。
+
 ### 開発の流れ（ローカル確認 → GitHub）
 
 このプロジェクトは **先にローカルで見て、OKなら GitHub に上げる** 運用です。
@@ -32,15 +47,13 @@ python3 sync_web_data.py
 python3 build_from_local.py
 # → docs/data/{id}.json と docs/data/shops.json（bra は app.json も更新）
 
-# 2) ローカルで確認（必ず docs/ から起動。古い web/ サーバーだと 404 になります）
-./scripts/dev.sh
-# → http://127.0.0.1:8765/
-#    /staff.html  /rank.html
-#    ?shop=kazarimado / ?shop=ayame
+# 2) ローカルで確認（ワンコマンド）
+./scripts/open.sh
+# または裏で回し続けるだけなら ./scripts/dev.sh
 
 # 3) 見た目・データがよければ GitHub の main へ
 ./scripts/publish.sh "メッセージ"
-# 対話なしで上げるとき: ASSUME_OK=1 SKIP_SYNC=1 ./scripts/publish.sh "メッセージ"
+# 対話なし: ASSUME_OK=1 SKIP_SYNC=1 ./scripts/publish.sh "メッセージ"
 ```
 
 ### 店舗を増やす（マルチ店舗設計）
