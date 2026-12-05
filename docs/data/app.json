@@ -7,7 +7,7 @@
     "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON",
     "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/"
   },
-  "updated_at": "2026-12-05 10:17 JST",
+  "updated_at": "2026-12-05 10:20 JST",
   "note": "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。写真は公開サムネをリポジトリに同梱。爆サイは公開レスのキーワード一致のみ。ランキングは高評価−悪評（/rating_list/）があればそれを、無ければ本文の粗めキーワード極性で集計。",
   "aliases": {
     "みれ": [
@@ -2344,20 +2344,46 @@
       "score_method": "heuristic",
       "pos": 0,
       "neg": 0
+    },
+    {
+      "res": 695,
+      "datetime": "2024/06/25 19:16",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑥",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11929773/",
+      "tid": "11929773",
+      "body": "ウララ居ないの 指名した事あるなら\nお店に聞いてみれば 他の店の子聞いた時ある",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
     }
   ],
   "ranking": [
     {
       "name": "みれ",
-      "comment_count": 46,
+      "comment_count": 47,
       "pos": 10,
       "neg": 5,
-      "neu": 31,
+      "neu": 32,
       "net_score": 4,
       "good_votes": 0,
       "bad_votes": 0,
       "vote_scored": 0,
-      "heuristic_scored": 46,
+      "heuristic_scored": 47,
       "photo": "assets/photos/02_みれ.jpg",
       "age": "19",
       "rank": 1
