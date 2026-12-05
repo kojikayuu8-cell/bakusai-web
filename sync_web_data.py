@@ -13,6 +13,7 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent
 WEB_DATA = ROOT / "web" / "data" / "app.json"
+PHOTOS_DIR = ROOT / "web" / "assets" / "photos"
 WEEKLY_URL = "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON"
 UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -26,6 +27,68 @@ ALIASES = {
     "らむ": ["らむ", "ラム"],
 }
 JST = timezone(timedelta(hours=9))
+
+
+def safe_filename(index: int, name: str, url: str) -> str:
+    """Build a repo-safe relative photo filename like 02_みれ.jpg."""
+    cleaned = re.sub(r"[^\w\u3040-\u30ff\u4e00-\u9fff\-]+", "_", name, flags=re.UNICODE)
+    cleaned = cleaned.strip("_") or "cast"
+    ext = ".jpg"
+    lower = url.lower().split("?", 1)[0]
+    for candidate in (".jpg", ".jpeg", ".png", ".webp", ".gif"):
+        if lower.endswith(candidate):
+            ext = ".jpg" if candidate == ".jpeg" else candidate
+            break
+    return f"{index:02d}_{cleaned}{ext}"
+
+
+def download_photo(url: str, dest: Path) -> bool:
+    """Download a cast thumbnail into dest. Returns True on success."""
+    if not url or not url.startswith("http"):
+        return False
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        resp = requests.get(
+            url,
+            headers={"User-Agent": UA, "Referer": WEEKLY_URL},
+            timeout=40,
+        )
+        resp.raise_for_status()
+        ctype = (resp.headers.get("Content-Type") or "").lower()
+        if "image" not in ctype and not resp.content[:3]:
+            print(f"skip non-image {url!r} content-type={ctype!r}")
+            return False
+        dest.write_bytes(resp.content)
+        print(f"photo {dest.relative_to(ROOT)} ({len(resp.content)} bytes)")
+        return True
+    except Exception as exc:  # noqa: BLE001 — keep sync going for other girls
+        print(f"photo failed {url!r}: {exc}")
+        return False
+
+
+def localize_photos(girls: list[dict]) -> list[dict]:
+    """Download remote photos into web/assets/photos/ and rewrite paths."""
+    out: list[dict] = []
+    for i, girl in enumerate(girls, start=1):
+        g = dict(girl)
+        remote = g.get("photo") or ""
+        # Already a local relative path from a previous sync
+        if remote and not remote.startswith("http"):
+            local_path = ROOT / "web" / remote
+            if local_path.is_file():
+                out.append(g)
+                continue
+        fname = safe_filename(i, g.get("name") or "cast", remote)
+        dest = PHOTOS_DIR / fname
+        rel = f"assets/photos/{fname}"
+        if remote.startswith("http") and download_photo(remote, dest):
+            g["photo"] = rel
+        elif dest.is_file():
+            g["photo"] = rel
+        else:
+            g["photo"] = ""
+        out.append(g)
+    return out
 
 
 def fetch_weekly() -> list[dict]:
@@ -59,7 +122,7 @@ def fetch_weekly() -> list[dict]:
                     if re.search(r"\d{1,2}/\d{1,2}", d):
                         days.append({"date": d, "time": t or "—"})
         girls.append({"name": name, "age": age, "photo": photo, "week": days})
-    return girls
+    return localize_photos(girls)
 
 
 def parse_results() -> list[dict]:
@@ -119,7 +182,7 @@ def main() -> None:
         },
         "updated_at": now.strftime("%Y-%m-%d %H:%M JST"),
         "note": (
-            "出勤は公開週間表の抜粋。写真は掲載せず、公式へ誘導します。"
+            "出勤は公開週間表の抜粋。写真は週間表の公開サムネをリポジトリに同梱。"
             "爆サイは公開レスのキーワード一致のみ。"
         ),
         "aliases": ALIASES,
