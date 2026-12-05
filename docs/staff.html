@@ -207,8 +207,16 @@
             for (const c of hits) {
               const art = document.createElement("article");
               art.className = "comment" + (c.thread_url ? " is-link" : "");
+              const person = staffList(data).find((p) => p.name === c.cast_name);
+              const profileHref = (person && person.official_href) || "";
               const cast = c.cast_name
-                ? `<span class="hit-cast">${escapeHtml(c.cast_name)}</span>`
+                ? profileHref
+                  ? `<a class="hit-cast" href="${escapeAttr(
+                      profileHref
+                    )}" target="_blank" rel="noopener" title="公式プロフィール">${escapeHtml(
+                      c.cast_name
+                    )}</a>`
+                  : `<span class="hit-cast">${escapeHtml(c.cast_name)}</span>`
                 : "";
               const open = c.thread_url
                 ? `<a class="comment-open" href="${escapeAttr(

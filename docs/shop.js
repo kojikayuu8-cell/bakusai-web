@@ -135,6 +135,8 @@
       if (a.classList.contains("bakusai-link")) return;
       if (a.classList.contains("cast-bakusai")) return;
       if (a.classList.contains("cast-photo-link")) return;
+      if (a.classList.contains("hit-cast")) return;
+      if (a.classList.contains("comment-cast")) return;
       if (a.classList.contains("rank-bakusai")) return;
       if (a.classList.contains("comment-open")) return;
       if (a.classList.contains("comment-res")) return;

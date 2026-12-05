@@ -533,9 +533,22 @@ function appendCommentArticle(box, c, { showCast = false } = {}) {
           ? "極性 −"
           : "極性 0";
   const scoreClass = score > 0 ? "pos" : score < 0 ? "neg" : "neu";
+  const profileHref = (() => {
+    if (!showCast || !c.cast_name || !state.data) return "";
+    const person = staffList().find((p) => p.name === c.cast_name);
+    return (person && person.official_href) || "";
+  })();
   const castBit =
     showCast && c.cast_name
-      ? `<button type="button" class="comment-cast" data-name="${escapeAttr(c.cast_name)}">${escapeHtml(c.cast_name)}</button>`
+      ? profileHref
+        ? `<a class="comment-cast" href="${escapeAttr(
+            profileHref
+          )}" target="_blank" rel="noopener" title="公式プロフィール">${escapeHtml(
+            c.cast_name
+          )}</a>`
+        : `<button type="button" class="comment-cast" data-name="${escapeAttr(
+            c.cast_name
+          )}">${escapeHtml(c.cast_name)}</button>`
       : "";
   const openBit = url
     ? `<a class="comment-open" href="${escapeAttr(url)}" target="_blank" rel="noopener">爆サイで開く</a>`
@@ -555,13 +568,17 @@ function appendCommentArticle(box, c, { showCast = false } = {}) {
       <p class="body">${escapeHtml(c.body || "")}</p>
       ${c.quote ? `<p class="quote">引用: ${escapeHtml(c.quote)}</p>` : ""}
     `;
-  const castBtn = el.querySelector(".comment-cast");
+  const castBtn = el.querySelector("button.comment-cast");
   if (castBtn) {
     castBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       selectName(castBtn.dataset.name, true);
     });
+  }
+  const castLink = el.querySelector("a.comment-cast");
+  if (castLink) {
+    castLink.addEventListener("click", (e) => e.stopPropagation());
   }
   if (url) {
     const open = () => window.open(url, "_blank", "noopener");
@@ -596,7 +613,7 @@ function renderCommentSearchResults() {
   }
   const note = document.createElement("p");
   note.className = "search-filter-note";
-  note.textContent = "ヒットしたコメントです。名前を押すとそのキャストに移動します。";
+  note.textContent = "ヒットしたコメントです。名前を押すと公式プロフィールが別タブで開きます。";
   box.appendChild(note);
   for (const c of hits) appendCommentArticle(box, c, { showCast: true });
   return true;

@@ -411,6 +411,13 @@ main {
 .staff-comment-hits .hit-cast {
   font-weight: 700;
   color: var(--accent-deep);
+  text-decoration: none;
+}
+a.hit-cast:hover {
+  text-decoration: underline;
+}
+a.comment-cast {
+  text-decoration: none;
 }
 .roster-all {
   display: grid;
