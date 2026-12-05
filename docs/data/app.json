@@ -7,7 +7,7 @@
     "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON",
     "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/"
   },
-  "updated_at": "2026-12-05 10:07 JST",
+  "updated_at": "2026-12-05 10:10 JST",
   "note": "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。写真は公開サムネをリポジトリに同梱。爆サイは公開レスのキーワード一致のみ。ランキングは高評価−悪評（/rating_list/）があればそれを、無ければ本文の粗めキーワード極性で集計。",
   "aliases": {
     "みれ": [
@@ -1723,20 +1723,100 @@
       "score_method": "heuristic",
       "pos": 0,
       "neg": 0
+    },
+    {
+      "res": 317,
+      "datetime": "2026/06/28 20:56",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑭",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13328375/",
+      "tid": "13328375",
+      "body": "みれちゃん、だれか入った人いますかね？",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 318,
+      "datetime": "2026/06/28 21:05",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑭",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13328375/",
+      "tid": "13328375",
+      "body": ">>317\n普通かなぁ\n誰はいったことあります？",
+      "quote": "みれちゃん、だれか入った人いますかね？",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 319,
+      "datetime": "2026/06/28 22:01",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑭",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13328375/",
+      "tid": "13328375",
+      "body": ">>317\nどプロだよ\n詳しくは書けないけど。\nそういうの好きなら楽しめるとおもう。",
+      "quote": "みれちゃん、だれか入った人いますかね？",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "好き"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
     }
   ],
   "ranking": [
     {
       "name": "みれ",
-      "comment_count": 23,
-      "pos": 3,
+      "comment_count": 26,
+      "pos": 4,
       "neg": 2,
-      "neu": 18,
-      "net_score": 0,
+      "neu": 20,
+      "net_score": 1,
       "good_votes": 0,
       "bad_votes": 0,
       "vote_scored": 0,
-      "heuristic_scored": 23,
+      "heuristic_scored": 26,
       "photo": "assets/photos/02_みれ.jpg",
       "age": "19",
       "rank": 1
