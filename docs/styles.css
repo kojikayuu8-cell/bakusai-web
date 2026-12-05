@@ -40,6 +40,8 @@ body {
 }
 
 .hero {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   display: grid;
   align-content: end;
@@ -47,7 +49,50 @@ body {
   padding: clamp(1.5rem, 4vw, 3.5rem);
   padding-bottom: clamp(3rem, 8vh, 5rem);
   color: var(--paper);
+  overflow: hidden;
   animation: rise 0.9s ease both;
+}
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.hero-shot {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+  transform: scale(1.04);
+  animation: heroKen 18s ease-in-out infinite alternate;
+}
+.hero-shot-th {
+  animation-delay: -6s;
+  object-position: center 18%;
+}
+@media (max-width: 720px) {
+  .hero-media {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .hero-shot {
+    object-position: center 15%;
+  }
+}
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(12, 8, 6, 0.28), rgba(12, 8, 6, 0.12) 48%, rgba(12, 8, 6, 0.28)),
+    linear-gradient(180deg, rgba(10, 8, 6, 0.25) 0%, rgba(10, 8, 6, 0.15) 35%, rgba(10, 8, 6, 0.78) 78%, rgba(10, 8, 6, 0.92) 100%);
+  pointer-events: none;
+}
+.hero-copy {
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
 }
 .brand {
   margin: 0;
@@ -56,6 +101,11 @@ body {
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 0.95;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+}
+@keyframes heroKen {
+  from { transform: scale(1.04) translate3d(0, 0, 0); }
+  to { transform: scale(1.1) translate3d(0, -1.5%, 0); }
 }
 .hero-title {
   margin: 0;
