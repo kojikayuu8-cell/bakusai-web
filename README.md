@@ -1,34 +1,98 @@
-# bakusai-web — キーワード差分コレクタ
+# bakusai-web
 
-爆サイ掲示板からキーワード一致レスを収集します（差分モード）。
+爆サイ.com のスレッドから、本文または引用にキーワードが含まれるレスを集めてテキストに保存します。公開されている掲示板の本文だけを対象にします。ログインはしません。
 
 ## セットアップ
 
+Python 3 と Google Chrome が必要です。
+
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+一覧の `p=2` や `p=5` は、curl や requests だとどれも同じレス一覧に固定されます。このスクリプトは一覧をヘッドレス Chrome で開きます。別のページ番号なのに先頭のレス番号が同じだった場合は、そこで止めて、未取得のレス番号だけ `thr_res_show` から取ります。同じレスを黙って重複保存しません。
 
 ## 使い方
 
 ```bash
-python collect.py
-# または
-python collect.py --url 'https://bakusai.com/thr_res/...' --keyword ミレ --since 2024-01-01 --delay 3 --output result_mire.txt
+python3 collect.py --url 'https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/' --keyword ミレ --since 2024-01-01 --delay 3 --output result_mire.txt
 ```
 
-| オプション | 既定値 | 説明 |
+引数を省略した場合の既定値は次のとおりです。
+
+| オプション | 既定値 | 意味 |
 |---|---|---|
-| `--url` | 開始スレURL | リストページの入口 |
-| `--keyword` | ミレ | 検索キーワード |
-| `--since` | 2024-01-01 | この日付以降のレスを対象 |
-| `--delay` | 3 | リクエスト間隔（秒） |
-| `--output` | result_mire.txt | 結果ファイル |
-| `--state` | state.json | 差分状態ファイル |
-| `--max-threads` | なし | スモーク用に辿るスレ数上限 |
+| `--url` | 上記のスレ | 起点。ここから「前スレ」を古い方へ辿る |
+| `--keyword` | ミレ | 本文または引用にこの文字列が含まれるレスだけ残す。他の名前にも変えられる |
+| `--since` | 2024-01-01 | この日付以降のレスだけ保存する |
+| `--delay` | 3 | HTTP リクエストの間隔（秒） |
+| `--output` | スクリプトと同じ場所の `result_mire.txt` | 追記する結果ファイル |
+| `--state` | スクリプトと同じ場所の `state.json` | どこまで走査したか |
+| `--max-new` | 0（無制限） | この実行で新たに調べるレス数の上限。ページの途中では切らず、そのページを読み終えてから止まる |
+| `--max-threads` | なし | 辿るスレ数の上限 |
+| `--latest-only` | オフ | 前スレへ遡らない |
+| `--reset` | オフ | `state.json` を捨てて取り直す |
+| `--chrome` | 自動検出 | Chrome の実行ファイル |
 
-## 差分モード
+起点のスレを開き、`前スレ` を古い方へ辿ります。`--since` より古いレスが出たスレで止まり、それより古いスレは開きません。
 
-`state.json` にスレごとの `last_scanned_rrid` / `done_to_since` を保存します。
-再実行時は既知スレの新規レスのみスキャンし、未完了の古いスレだけ前スレを辿ります。
+## 2回目以降は差分だけ
+
+1回目は `--since` まで遡って走査します。リクエスト間隔は既定で 3 秒なので、2024-01-01 まで辿ると時間がかかります。途中で止めても `state.json` があれば続きから再開します。
+
+2回目以降は、走査済みのレス番号を取り直さず、最新スレに付いた新しいレスだけを取得して結果ファイルの末尾へ追記します。すでに書いたレスは二重に書きません。
+
+起点 URL が新しいスレに進んでいた場合は、その新しいスレと、間にできた未走査のスレだけを見ます。`history_done` の古いスレは開き直しません。
+
+キーワードか `--since` を変えると、保存していない本文は再判定できません。別の `--state` を指定するか、`--reset` してから実行してください。
+
+`state.json` と `result_*.txt` は収集データなので git に含めません。
+
+## state.json
+
+```json
+{
+  "version": 1,
+  "keyword": "ミレ",
+  "since": "2024-01-01",
+  "chain_complete": false,
+  "list_pagination_ok": true,
+  "saved_keys": ["13622254:594"],
+  "threads": {
+    "13622254": {
+      "title": "スレタイトル",
+      "url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/",
+      "last_res": 603,
+      "covered_from": 554,
+      "ranges": [[554, 603]],
+      "history_done": false,
+      "stopped_for_since": false,
+      "prev_tid": "13533457",
+      "prev_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13533457/"
+    }
+  }
+}
+```
+
+- `chain_complete`: 「前スレ」を `--since` まで辿り終えたか
+- `list_pagination_ok`: 一覧のページ番号が別々のレスを返しているか。false のあいだは未取得のレス番号だけ個別に取る
+- `saved_keys`: 結果ファイルに書いた `スレID:レス番号`
+- `threads.<tid>.last_res`: そのスレで走査した最大レス番号。次回、最新スレではこの番号より新しいレスだけを取る
+- `covered_from` と `ranges`: 走査済みのレス番号の区間。この中は取り直さない
+- `history_done`: そのスレはレス 1 まで、または `--since` より古いレスまで見終わった
+- `stopped_for_since`: `--since` より古いレスに到達して打ち切った
+- `prev_tid` / `prev_url`: 前スレ
+
+## 結果ファイル
+
+一致したレスごとに、レス番号、投稿日時、スレッドタイトル、スレッド URL、本文を書きます。引用内だけがキーワードに一致した場合は引用文も残します。
+
+```
+==================================================
+レス番号: 594
+投稿日時: 2026/12/04 18:25
+スレッドタイトル: 日暮里 私のブラジャーどこいった？ ⑱
+スレッドURL: https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/
+本文:
+ミレちゃん苦戦してるね
+```

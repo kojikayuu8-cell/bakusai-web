@@ -1,19 +1,26 @@
 #!/usr/bin/env python3
-"""Bakusai keyword collector (delta mode).
+"""爆サイのキーワード収集（差分）。
 
-Uses thr_res_show by rrid for post content (list pagination via thr_res
-redirects all p=N to the same page, so we never paginate lists with requests).
-Discovers 前スレ from a single list-page fetch per thread.
+一覧の ?p=N は requests / curl だと別ページ番号でも同じレスに固定される。
+一覧はヘッドレス Chrome で開き、ページごとに先頭レス番号が違うことを確認する。
+同じ先頭レスが返った場合は、未取得のレス番号だけ thr_res_show で取る。
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import shutil
+import signal
+import subprocess
 import sys
+import tempfile
 import time
-from datetime import date, datetime
+import urllib.request
+from dataclasses import dataclass, field
+from datetime import date, datetime, time as dtime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin
@@ -21,477 +28,1160 @@ from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 
+try:
+    import websocket
+except ImportError:  # pragma: no cover
+    websocket = None  # type: ignore
+
 DEFAULT_URL = (
     "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/"
     "tid=13622254/ttgid=208/p=1/"
 )
+ROOT = Path(__file__).resolve().parent
 UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/122.0.0.0 Safari/537.36"
+    "Chrome/131.0.0.0 Safari/537.36"
 )
-
-TID_RE = re.compile(r"/tid=(\d+)/")
-RRID_RE = re.compile(r"/rrid=(\d+)/")
-RES_COUNT_RE = re.compile(r"(\d+)\s*レス")
-SHOW_PATH = (
-    "https://bakusai.com/thr_res_show/acode={acode}/ctgid={ctgid}/"
-    "bid={bid}/tid={tid}/rrid={rrid}/"
-)
-PATH_PARAMS_RE = re.compile(
-    r"acode=(?P<acode>\d+)/ctgid=(?P<ctgid>\d+)/bid=(?P<bid>\d+)/tid=(?P<tid>\d+)"
-)
+STATE_VERSION = 1
 
 
-def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Bakusai keyword collector (delta)")
-    p.add_argument("--url", default=DEFAULT_URL, help="list page entry URL")
-    p.add_argument("--keyword", default="ミレ", help="keyword to match")
-    p.add_argument("--since", default="2024-01-01", help="YYYY-MM-DD lower bound")
-    p.add_argument("--delay", type=float, default=3.0, help="seconds between requests")
-    p.add_argument("--output", default="result_mire.txt", help="output file")
-    p.add_argument("--state", default="state.json", help="delta state file")
-    p.add_argument(
-        "--max-threads",
-        type=int,
-        default=None,
-        help="optional cap on threads walked (smoke)",
+def log(msg: str) -> None:
+    now = datetime.now().strftime("%H:%M:%S")
+    print(f"[{now}] {msg}", file=sys.stderr)
+
+
+@dataclass
+class Post:
+    res: int
+    dt: datetime | None
+    dt_text: str
+    body: str
+    quotes: list[str] = field(default_factory=list)
+    refs: list[int] = field(default_factory=list)
+
+    def blob(self) -> str:
+        return "\n".join([self.body, *self.quotes])
+
+
+@dataclass
+class ListPage:
+    title: str
+    posts: list[Post]
+    prev_url: str | None
+    max_page: int
+    res_count_title: int | None
+    final_url: str = ""
+
+
+@dataclass(frozen=True)
+class ThreadRef:
+    acode: str
+    ctgid: str
+    bid: str
+    tid: str
+    ttgid: str | None = None
+
+    def canonical(self) -> str:
+        return (
+            "https://bakusai.com/thr_res/"
+            f"acode={self.acode}/ctgid={self.ctgid}/bid={self.bid}/tid={self.tid}/"
+        )
+
+    def list_url(self, page: int) -> str:
+        bits = [
+            f"acode={self.acode}",
+            f"ctgid={self.ctgid}",
+            f"bid={self.bid}",
+            f"tid={self.tid}",
+        ]
+        if self.ttgid:
+            bits.append(f"ttgid={self.ttgid}")
+        bits += [f"p={page}", "tp=1"]
+        return "https://bakusai.com/thr_res/" + "/".join(bits) + "/"
+
+    def show_url(self, rrid: int) -> str:
+        return (
+            "https://bakusai.com/thr_res_show/"
+            f"acode={self.acode}/ctgid={self.ctgid}/bid={self.bid}/tid={self.tid}/rrid={rrid}/"
+        )
+
+
+class SamePageError(RuntimeError):
+    """Two different page numbers returned the same first res id."""
+
+
+class EndOfPages(RuntimeError):
+    """A page past the pager repeated an earlier page. The thread has no further pages."""
+
+
+class Budget:
+    def __init__(self, limit: int | None) -> None:
+        self.limit = limit if limit and limit > 0 else None
+        self.used = 0
+
+    @property
+    def exhausted(self) -> bool:
+        return self.limit is not None and self.used >= self.limit
+
+    def add(self, n: int) -> None:
+        self.used += n
+
+
+class Throttle:
+    """Pause after each finished request so the next one starts at least delay seconds later."""
+
+    def __init__(self, delay: float) -> None:
+        self.delay = max(0.0, delay)
+        self._last: float | None = None
+
+    def wait(self) -> None:
+        if self._last is not None and self.delay > 0:
+            remain = self.delay - (time.monotonic() - self._last)
+            if remain > 0:
+                log(f"待機 {remain:.1f} 秒")
+                time.sleep(remain)
+
+    def done(self) -> None:
+        self._last = time.monotonic()
+
+
+def parse_dt(raw: str) -> tuple[datetime | None, str]:
+    text = " ".join((raw or "").split())
+    m = re.search(r"(\d{4})/(\d{2})/(\d{2})\s+(\d{2}):(\d{2})", text)
+    if not m or m.group(1) == "0000":
+        return None, text
+    dt = datetime(
+        int(m.group(1)),
+        int(m.group(2)),
+        int(m.group(3)),
+        int(m.group(4)),
+        int(m.group(5)),
     )
-    return p.parse_args()
+    pretty = (
+        f"{m.group(1)}/{m.group(2)}/{m.group(3)} "
+        f"{m.group(4)}:{m.group(5)}"
+    )
+    return dt, pretty
 
 
-def make_session() -> requests.Session:
-    s = requests.Session()
-    s.headers.update({"User-Agent": UA, "Accept-Language": "ja,en;q=0.8"})
-    return s
+def on_or_after(dt: datetime | None, since: date) -> bool:
+    if dt is None:
+        return False
+    return dt >= datetime.combine(since, dtime.min)
 
 
-def extract_path_params(url: str) -> dict[str, str]:
-    m = PATH_PARAMS_RE.search(url)
+def parse_thread_url(url: str) -> ThreadRef:
+    def grab(key: str) -> str | None:
+        m = re.search(rf"(?:^|[/?&]){key}=(\d+)", url)
+        return m.group(1) if m else None
+
+    acode, ctgid, bid, tid = (
+        grab("acode"),
+        grab("ctgid"),
+        grab("bid"),
+        grab("tid"),
+    )
+    if not all([acode, ctgid, bid, tid]):
+        raise ValueError(f"スレURLを解釈できません: {url}")
+    return ThreadRef(acode, ctgid, bid, tid, grab("ttgid"))  # type: ignore[arg-type]
+
+
+def quotes_from_body(body_el: Any) -> list[str]:
+    found: list[str] = []
+    for el in body_el.select("[data-tipso]"):
+        raw = el.get("data-tipso") or ""
+        frag = BeautifulSoup(raw, "html.parser")
+        for node in frag.select(".res_body"):
+            text = node.get_text("\n", strip=True)
+            if text:
+                found.append(text)
+    return found
+
+
+def refs_from_body(body_el: Any) -> list[int]:
+    refs: list[int] = []
+    for a in body_el.select("a[href]"):
+        m = re.search(r"rrid=(\d+)", a.get("href") or "")
+        if m:
+            refs.append(int(m.group(1)))
+    return refs
+
+
+def parse_list_html(html: str, final_url: str = "") -> ListPage:
+    soup = BeautifulSoup(html, "html.parser")
+    title = ""
+    headline = soup.select_one("#title_thr [itemprop=headline], strong.thr_status_icon")
+    if headline is not None:
+        title = (headline.get("content") or headline.get_text(" ", strip=True)).strip()
+    if not title:
+        meta = soup.select_one("meta[itemprop=headline]")
+        if meta is not None:
+            title = (meta.get("content") or "").strip()
+
+    res_count = None
+    if soup.title:
+        m = re.search(r"(\d+)\s*レス", soup.title.get_text(" ", strip=True))
+        if m:
+            res_count = int(m.group(1))
+
+    posts: list[Post] = []
+    for art in soup.select("div.res_list_article"):
+        rid = art.get("id") or ""
+        m = re.fullmatch(r"res(\d+)", rid)
+        if not m:
+            numb = art.select_one(".resnumb")
+            m = re.search(r"(\d+)", numb.get_text(" ", strip=True) if numb else "")
+        if not m:
+            continue
+        res = int(m.group(1))
+        if res <= 0:
+            continue
+        time_el = art.select_one("[itemprop=commentTime]")
+        dt, dt_text = parse_dt(time_el.get_text(" ", strip=True) if time_el else "")
+        body_el = art.select_one("div.resbody")
+        body = body_el.get_text("\n", strip=True) if body_el else ""
+        quotes = quotes_from_body(body_el) if body_el else []
+        refs = refs_from_body(body_el) if body_el else []
+        posts.append(Post(res, dt, dt_text, body, quotes, refs))
+    posts.sort(key=lambda p: p.res)
+
+    prev_url = None
+    mae = soup.select_one("div.sre_mae a[href]")
+    if mae is not None and "/tid=" in (mae.get("href") or ""):
+        prev_url = urljoin("https://bakusai.com/", mae["href"])
+
+    pages: list[int] = []
+    for el in soup.select(".paging_number, .paging_numberlink"):
+        t = el.get_text(strip=True)
+        if t.isdigit():
+            pages.append(int(t))
+    max_page = max(pages) if pages else 1
+    return ListPage(title, posts, prev_url, max_page, res_count, final_url)
+
+
+def parse_show_html(html: str) -> Post | None:
+    if "アクセスエラー" in html[:8000]:
+        return None
+    soup = BeautifulSoup(html, "html.parser")
+    thr = soup.select_one("span.thr_id a")
+    if thr is None:
+        return None
+    m = re.search(r"(\d+)", thr.get_text(" ", strip=True))
     if not m:
-        raise ValueError(f"cannot parse board params from URL: {url}")
-    return m.groupdict()
+        return None
+    res = int(m.group(1))
+    if res <= 0:
+        return None
+    date_el = soup.select_one("[itemprop=datePublished]")
+    dt, dt_text = parse_dt(date_el.get_text(" ", strip=True) if date_el else "")
+    body_el = soup.select_one("div.resbody")
+    body = body_el.get_text("\n", strip=True) if body_el else ""
+    quotes = quotes_from_body(body_el) if body_el else []
+    refs = refs_from_body(body_el) if body_el else []
+    return Post(res, dt, dt_text, body, quotes, refs)
 
 
-def load_state(path: Path) -> dict[str, Any]:
+def show_thread_title(html: str) -> str:
+    soup = BeautifulSoup(html, "html.parser")
+    meta = soup.select_one("meta[itemprop=headline]")
+    if meta is not None and meta.get("content"):
+        return meta["content"].strip()
+    return ""
+
+
+def page_for_res(max_res: int, per_page: int, res: int) -> int:
+    if per_page <= 0:
+        return 1
+    if res > max_res:
+        return 1
+    return (max_res - res) // per_page + 1
+
+
+def expected_bounds(max_res: int, per_page: int, page: int, max_page: int) -> tuple[int, int]:
+    hi = max_res - (page - 1) * per_page
+    lo = hi - per_page + 1
+    if page >= max_page:
+        lo = 1
+    return max(1, lo), max(1, hi)
+
+
+def merge_ranges(ranges: list[list[int]]) -> list[list[int]]:
+    if not ranges:
+        return []
+    ordered = sorted((int(a), int(b)) for a, b in ranges if b >= a)
+    merged: list[list[int]] = [[ordered[0][0], ordered[0][1]]]
+    for a, b in ordered[1:]:
+        if a <= merged[-1][1] + 1:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+    return merged
+
+
+def is_covered(ranges: list[list[int]], res: int) -> bool:
+    return any(a <= res <= b for a, b in ranges)
+
+
+def range_fully_covered(ranges: list[list[int]], lo: int, hi: int) -> bool:
+    return all(is_covered(ranges, r) for r in range(lo, hi + 1))
+
+
+def add_coverage(st: dict[str, Any], lo: int, hi: int) -> None:
+    ranges = merge_ranges([*(st.get("ranges") or []), [lo, hi]])
+    st["ranges"] = ranges
+    st["covered_from"] = ranges[0][0]
+    st["last_res"] = ranges[-1][1]
+
+
+def first_missing(ranges: list[list[int]], lo: int, hi: int) -> int | None:
+    for res in range(lo, hi + 1):
+        if not is_covered(ranges, res):
+            return res
+    return None
+
+
+def contiguous_low(ranges: list[list[int]], last_res: int) -> int:
+    """Lowest res N such that every res from N through last_res is covered."""
+    if last_res <= 0:
+        return 1
+    for start, end in ranges:
+        if start <= last_res <= end:
+            return start
+    return last_res + 1
+
+
+def find_chrome(explicit: str | None) -> str:
+    if explicit:
+        path = Path(explicit)
+        if path.is_file():
+            return str(path)
+        found = shutil.which(explicit)
+        if found:
+            return found
+        raise SystemExit(f"Chrome が見つかりません: {explicit}")
+    for cand in (
+        "/usr/bin/google-chrome-stable",
+        "/opt/google/chrome/chrome",
+        "/usr/bin/google-chrome",
+    ):
+        if Path(cand).is_file():
+            return cand
+    found = shutil.which("google-chrome") or shutil.which("google-chrome-stable")
+    if found:
+        return found
+    raise SystemExit("Google Chrome が見つかりません。一覧ページの取得に必要です。")
+
+
+class Browser:
+    """One headless Chrome. List pages are read through DevTools."""
+
+    def __init__(self, chrome_path: str) -> None:
+        if websocket is None:
+            raise SystemExit(
+                "websocket-client がありません。pip install -r requirements.txt を実行してください。"
+            )
+        self.chrome_path = chrome_path
+        self.proc: subprocess.Popen[Any] | None = None
+        self.ws: Any = None
+        self._id = 0
+        self.profile: str | None = None
+        self.port = 0
+
+    def start(self) -> None:
+        sock = __import__("socket").socket()
+        sock.bind(("127.0.0.1", 0))
+        self.port = sock.getsockname()[1]
+        sock.close()
+        self.profile = tempfile.mkdtemp(prefix="bakusai-chrome-")
+        cmd = [
+            self.chrome_path,
+            "--headless=new",
+            "--no-sandbox",
+            "--disable-gpu",
+            "--disable-dev-shm-usage",
+            "--disable-extensions",
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--disable-background-networking",
+            "--remote-allow-origins=*",
+            f"--remote-debugging-port={self.port}",
+            f"--user-data-dir={self.profile}",
+            "about:blank",
+        ]
+        self.proc = subprocess.Popen(
+            cmd,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        deadline = time.time() + 25
+        last_err: Exception | None = None
+        while time.time() < deadline:
+            if self.proc.poll() is not None:
+                raise RuntimeError("Chrome が起動直後に終了しました")
+            try:
+                with urllib.request.urlopen(
+                    f"http://127.0.0.1:{self.port}/json/version", timeout=1
+                ) as resp:
+                    json.load(resp)
+                break
+            except Exception as exc:  # noqa: BLE001
+                last_err = exc
+                time.sleep(0.2)
+        else:
+            raise RuntimeError(f"Chrome DevTools に接続できません: {last_err}")
+
+        tabs = self._tabs()
+        page = next((t for t in tabs if t.get("type") == "page" and t.get("webSocketDebuggerUrl")), None)
+        if page is None:
+            raise RuntimeError("Chrome のページターゲットがありません")
+        self.ws = websocket.create_connection(
+            page["webSocketDebuggerUrl"],
+            timeout=45,
+            suppress_origin=True,
+        )
+        self._call("Page.enable")
+        self._call("Runtime.enable")
+
+    def _tabs(self) -> list[dict[str, Any]]:
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/json/list", timeout=5) as resp:
+            data = json.load(resp)
+        return data if isinstance(data, list) else []
+
+    def close(self) -> None:
+        if self.ws is not None:
+            try:
+                self.ws.close()
+            except Exception:  # noqa: BLE001
+                pass
+            self.ws = None
+        if self.proc is not None and self.proc.poll() is None:
+            try:
+                os.killpg(self.proc.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            try:
+                self.proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(self.proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+        if self.profile:
+            shutil.rmtree(self.profile, ignore_errors=True)
+            self.profile = None
+
+    def _call(self, method: str, params: dict[str, Any] | None = None, timeout: float = 45) -> Any:
+        if self.ws is None:
+            raise RuntimeError("Chrome が起動していません")
+        self._id += 1
+        mid = self._id
+        self.ws.send(json.dumps({"id": mid, "method": method, "params": params or {}}))
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            self.ws.settimeout(max(0.2, deadline - time.time()))
+            raw = self.ws.recv()
+            if isinstance(raw, bytes):
+                raw = raw.decode("utf-8", "replace")
+            msg = json.loads(raw)
+            if msg.get("id") != mid:
+                continue
+            if "error" in msg:
+                raise RuntimeError(f"CDP {method}: {msg['error']}")
+            return msg.get("result")
+        raise TimeoutError(method)
+
+    def _eval(self, expression: str) -> Any:
+        result = self._call(
+            "Runtime.evaluate",
+            {"expression": expression, "returnByValue": True},
+            timeout=60,
+        )
+        if result.get("exceptionDetails"):
+            detail = result["exceptionDetails"]
+            raise RuntimeError(str(detail)[:400])
+        return result.get("result", {}).get("value")
+
+    def get_html(self, url: str, timeout: float = 30) -> str:
+        self._call("Page.navigate", {"url": url}, timeout=20)
+        deadline = time.time() + timeout
+        last: dict[str, Any] | None = None
+        while time.time() < deadline:
+            raw = self._eval(
+                """(() => JSON.stringify({
+                  href: location.href,
+                  ready: document.readyState,
+                  title: document.title || '',
+                  n: document.querySelectorAll('div.res_list_article').length
+                }))()"""
+            )
+            last = json.loads(raw) if isinstance(raw, str) else None
+            if not last:
+                time.sleep(0.25)
+                continue
+            title = last.get("title") or ""
+            if last.get("n", 0) > 0 and last.get("ready") in ("interactive", "complete"):
+                break
+            if last.get("ready") == "complete" and (
+                "アクセスエラー" in title or "ika" in title.lower()
+            ):
+                break
+            time.sleep(0.25)
+        else:
+            raise TimeoutError(f"一覧が読み込めません: {url} last={last}")
+        length = int(self._eval("document.documentElement.outerHTML.length") or 0)
+        parts: list[str] = []
+        step = 180_000
+        for start in range(0, length, step):
+            chunk = self._eval(
+                f"document.documentElement.outerHTML.slice({start}, {start + step})"
+            )
+            if not isinstance(chunk, str):
+                raise RuntimeError("HTML の切り出しに失敗しました")
+            parts.append(chunk)
+        return "".join(parts)
+
+    def __enter__(self) -> Browser:
+        self.start()
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+
+class Client:
+    def __init__(self, delay: float, browser: Browser) -> None:
+        self.browser = browser
+        self.throttle = Throttle(delay)
+        self.session = requests.Session()
+        self.session.headers.update(
+            {"User-Agent": UA, "Accept-Language": "ja,en;q=0.8"}
+        )
+        self.first_res: dict[tuple[str, int], int] = {}
+
+    def fetch_list(self, ref: ThreadRef, page: int) -> ListPage:
+        url = ref.list_url(page)
+        self.throttle.wait()
+        log(f"GET list p={page} {url}")
+        try:
+            html = self.browser.get_html(url)
+        finally:
+            self.throttle.done()
+        parsed = parse_list_html(html, url)
+        if not parsed.posts:
+            raise RuntimeError(f"一覧にレスがありません: {url}")
+        first = parsed.posts[0].res
+        for (tid, other), seen in self.first_res.items():
+            if tid != ref.tid or other == page or seen != first:
+                continue
+            # Inside the pager, identical first ids mean p= was ignored.
+            # Past the pager, the site is clamping to the last real page.
+            if page <= parsed.max_page and other <= parsed.max_page:
+                raise SamePageError(
+                    f"p={page} と p={other} の先頭レスがどちらも #{first} です。"
+                    "一覧ページ番号が無視されているため個別レス取得に切り替えます。"
+                )
+            raise EndOfPages(f"p={page} は p={other} と同じ先頭レス #{first}（末尾）")
+        self.first_res[(ref.tid, page)] = first
+        head = parsed.posts[0]
+        log(
+            f"  p={page} レス {parsed.posts[0].res}-{parsed.posts[-1].res} "
+            f"先頭 {head.dt_text} {head.body.splitlines()[0][:40] if head.body else ''}"
+        )
+        return parsed
+
+    def fetch_show(self, ref: ThreadRef, rrid: int) -> Post | None:
+        url = ref.show_url(rrid)
+        self.throttle.wait()
+        log(f"GET show rrid={rrid} {url}")
+        try:
+            resp = self.session.get(url, timeout=30)
+            resp.raise_for_status()
+        except requests.RequestException as exc:
+            raise RuntimeError(f"個別レスの取得に失敗しました: {url} {exc}") from exc
+        finally:
+            self.throttle.done()
+        resp.encoding = "utf-8"
+        post = parse_show_html(resp.text)
+        if post is None:
+            log(f"  rrid={rrid} は存在しません")
+            return None
+        if post.res != rrid:
+            raise SamePageError(
+                f"rrid={rrid} の応答がレス #{post.res} でした。"
+                "同じレスの繰り返しなので中止します。"
+            )
+        return post
+
+
+def fresh_state(keyword: str, since: str) -> dict[str, Any]:
+    return {
+        "version": STATE_VERSION,
+        "keyword": keyword,
+        "since": since,
+        "chain_complete": False,
+        "list_pagination_ok": True,
+        "saved_keys": [],
+        "threads": {},
+    }
+
+
+def load_state(path: Path, keyword: str, since: str, reset: bool) -> dict[str, Any]:
+    if reset and path.exists():
+        path.unlink()
     if not path.exists():
-        return {"threads": {}}
-    with path.open(encoding="utf-8") as f:
-        data = json.load(f)
-    if "threads" not in data:
-        data["threads"] = {}
+        return fresh_state(keyword, since)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("version") != STATE_VERSION:
+        raise SystemExit(
+            f"{path} は未対応の形式です。削除するか --reset を指定してください。"
+        )
+    if data.get("keyword") != keyword or data.get("since") != since:
+        raise SystemExit(
+            "state.json の keyword/since が引数と違います。"
+            "保存していない本文は再判定できないため、別の --state を使うか --reset してください。\n"
+            f"  state: keyword={data.get('keyword')!r} since={data.get('since')!r}\n"
+            f"  args:  keyword={keyword!r} since={since!r}"
+        )
+    data.setdefault("threads", {})
+    data.setdefault("saved_keys", [])
+    data.setdefault("chain_complete", False)
+    data.setdefault("list_pagination_ok", True)
     return data
 
 
 def save_state(path: Path, state: dict[str, Any]) -> None:
-    with path.open("w", encoding="utf-8") as f:
-        json.dump(state, f, ensure_ascii=False, indent=2)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
 
 
-def load_seen(output: Path) -> set[str]:
-    seen: set[str] = set()
-    if not output.exists():
-        return seen
-    key_re = re.compile(r"^#tid=(\d+)\s+rrid=(\d+)\b")
-    with output.open(encoding="utf-8") as f:
-        for line in f:
-            m = key_re.match(line.strip())
+def keys_in_output(path: Path) -> set[str]:
+    keys: set[str] = set()
+    if not path.exists():
+        return keys
+    res_no: int | None = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("レス番号:"):
+            try:
+                res_no = int(line.split(":", 1)[1].strip())
+            except ValueError:
+                res_no = None
+        elif line.startswith("スレッドURL:") and res_no is not None:
+            m = re.search(r"tid=(\d+)", line)
             if m:
-                seen.add(f"{m.group(1)}:{m.group(2)}")
-    return seen
+                keys.add(f"{m.group(1)}:{res_no}")
+            res_no = None
+    return keys
 
 
-def sleep_delay(delay: float) -> None:
-    if delay > 0:
-        time.sleep(delay)
+def ensure_header(path: Path, keyword: str, since: str) -> None:
+    if path.exists() and path.stat().st_size > 0:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        f"# keyword: {keyword}\n# since: {since}\n# collect.py\n\n",
+        encoding="utf-8",
+    )
 
 
-def fetch_html(session: requests.Session, url: str, delay: float) -> str:
-    sleep_delay(delay)
-    r = session.get(url, timeout=30)
-    r.raise_for_status()
-    r.encoding = r.apparent_encoding or "utf-8"
-    return r.text
+def format_hit(post: Post, title: str, url: str) -> str:
+    lines = [
+        "=" * 50,
+        f"レス番号: {post.res}",
+        f"投稿日時: {post.dt_text}",
+        f"スレッドタイトル: {title}",
+        f"スレッドURL: {url}",
+        "本文:",
+        post.body.strip() or "（本文なし）",
+    ]
+    quotes = [q.strip() for q in post.quotes if q.strip()]
+    if quotes:
+        lines.append("引用:")
+        lines.append("\n---\n".join(quotes))
+    lines.append("")
+    return "\n".join(lines) + "\n"
 
 
-def parse_list_page(html: str, base_url: str) -> dict[str, Any]:
-    soup = BeautifulSoup(html, "html.parser")
-    title = ""
-    if soup.title and soup.title.string:
-        title = soup.title.string.strip()
-    h1 = soup.find("h1")
-    if h1:
-        title = h1.get_text(strip=True) or title
-
-    text = soup.get_text(" ", strip=True)
-    total_res = None
-    m = RES_COUNT_RE.search(text)
-    if m:
-        total_res = int(m.group(1))
-
-    prev_href = None
-    # Markup: <div class="sre_mae"><span>前スレ</span> <a href="/thr_res/.../tid=...">
-    mae = soup.select_one("div.sre_mae a[href]")
-    if mae is not None:
-        prev_href = urljoin(base_url, mae["href"])
-    if prev_href is None:
-        for node in soup.find_all(string=re.compile("前スレ")):
-            parent = node.parent
-            if parent is None:
-                continue
-            a = parent.find_next("a", href=True)
-            if a and "/tid=" in a["href"]:
-                prev_href = urljoin(base_url, a["href"])
-                break
-            box = parent.find_parent("div")
-            if box:
-                a = box.find("a", href=True)
-                if a and "/tid=" in a["href"]:
-                    prev_href = urljoin(base_url, a["href"])
-                    break
-    if prev_href is None:
-        for a in soup.find_all("a", href=True):
-            if "前スレ" in a.get_text(" ", strip=True):
-                prev_href = urljoin(base_url, a["href"])
-                break
-
-    return {"title": title, "total_res": total_res, "prev_url": prev_href}
-
-
-def parse_show_page(html: str) -> dict[str, Any] | None:
-    soup = BeautifulSoup(html, "html.parser")
-    # Res number: #N somewhere near the post
-    rrid = None
-    for node in soup.find_all(string=re.compile(r"^#?\d+$")):
-        t = str(node).strip().lstrip("#")
-        if t.isdigit():
-            rrid = int(t)
-            break
-    if rrid is None:
-        m = re.search(r"#(\d+)", soup.get_text(" ", strip=True))
-        if m:
-            rrid = int(m.group(1))
-
-    date_el = soup.find(attrs={"itemprop": "datePublished"})
-    published = None
-    if date_el is not None:
-        raw = date_el.get("content") or date_el.get_text(strip=True)
-        published = parse_date(raw)
-
-    body_el = soup.select_one("div.resbody")
-    body = body_el.get_text("\n", strip=True) if body_el else ""
-
-    # Quote text often inside resbody as blockquote / q / .quote
-    quote_parts: list[str] = []
-    if body_el:
-        for q in body_el.select("blockquote, q, .quote, .resquote"):
-            quote_parts.append(q.get_text("\n", strip=True))
-    quote = "\n".join(quote_parts)
-
-    if rrid is None and not body:
-        return None
+def blank_thread(ref: ThreadRef) -> dict[str, Any]:
     return {
-        "rrid": rrid,
-        "published": published,
-        "body": body,
-        "quote": quote,
-        "text": f"{body}\n{quote}".strip(),
+        "title": "",
+        "url": ref.canonical(),
+        "acode": ref.acode,
+        "ctgid": ref.ctgid,
+        "bid": ref.bid,
+        "ttgid": ref.ttgid,
+        "last_res": 0,
+        "covered_from": 0,
+        "ranges": [],
+        "history_done": False,
+        "stopped_for_since": False,
+        "prev_tid": None,
+        "prev_url": None,
+        "per_page": 0,
     }
 
 
-def parse_date(raw: str) -> date | None:
-    if not raw:
-        return None
-    raw = raw.strip()
-    m = re.search(r"(\d{4})[/-](\d{1,2})[/-](\d{1,2})", raw)
-    if m:
-        return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
-    for fmt in ("%Y-%m-%d", "%Y/%m/%d", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S"):
-        try:
-            return datetime.strptime(raw[:19], fmt).date()
-        except ValueError:
-            continue
-    return None
-
-
-def show_url(params: dict[str, str], tid: str, rrid: int) -> str:
-    return SHOW_PATH.format(
-        acode=params["acode"],
-        ctgid=params["ctgid"],
-        bid=params["bid"],
-        tid=tid,
-        rrid=rrid,
-    )
-
-
-def list_url_for_tid(params: dict[str, str], tid: str) -> str:
-    return (
-        f"https://bakusai.com/thr_res/acode={params['acode']}/ctgid={params['ctgid']}/"
-        f"bid={params['bid']}/tid={tid}/p=1/"
-    )
-
-
-def keyword_match(text: str, keyword: str) -> bool:
-    return keyword in text if keyword else False
-
-
-def append_match(
-    output: Path,
-    seen: set[str],
-    tid: str,
-    rrid: int,
-    published: date | None,
-    title: str,
-    body: str,
-    keyword: str,
-) -> bool:
-    key = f"{tid}:{rrid}"
-    if key in seen:
-        return False
-    seen.add(key)
-    pub = published.isoformat() if published else "?"
-    block = (
-        f"#tid={tid} rrid={rrid} date={pub} keyword={keyword}\n"
-        f"title: {title}\n"
-        f"{body}\n"
-        f"{'-' * 40}\n"
-    )
-    with output.open("a", encoding="utf-8") as f:
-        f.write(block)
-    return True
-
-
-def scan_thread(
-    session: requests.Session,
-    params: dict[str, str],
-    tid: str,
-    title: str,
-    total_res: int | None,
-    keyword: str,
-    since: date,
-    delay: float,
-    state: dict[str, Any],
-    output: Path,
-    seen: set[str],
-) -> dict[str, Any]:
+def thread_state(state: dict[str, Any], ref: ThreadRef) -> dict[str, Any]:
     threads = state["threads"]
-    st = threads.get(tid, {"last_scanned_rrid": 0, "done_to_since": False})
-    last = int(st.get("last_scanned_rrid") or 0)
-    done = bool(st.get("done_to_since"))
+    st = threads.get(ref.tid)
+    if st is None:
+        st = blank_thread(ref)
+        threads[ref.tid] = st
+    if ref.ttgid and not st.get("ttgid"):
+        st["ttgid"] = ref.ttgid
+    return st
 
-    # Determine scan range: only rrid > last for known threads
-    start_rrid = last + 1
-    if total_res is None:
-        # probe a high-ish number; fall back to scanning until 404-ish empty
-        end_rrid = max(start_rrid, last) + 50 if last else 50
-    else:
-        end_rrid = total_res
 
-    if start_rrid > end_rrid and last > 0:
-        # nothing new
-        threads[tid] = {"last_scanned_rrid": last, "done_to_since": done}
-        return {"prev_needed": not done, "matches": 0, "scanned": 0}
+def ref_from_state(st: dict[str, Any]) -> ThreadRef | None:
+    prev = st.get("prev_url")
+    if not prev:
+        return None
+    try:
+        return parse_thread_url(prev)
+    except ValueError:
+        return None
 
-    if last == 0 and total_res:
-        # first visit: scan from 1..total, but stop early once before since
-        start_rrid = 1
-        end_rrid = total_res
 
-    matches = 0
-    scanned = 0
-    hit_before_since = False
-    max_seen_rrid = last
+class Collector:
+    def __init__(
+        self,
+        client: Client,
+        state: dict[str, Any],
+        state_path: Path,
+        output: Path,
+        keyword: str,
+        since: date,
+        budget: Budget,
+    ) -> None:
+        self.client = client
+        self.state = state
+        self.state_path = state_path
+        self.output = output
+        self.keyword = keyword
+        self.since = since
+        self.budget = budget
+        self.seen: set[str] = set(state.get("saved_keys") or [])
+        self.seen.update(keys_in_output(output))
+        self.hits = 0
+        self.examined = 0
+        self._quote_cache: dict[tuple[str, int], str] = {}
 
-    # If first full scan with known total, walk descending so we can stop at since
-    # For delta (last>0), walk ascending for new posts only.
-    if last == 0 and total_res:
-        rrid_iter = range(total_res, 0, -1)
-    else:
-        rrid_iter = range(start_rrid, end_rrid + 1)
+    def persist(self) -> None:
+        self.state["saved_keys"] = sorted(self.seen)
+        save_state(self.state_path, self.state)
 
-    for rrid in rrid_iter:
-        if last > 0 and rrid <= last:
-            continue
-        url = show_url(params, tid, rrid)
-        try:
-            html = fetch_html(session, url, delay)
-        except requests.HTTPError as e:
-            if e.response is not None and e.response.status_code == 404:
+    def matches(self, post: Post) -> bool:
+        if self.keyword in post.body:
+            return True
+        return any(self.keyword in q for q in post.quotes)
+
+    def fill_quotes_from_show(self, ref: ThreadRef, post: Post) -> None:
+        if self.matches(post) or not post.refs:
+            return
+        for rrid in post.refs[:5]:
+            if rrid == post.res:
                 continue
-            print(f"[warn] fetch failed {url}: {e}", file=sys.stderr)
-            continue
-        except requests.RequestException as e:
-            print(f"[warn] fetch failed {url}: {e}", file=sys.stderr)
-            continue
+            key = (ref.tid, rrid)
+            if key not in self._quote_cache:
+                try:
+                    quoted = self.client.fetch_show(ref, rrid)
+                except SamePageError:
+                    raise
+                except RuntimeError as exc:
+                    log(f"[warn] 引用先 #{rrid} を取れません: {exc}")
+                    self._quote_cache[key] = ""
+                    continue
+                self._quote_cache[key] = quoted.body if quoted else ""
+            text = self._quote_cache[key]
+            if text:
+                post.quotes.append(text)
 
-        post = parse_show_page(html)
-        if not post or post.get("rrid") is None:
-            # empty / missing post
-            continue
+    def save_post(self, ref: ThreadRef, st: dict[str, Any], post: Post, via_show: bool) -> None:
+        key = f"{ref.tid}:{post.res}"
+        self.examined += 1
+        if via_show:
+            self.fill_quotes_from_show(ref, post)
+        if not on_or_after(post.dt, self.since):
+            return
+        if not self.matches(post):
+            return
+        if key in self.seen:
+            return
+        ensure_header(self.output, self.keyword, self.since.isoformat())
+        with self.output.open("a", encoding="utf-8") as fh:
+            fh.write(format_hit(post, st.get("title") or "", st.get("url") or ref.canonical()))
+            fh.flush()
+        self.seen.add(key)
+        self.hits += 1
+        log(f"一致 #{post.res} {post.dt_text} {post.body.splitlines()[0][:40] if post.body else '(引用)'}")
+        self.persist()
 
-        scanned += 1
-        actual_rrid = int(post["rrid"])
-        max_seen_rrid = max(max_seen_rrid, actual_rrid)
-        published = post.get("published")
+    def consume_posts(self, ref: ThreadRef, st: dict[str, Any], posts: list[Post], via_show: bool) -> bool:
+        """Record posts. Return True if this batch reached a post older than --since."""
+        if not posts:
+            return False
+        fresh = [p for p in posts if not is_covered(st.get("ranges") or [], p.res)]
+        self.budget.add(len(fresh))
+        for post in posts:
+            if is_covered(st.get("ranges") or [], post.res):
+                continue
+            self.save_post(ref, st, post, via_show=via_show)
+        add_coverage(st, min(p.res for p in posts), max(p.res for p in posts))
+        self.persist()
+        oldest = min(posts, key=lambda p: p.res)
+        return bool(oldest.dt and oldest.dt < datetime.combine(self.since, dtime.min))
 
-        if published is not None and published < since:
-            hit_before_since = True
-            # On descending first scan, older posts follow — can stop.
-            if last == 0 and total_res:
-                done = True
+    def note_prev(self, st: dict[str, Any], prev_url: str | None) -> None:
+        st["prev_url"] = prev_url
+        if not prev_url:
+            st["prev_tid"] = None
+            return
+        try:
+            prev = parse_thread_url(prev_url)
+        except ValueError:
+            st["prev_tid"] = None
+            return
+        st["prev_tid"] = prev.tid
+
+    def scan_list(self, ref: ThreadRef, st: dict[str, Any], check_new: bool) -> None:
+        if st.get("history_done") and not check_new:
+            log(f"走査済みスレをスキップ tid={ref.tid}")
+            return
+        prev_last = int(st.get("last_res") or 0)
+        first = self.client.fetch_list(ref, 1)
+        if first.title:
+            st["title"] = first.title
+        st["url"] = ref.canonical()
+        self.note_prev(st, first.prev_url)
+        if not first.posts:
+            return
+        per_page = len(first.posts)
+        # A short first page is the whole thread. A full first page is the page size.
+        if first.max_page > 1:
+            st["per_page"] = per_page
+        elif int(st.get("per_page") or 0) > per_page:
+            per_page = int(st["per_page"])
+        else:
+            st["per_page"] = per_page
+        max_res = max(p.res for p in first.posts)
+        max_page = max(first.max_page, 1)
+        cutoff = self.consume_posts(ref, st, first.posts, via_show=False)
+        fetched = {1}
+
+        def mark_done(stopped_for_since: bool, reason: str) -> None:
+            st["history_done"] = True
+            st["stopped_for_since"] = stopped_for_since
+            self.persist()
+            log(reason)
+
+        if cutoff:
+            mark_done(True, f"tid={ref.tid} は {self.since.isoformat()} より古いレスに到達")
+        elif max_page == 1:
+            mark_done(False, f"tid={ref.tid} は最終ページまで走査")
+
+        self._fill_new_tail(ref, st, max_res, per_page, max_page, fetched, prev_last)
+        if st.get("history_done"):
+            return
+
+        guard = 0
+        while not st.get("history_done") and not self.budget.exhausted and guard < max_page + 2:
+            guard += 1
+            ranges = st.get("ranges") or []
+            low = contiguous_low(ranges, int(st.get("last_res") or 0))
+            if low <= 1:
+                mark_done(False, f"tid={ref.tid} はレス 1 まで走査")
                 break
-            continue
+            before = low
+            target = low - 1
+            page = page_for_res(max_res, per_page, target)
+            page = min(max(1, page), max_page)
+            if page in fetched:
+                page = max(fetched) + 1
+                if page > max_page:
+                    mark_done(False, f"tid={ref.tid} は最終ページまで走査")
+                    break
+            try:
+                parsed = self.client.fetch_list(ref, page)
+            except EndOfPages as exc:
+                log(str(exc))
+                mark_done(False, f"tid={ref.tid} は最終ページまで走査")
+                break
+            fetched.add(page)
+            if parsed.title and not st.get("title"):
+                st["title"] = parsed.title
+            page_cutoff = self.consume_posts(ref, st, parsed.posts, via_show=False)
+            after = contiguous_low(st.get("ranges") or [], int(st.get("last_res") or 0))
+            if after >= before and int(st.get("last_res") or 0) <= max(prev_last, max_res):
+                log(f"[warn] tid={ref.tid} p={page} で走査範囲が古い方へ伸びませんでした")
+                break
+            if page_cutoff:
+                mark_done(True, f"tid={ref.tid} は {self.since.isoformat()} より古いレスに到達")
+                break
+            if page >= max_page:
+                mark_done(False, f"tid={ref.tid} は最終ページまで走査")
+                break
 
-        text = post.get("text") or ""
-        if keyword_match(text, keyword):
-            if append_match(
-                output,
-                seen,
-                tid,
-                actual_rrid,
-                published,
-                title,
-                text,
-                keyword,
-            ):
-                matches += 1
-                print(f"[hit] tid={tid} rrid={actual_rrid} date={published}")
+    def _fill_new_tail(
+        self,
+        ref: ThreadRef,
+        st: dict[str, Any],
+        max_res: int,
+        per_page: int,
+        max_page: int,
+        fetched: set[int],
+        prev_last: int,
+    ) -> None:
+        """Cover res numbers newer than the saved checkpoint. Do not walk older history."""
+        if prev_last <= 0:
+            return
+        if max_res <= prev_last:
+            log(f"新しいレスはありません tid={ref.tid} last_res={st.get('last_res')}")
+            return
+        guard = 0
+        while not self.budget.exhausted and guard < max_page + 2:
+            guard += 1
+            missing = first_missing(st.get("ranges") or [], prev_last + 1, max_res)
+            if missing is None:
+                log(f"新しいレスを反映 tid={ref.tid} last_res={st.get('last_res')}")
+                return
+            page = min(max(1, page_for_res(max_res, per_page, missing)), max_page)
+            if page in fetched:
+                add_coverage(st, missing, missing)
+                self.persist()
+                continue
+            try:
+                parsed = self.client.fetch_list(ref, page)
+            except EndOfPages as exc:
+                log(str(exc))
+                return
+            fetched.add(page)
+            self.consume_posts(ref, st, parsed.posts, via_show=False)
 
-    if last == 0 and total_res and not hit_before_since:
-        # scanned entire thread still within since window
-        done = True
-    if last == 0 and total_res is None and hit_before_since:
-        done = True
+    def scan_rrid(self, ref: ThreadRef, st: dict[str, Any], check_new: bool) -> None:
+        if st.get("history_done") and not check_new:
+            log(f"走査済みスレをスキップ tid={ref.tid}")
+            return
+        # One list fetch still supplies the title, 前スレ, and the highest id,
+        # even when every p=N is the same page.
+        try:
+            meta = self.client.fetch_list(ref, 1)
+        except SamePageError:
+            meta = None
+        if meta is not None:
+            if meta.title:
+                st["title"] = meta.title
+            st["url"] = ref.canonical()
+            self.note_prev(st, meta.prev_url)
+            if meta.posts:
+                self.consume_posts(ref, st, meta.posts, via_show=False)
+                if min(meta.posts, key=lambda p: p.res).dt and min(
+                    meta.posts, key=lambda p: p.res
+                ).dt < datetime.combine(self.since, dtime.min):  # type: ignore[operator]
+                    # Only the stuck page was seen; do not treat that as the since cutoff
+                    # unless those posts are actually the oldest in the thread.
+                    pass
+        hi = int(st.get("last_res") or 0)
+        if meta and meta.posts:
+            hi = max(hi, max(p.res for p in meta.posts))
+        if meta and meta.res_count_title:
+            hi = max(hi, meta.res_count_title)
+        prev_last = hi
+        # Upward: new ids above the previous checkpoint. last_res may already
+        # include the stuck page, so start from the top of coverage.
+        start = int(st.get("last_res") or 0) + 1
+        misses = 0
+        rrid = start
+        ceiling = max(hi + 5, start)
+        while rrid <= ceiling and not self.budget.exhausted:
+            if is_covered(st.get("ranges") or [], rrid):
+                rrid += 1
+                misses = 0
+                continue
+            post = self.client.fetch_show(ref, rrid)
+            if post is None:
+                misses += 1
+                if misses >= 3 and rrid > hi:
+                    break
+                if misses >= 3 and int(st.get("last_res") or 0) >= hi and rrid > int(st.get("last_res") or 0):
+                    break
+                rrid += 1
+                continue
+            misses = 0
+            hi = max(hi, post.res)
+            ceiling = max(ceiling, hi)
+            cutoff = self.consume_posts(ref, st, [post], via_show=True)
+            if cutoff and rrid == min(p for p in [post.res]):
+                # Descending scan handles the since cutoff. Upward is only the new tail.
+                pass
+            rrid += 1
+            if int(st.get("last_res") or 0) > prev_last:
+                prev_last = int(st["last_res"])
 
-    threads[tid] = {
-        "last_scanned_rrid": max(max_seen_rrid, last, end_rrid if total_res else max_seen_rrid),
-        "done_to_since": done,
-    }
-    return {"prev_needed": not done, "matches": matches, "scanned": scanned}
+        if st.get("history_done") or self.budget.exhausted:
+            if int(st.get("last_res") or 0) >= hi:
+                log(f"個別レス差分 tid={ref.tid} last_res={st.get('last_res')}")
+            return
+
+        rrid = int(st.get("covered_from") or 1) - 1
+        while rrid >= 1 and not self.budget.exhausted and not st.get("history_done"):
+            if is_covered(st.get("ranges") or [], rrid):
+                rrid -= 1
+                continue
+            post = self.client.fetch_show(ref, rrid)
+            if post is None:
+                add_coverage(st, rrid, rrid)
+                self.persist()
+                rrid -= 1
+                continue
+            cutoff = self.consume_posts(ref, st, [post], via_show=True)
+            if cutoff:
+                st["history_done"] = True
+                st["stopped_for_since"] = True
+                self.persist()
+                log(f"tid={ref.tid} は {self.since.isoformat()} より古いレスに到達")
+                return
+            rrid -= 1
+        if rrid < 1:
+            st["history_done"] = True
+            st["stopped_for_since"] = False
+            self.persist()
 
 
 def walk(
-    session: requests.Session,
-    start_url: str,
-    keyword: str,
-    since: date,
-    delay: float,
-    state: dict[str, Any],
-    output: Path,
-    seen: set[str],
+    collector: Collector,
+    start: ThreadRef,
+    latest_only: bool,
     max_threads: int | None,
 ) -> None:
-    params = extract_path_params(start_url)
-    url = start_url
-    visited: set[str] = set()
-    thread_count = 0
-
-    while url:
-        m = TID_RE.search(url)
-        if not m:
-            print(f"[error] no tid in {url}", file=sys.stderr)
+    ref: ThreadRef | None = start
+    seen: set[str] = set()
+    is_head = True
+    while ref is not None:
+        if ref.tid in seen:
+            log(f"前スレがループしたので停止 tid={ref.tid}")
+            collector.state["chain_complete"] = True
             break
-        tid = m.group(1)
-        if tid in visited:
+        seen.add(ref.tid)
+        if max_threads is not None and len(seen) > max_threads:
+            log(f"max-threads={max_threads} に達したので停止")
             break
-        visited.add(tid)
-        thread_count += 1
-        if max_threads is not None and thread_count > max_threads:
-            print(f"[info] max-threads={max_threads} reached, stop")
-            break
-
-        st = state["threads"].get(tid, {})
-        # Skip fetching list if already done and only need delta on known threads
-        # Always need list once for title/total/prev when not done, or first time.
-        list_page_url = list_url_for_tid(params, tid) if "thr_res_show" in url else url
-        # Prefer the provided url for the first hop
-        fetch_url = url if thread_count == 1 else list_page_url
-
-        print(f"[thread] tid={tid} url={fetch_url}")
+        st = thread_state(collector.state, ref)
+        done = bool(st.get("history_done"))
+        if done and not is_head:
+            if st.get("stopped_for_since") or not st.get("prev_tid"):
+                collector.state["chain_complete"] = True
+                collector.persist()
+                break
+            log(f"完了済みの古いスレは開かない tid={ref.tid}")
+            ref = ref_from_state(st)
+            continue
         try:
-            html = fetch_html(session, fetch_url, delay)
-        except requests.RequestException as e:
-            print(f"[error] list fetch failed: {e}", file=sys.stderr)
+            if collector.state.get("list_pagination_ok", True):
+                try:
+                    collector.scan_list(ref, st, check_new=is_head or not done)
+                except SamePageError as exc:
+                    log(str(exc))
+                    collector.state["list_pagination_ok"] = False
+                    collector.persist()
+                    collector.scan_rrid(ref, st, check_new=is_head or not done)
+            else:
+                collector.scan_rrid(ref, st, check_new=is_head or not done)
+        except SamePageError as exc:
+            log(str(exc))
+            raise SystemExit(
+                "同じレスが繰り返し返されたため、重複を書かずに停止しました。"
+            ) from exc
+        is_head = False
+        collector.persist()
+        if collector.budget.exhausted:
+            log("max-new に達したので、続きは次回の実行で取ります")
             break
-
-        meta = parse_list_page(html, fetch_url)
-        title = meta["title"] or f"tid={tid}"
-        total_res = meta["total_res"]
-        prev_url = meta["prev_url"]
-        print(f"  title={title!r} total_res={total_res} prev={prev_url}")
-
-        # If thread already done_to_since and known, only scan new rrids
-        result = scan_thread(
-            session,
-            params,
-            tid,
-            title,
-            total_res,
-            keyword,
-            since,
-            delay,
-            state,
-            output,
-            seen,
-        )
-        print(
-            f"  scanned={result['scanned']} matches={result['matches']} "
-            f"prev_needed={result['prev_needed']}"
-        )
-
-        # Walk 前スレ only if older threads not yet marked done
-        if not result["prev_needed"]:
-            # Still walk prev if that prev tid is unknown / not done
-            if prev_url:
-                prev_tid_m = TID_RE.search(prev_url)
-                if prev_tid_m:
-                    ptid = prev_tid_m.group(1)
-                    pst = state["threads"].get(ptid, {})
-                    if pst.get("done_to_since"):
-                        print("[info] older threads already done_to_since, stop walk")
-                        break
-                    # need to continue into prev
-                    url = prev_url
-                    continue
+        if latest_only:
+            log("latest-only のため前スレへは進みません")
             break
-
-        if not prev_url:
-            # mark done if no older thread
-            state["threads"].setdefault(tid, {})
-            state["threads"][tid]["done_to_since"] = True
+        st = collector.state["threads"][ref.tid]
+        if not st.get("history_done"):
+            log(f"tid={ref.tid} はまだ最後まで見ていないので、次回ここから続けます")
             break
-        url = prev_url
+        if st.get("stopped_for_since") or not st.get("prev_tid"):
+            collector.state["chain_complete"] = True
+            collector.persist()
+            log("前スレ連鎖は --since まで完了")
+            break
+        nxt = ref_from_state(st)
+        prev_st = collector.state["threads"].get(st.get("prev_tid") or "")
+        if collector.state.get("chain_complete") and prev_st and prev_st.get("history_done"):
+            log(f"古いスレ tid={st.get('prev_tid')} は走査済み")
+            break
+        ref = nxt
+
+
+def parse_args() -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="爆サイのキーワードを差分収集します")
+    p.add_argument("--url", default=DEFAULT_URL, help="起点スレのURL")
+    p.add_argument("--keyword", default="ミレ", help="本文または引用に含まれる文字列")
+    p.add_argument("--since", default="2024-01-01", help="この日付以降 (YYYY-MM-DD)")
+    p.add_argument("--delay", type=float, default=3.0, help="リクエスト間隔（秒）")
+    p.add_argument("--output", default=str(ROOT / "result_mire.txt"), help="追記する結果ファイル")
+    p.add_argument("--state", default=str(ROOT / "state.json"), help="差分の状態ファイル")
+    p.add_argument("--max-new", type=int, default=0, help="この実行で新たに調べるレス数の上限。0 は無制限")
+    p.add_argument("--max-threads", type=int, default=None, help="辿るスレ数の上限")
+    p.add_argument("--latest-only", action="store_true", help="前スレへ遡らない")
+    p.add_argument("--reset", action="store_true", help="state.json を破棄して取り直す")
+    p.add_argument("--chrome", default=None, help="Chrome 実行ファイル")
+    args = p.parse_args()
+    if args.delay < 0:
+        p.error("--delay は 0 以上")
+    if not args.keyword:
+        p.error("--keyword が空です")
+    return args
 
 
 def main() -> int:
     args = parse_args()
-    since = parse_date(args.since)
-    if since is None:
-        print(f"[error] invalid --since: {args.since}", file=sys.stderr)
+    try:
+        since = datetime.strptime(args.since, "%Y-%m-%d").date()
+    except ValueError:
+        print(f"[error] --since は YYYY-MM-DD です: {args.since}", file=sys.stderr)
+        return 2
+    try:
+        start = parse_thread_url(args.url)
+    except ValueError as exc:
+        print(f"[error] {exc}", file=sys.stderr)
         return 2
 
     output = Path(args.output)
     state_path = Path(args.state)
-    state = load_state(state_path)
-    seen = load_seen(output)
-    session = make_session()
-
+    state = load_state(state_path, args.keyword, since.isoformat(), args.reset)
+    chrome = find_chrome(args.chrome)
+    budget = Budget(args.max_new)
+    browser = Browser(chrome)
+    hits = 0
     try:
-        walk(
-            session,
-            args.url,
-            args.keyword,
-            since,
-            args.delay,
-            state,
-            output,
-            seen,
-            args.max_threads,
-        )
+        browser.start()
+        client = Client(args.delay, browser)
+        collector = Collector(client, state, state_path, output, args.keyword, since, budget)
+        walk(collector, start, args.latest_only, args.max_threads)
+        hits = collector.hits
     finally:
+        browser.close()
         save_state(state_path, state)
 
-    print(f"[done] output={output} state={state_path}")
+    print(f"新規一致: {hits}")
+    print(f"出力: {output}")
+    print(f"状態: {state_path}")
+    print(f"chain_complete: {state.get('chain_complete')}")
+    for tid, st in state.get("threads", {}).items():
+        print(
+            f"thread {tid} last_res={st.get('last_res')} "
+            f"covered_from={st.get('covered_from')} "
+            f"history_done={st.get('history_done')} "
+            f"stopped_for_since={st.get('stopped_for_since')} "
+            f"prev={st.get('prev_tid')}"
+        )
     return 0
 
 
