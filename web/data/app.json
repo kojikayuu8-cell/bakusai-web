@@ -7,7 +7,7 @@
     "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON",
     "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/"
   },
-  "updated_at": "2026-12-05 09:51 JST",
+  "updated_at": "2026-12-05 09:53 JST",
   "note": "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。写真は公開サムネをリポジトリに同梱。爆サイは公開レスのキーワード一致のみ。ランキングは高評価−悪評（/rating_list/）があればそれを、無ければ本文の粗めキーワード極性で集計。",
   "aliases": {
     "みれ": [
@@ -1126,9 +1126,10 @@
       "names": [
         "みれ"
       ],
-      "good": null,
-      "bad": null,
+      "good": 0,
+      "bad": 0,
       "source_file": "result_mire.txt",
+      "rating_source": "result_file",
       "heuristic": {
         "polarity": -1,
         "label": "neg",
@@ -1153,18 +1154,21 @@
       "names": [
         "みれ"
       ],
-      "good": null,
-      "bad": null,
+      "good": 0,
+      "bad": 0,
       "source_file": "result_mire.txt",
+      "rating_source": "result_file",
       "heuristic": {
-        "polarity": 0,
-        "label": "neu",
-        "pos_hits": [],
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "悪くない"
+        ],
         "neg_hits": []
       },
-      "score": 0,
+      "score": 1,
       "score_method": "heuristic",
-      "pos": 0,
+      "pos": 1,
       "neg": 0
     },
     {
@@ -1178,9 +1182,10 @@
       "names": [
         "みれ"
       ],
-      "good": null,
-      "bad": null,
+      "good": 0,
+      "bad": 0,
       "source_file": "result_mire.txt",
+      "rating_source": "result_file",
       "heuristic": {
         "polarity": 0,
         "label": "neu",
@@ -1203,9 +1208,10 @@
       "names": [
         "みれ"
       ],
-      "good": null,
-      "bad": null,
+      "good": 0,
+      "bad": 0,
       "source_file": "result_mire.txt",
+      "rating_source": "result_file",
       "heuristic": {
         "polarity": 0,
         "label": "neu",
@@ -1228,9 +1234,10 @@
       "names": [
         "みれ"
       ],
-      "good": null,
-      "bad": null,
+      "good": 0,
+      "bad": 0,
       "source_file": "result_mire.txt",
+      "rating_source": "result_file",
       "heuristic": {
         "polarity": 0,
         "label": "neu",
@@ -1253,9 +1260,10 @@
       "names": [
         "みれ"
       ],
-      "good": null,
-      "bad": null,
+      "good": 0,
+      "bad": 0,
       "source_file": "result_mire.txt",
+      "rating_source": "result_file",
       "heuristic": {
         "polarity": 0,
         "label": "neu",
@@ -1278,9 +1286,10 @@
       "names": [
         "みれ"
       ],
-      "good": null,
-      "bad": null,
+      "good": 0,
+      "bad": 0,
       "source_file": "result_mire.txt",
+      "rating_source": "result_file",
       "heuristic": {
         "polarity": 0,
         "label": "neu",
@@ -1303,9 +1312,88 @@
       "names": [
         "みれ"
       ],
-      "good": null,
-      "bad": null,
+      "good": 0,
+      "bad": 0,
       "source_file": "result_mire.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 536,
+      "datetime": "2026/03/20 20:06",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑫",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13135686/",
+      "tid": "13135686",
+      "body": ">>534\nということはミレちゃんとはまったく別人？",
+      "quote": "コヨリのタトゥーに撃沈　おっ◯ちませーん😭",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 453,
+      "datetime": "2026/03/15 01:07",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑫",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13135686/",
+      "tid": "13135686",
+      "body": "コヨリってミレちゃん？",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 760,
+      "datetime": "2026/02/03 18:37",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑪",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13013628/",
+      "tid": "13013628",
+      "body": "ミレちゃんは何で来てくれないの？\n誰か何かしたの？",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "rating_list",
       "heuristic": {
         "polarity": 0,
         "label": "neu",
@@ -1321,15 +1409,15 @@
   "ranking": [
     {
       "name": "みれ",
-      "comment_count": 8,
-      "pos": 0,
+      "comment_count": 11,
+      "pos": 1,
       "neg": 1,
-      "neu": 7,
-      "net_score": -1,
+      "neu": 9,
+      "net_score": 0,
       "good_votes": 0,
       "bad_votes": 0,
       "vote_scored": 0,
-      "heuristic_scored": 8,
+      "heuristic_scored": 11,
       "photo": "assets/photos/02_みれ.jpg",
       "age": "19",
       "rank": 1
