@@ -18,10 +18,16 @@ from pathlib import Path
 from shops_lib import docs_shops_index, load_shop_map, load_shops
 from sync_web_data import (
     ALIASES as BASE_ALIASES,
+    NEG_KEYWORDS,
+    POS_KEYWORDS,
     build_ranking,
     heuristic_polarity,
     localize_photos,
 )
+
+SUMMARY_MIN_COMMENTS = 100
+SUMMARY_MAX_POINTS = 6
+SUMMARY_SNIP_LEN = 72
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -171,6 +177,146 @@ def match_comments(posts: list[dict], aliases: dict[str, list[str]]) -> list[dic
     return out
 
 
+def _snip(text: str, limit: int = SUMMARY_SNIP_LEN) -> str:
+    body = re.sub(r"\s+", " ", (text or "").strip())
+    if len(body) <= limit:
+        return body
+    return body[: limit - 1] + "…"
+
+
+def _top_counts(counter: dict[str, int], limit: int = SUMMARY_MAX_POINTS) -> list[dict]:
+    rows = sorted(counter.items(), key=lambda kv: (-kv[1], -len(kv[0]), kv[0]))
+    return [{"term": term, "count": count} for term, count in rows[:limit] if count > 0]
+
+
+def refine_keyword_hits(
+    hits: list[str],
+    text: str,
+    protect_names: list[str],
+) -> list[str]:
+    """キャスト名の一部分（例: ハイビスカス内の「カス」）を極性ヒットから除外する。"""
+    if not hits:
+        return []
+    out: list[str] = []
+    for word in hits:
+        shadowed = False
+        for name in protect_names:
+            if word != name and word in name and name in (text or ""):
+                shadowed = True
+                break
+        if not shadowed:
+            out.append(word)
+    return out
+
+
+def summarize_cast_comments(
+    comments: list[dict],
+    *,
+    cast_name: str = "",
+    protect_names: list[str] | None = None,
+) -> dict | None:
+    """コメントが多いキャスト向けに良い点・悪い点を集約する。"""
+    if len(comments) < SUMMARY_MIN_COMMENTS:
+        return None
+
+    pos_counter: dict[str, int] = {}
+    neg_counter: dict[str, int] = {}
+    good_snips: list[dict] = []
+    bad_snips: list[dict] = []
+    pos_n = neg_n = neu_n = 0
+
+    protect = list(protect_names or [])
+    if cast_name and cast_name not in protect:
+        protect.append(cast_name)
+
+    for c in comments:
+        body_raw = c.get("body") or ""
+        blob = f"{body_raw}\n{c.get('quote') or ''}"
+        heur = c.get("heuristic") or heuristic_polarity(body_raw)
+        pos_hits = refine_keyword_hits(list(heur.get("pos_hits") or []), blob, protect)
+        neg_hits = refine_keyword_hits(list(heur.get("neg_hits") or []), blob, protect)
+        for word in pos_hits:
+            pos_counter[word] = pos_counter.get(word, 0) + 1
+        for word in neg_hits:
+            neg_counter[word] = neg_counter.get(word, 0) + 1
+
+        # 表示用スコアも名前影の誤ヒットを除いて再計算
+        score = len(pos_hits) - len(neg_hits)
+        if score > 0:
+            pos_n += 1
+        elif score < 0:
+            neg_n += 1
+        else:
+            neu_n += 1
+
+        body = _snip(body_raw)
+        if not body:
+            continue
+        row = {
+            "res": c.get("res"),
+            "score": score,
+            "text": body,
+            "datetime": c.get("datetime") or "",
+        }
+        if score > 0:
+            good_snips.append(row)
+        elif score < 0:
+            bad_snips.append(row)
+
+    good_snips.sort(key=lambda r: -int(r["score"]))
+    bad_snips.sort(key=lambda r: int(r["score"]))
+
+    good_points = [
+        f"「{t['term']}」（{t['count']}件）" for t in _top_counts(pos_counter)
+    ]
+    bad_points = [
+        f"「{t['term']}」（{t['count']}件）" for t in _top_counts(neg_counter)
+    ]
+    # fallback: still show snips even when keyword hits are sparse
+    if not good_points and good_snips:
+        good_points = [f"好意的な言及が {pos_n} 件"]
+    if not bad_points and bad_snips:
+        bad_points = [f"否定的な言及が {neg_n} 件"]
+
+    return {
+        "comment_count": len(comments),
+        "threshold": SUMMARY_MIN_COMMENTS,
+        "pos": pos_n,
+        "neg": neg_n,
+        "neu": neu_n,
+        "good_points": good_points,
+        "bad_points": bad_points,
+        "good_examples": good_snips[:3],
+        "bad_examples": bad_snips[:3],
+        "method": (
+            "本文キーワード極性の集計（"
+            + "/".join(POS_KEYWORDS[:3])
+            + " … 対 "
+            + "/".join(NEG_KEYWORDS[:3])
+            + " …）。100件超のみ表示。"
+        ),
+    }
+
+
+def build_summaries(
+    comments: list[dict],
+    protect_names: list[str] | None = None,
+) -> dict[str, dict]:
+    buckets: dict[str, list[dict]] = {}
+    for c in comments:
+        for name in c.get("names") or []:
+            buckets.setdefault(name, []).append(c)
+    protect = protect_names or sorted(buckets.keys())
+    out: dict[str, dict] = {}
+    for name, rows in buckets.items():
+        summary = summarize_cast_comments(
+            rows, cast_name=name, protect_names=protect
+        )
+        if summary:
+            out[name] = summary
+    return out
+
+
 def build_shop(shop_id: str, meta: dict | None = None) -> dict:
     shops = load_shop_map()
     if meta is None:
@@ -207,6 +353,9 @@ def build_shop(shop_id: str, meta: dict | None = None) -> dict:
     aliases = build_aliases(roster)
     comments = match_comments(posts, aliases)
     ranking = build_ranking(comments, staff, schedule)
+    protect = sorted({*(aliases.keys()), *(g.get("name") or "" for g in staff + schedule)})
+    protect = [n for n in protect if n]
+    summaries = build_summaries(comments, protect_names=protect)
 
     fetched = week.get("fetched_at") or roster.get("fetched_at") or ""
     now = datetime.now(JST)
@@ -227,6 +376,7 @@ def build_shop(shop_id: str, meta: dict | None = None) -> dict:
             "爆サイは収集済み公開レスをキャスト名キーワードで突き合わせ。"
             f"posts={len(posts)} → hits={len(comments)}。"
             "ランキングは本文キーワード極性（高評価APIは未取得）。"
+            f"コメント{SUMMARY_MIN_COMMENTS}件超は良い点・悪い点の要約を付与。"
         ),
         "aliases": aliases,
         "ranking_method": {
@@ -234,6 +384,7 @@ def build_shop(shop_id: str, meta: dict | None = None) -> dict:
             "heuristic": "本文に対する日本語キーワード極性",
             "prefer": "heuristic",
         },
+        "summary_threshold": SUMMARY_MIN_COMMENTS,
         "stats": {
             "posts": len(posts),
             "comment_hits": len(comments),
@@ -241,11 +392,13 @@ def build_shop(shop_id: str, meta: dict | None = None) -> dict:
             "staff": len(staff),
             "week_reported_hits": week.get("total_comment_hits"),
             "roster_reported_hits": roster.get("total_comment_hits"),
+            "summaries": len(summaries),
         },
         "schedule": schedule,
         "staff": staff,
         "comments": comments,
         "ranking": ranking,
+        "summaries": summaries,
     }
 
 

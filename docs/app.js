@@ -108,6 +108,50 @@ function findPerson(name) {
   return { weekly, staff };
 }
 
+function renderCastSummary(summary, name) {
+  const el = document.createElement("section");
+  el.className = "cast-summary";
+  el.setAttribute("aria-label", `${name}のコメント要約`);
+  const good = (summary.good_points || [])
+    .map((p) => `<li>${escapeHtml(p)}</li>`)
+    .join("");
+  const bad = (summary.bad_points || [])
+    .map((p) => `<li>${escapeHtml(p)}</li>`)
+    .join("");
+  const goodEx = (summary.good_examples || [])
+    .map(
+      (x) =>
+        `<li><span class="ex-meta">#${escapeHtml(String(x.res ?? "?"))} (${x.score > 0 ? "+" : ""}${escapeHtml(String(x.score))})</span> ${escapeHtml(x.text || "")}</li>`
+    )
+    .join("");
+  const badEx = (summary.bad_examples || [])
+    .map(
+      (x) =>
+        `<li><span class="ex-meta">#${escapeHtml(String(x.res ?? "?"))} (${escapeHtml(String(x.score))})</span> ${escapeHtml(x.text || "")}</li>`
+    )
+    .join("");
+  el.innerHTML = `
+    <div class="cast-summary-head">
+      <h3>コメント要約</h3>
+      <p>${escapeHtml(String(summary.comment_count))}件中 · 良い傾向 ${escapeHtml(String(summary.pos))} · 悪い傾向 ${escapeHtml(String(summary.neg))} · 中立 ${escapeHtml(String(summary.neu))}</p>
+    </div>
+    <div class="cast-summary-grid">
+      <div class="cast-summary-col good">
+        <h4>良い点</h4>
+        ${good ? `<ul>${good}</ul>` : `<p class="muted">目立つ良いキーワードは少ないです。</p>`}
+        ${goodEx ? `<p class="ex-label">例</p><ul class="ex-list">${goodEx}</ul>` : ""}
+      </div>
+      <div class="cast-summary-col bad">
+        <h4>悪い点</h4>
+        ${bad ? `<ul>${bad}</ul>` : `<p class="muted">目立つ悪いキーワードは少ないです。</p>`}
+        ${badEx ? `<p class="ex-label">例</p><ul class="ex-list">${badEx}</ul>` : ""}
+      </div>
+    </div>
+    <p class="cast-summary-note">${escapeHtml(summary.method || "本文キーワード極性の集計です。")}</p>
+  `;
+  return el;
+}
+
 function renderDetail(name) {
   const { weekly, staff } = findPerson(name);
   const person = weekly || staff;
@@ -153,6 +197,12 @@ function renderDetail(name) {
     return;
   }
   box.innerHTML = "";
+  const summary =
+    (state.data.summaries && state.data.summaries[name]) ||
+    null;
+  if (summary) {
+    box.appendChild(renderCastSummary(summary, name));
+  }
   for (const c of list) {
     const el = document.createElement("article");
     el.className = "comment";

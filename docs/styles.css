@@ -362,6 +362,85 @@ main {
 .chip.off { opacity: 0.45; }
 
 .comments { display: grid; gap: 0.75rem; }
+.cast-summary {
+  border: 1px solid var(--line);
+  background: #fffaf4;
+  border-radius: 16px;
+  padding: 0.9rem 1rem 1rem;
+  overflow: hidden;
+}
+.cast-summary-head h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.15rem;
+}
+.cast-summary-head p {
+  margin: 0.25rem 0 0.75rem;
+  color: rgba(26, 20, 16, 0.65);
+  font-size: 0.88rem;
+}
+.cast-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+@media (max-width: 720px) {
+  .cast-summary-grid { grid-template-columns: 1fr; }
+}
+.cast-summary-col {
+  border-radius: 12px;
+  padding: 0.7rem 0.8rem;
+  min-width: 0;
+}
+.cast-summary-col.good {
+  background: rgba(15, 106, 98, 0.08);
+  border: 1px solid rgba(15, 106, 98, 0.22);
+}
+.cast-summary-col.bad {
+  background: rgba(138, 75, 40, 0.08);
+  border: 1px solid rgba(138, 75, 40, 0.22);
+}
+.cast-summary-col h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.95rem;
+}
+.cast-summary-col.good h4 { color: var(--accent-deep); }
+.cast-summary-col.bad h4 { color: var(--warn); }
+.cast-summary-col ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.cast-summary-col .muted {
+  margin: 0;
+  color: rgba(26, 20, 16, 0.55);
+  font-size: 0.88rem;
+}
+.cast-summary-col .ex-label {
+  margin: 0.65rem 0 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgba(26, 20, 16, 0.55);
+}
+.cast-summary-col .ex-list {
+  padding-left: 1rem;
+  font-size: 0.82rem;
+  color: rgba(26, 20, 16, 0.78);
+}
+.cast-summary-col .ex-meta {
+  font-weight: 700;
+  color: rgba(26, 20, 16, 0.55);
+}
+.cast-summary-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  color: rgba(26, 20, 16, 0.55);
+  line-height: 1.45;
+}
 .comment {
   border-left: 3px solid var(--accent);
   padding: 0.7rem 0.85rem;
