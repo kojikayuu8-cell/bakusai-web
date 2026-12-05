@@ -13,6 +13,21 @@
 <body>
   <div class="atmosphere" aria-hidden="true"></div>
 
+  <nav class="site-nav" aria-label="サイト案内">
+    <div class="site-nav-inner">
+      <div class="site-nav-row site-nav-shops">
+        <span class="site-nav-label">店舗</span>
+        <div id="shopSwitch"></div>
+      </div>
+      <div class="site-nav-row site-nav-views" aria-label="表示切替">
+        <span class="site-nav-label">表示</span>
+        <a class="view-link active" href="index.html#board">出勤表</a>
+        <a class="view-link" href="staff.html">在籍一覧</a>
+        <a class="view-link" href="rank.html">ランキング</a>
+      </div>
+    </div>
+  </nav>
+
   <header class="hero" id="hero" data-shop="bra">
     <div class="hero-media" aria-hidden="true">
       <img class="hero-shot hero-shot-l" id="heroShotL" src="assets/hero/bra-l.jpg" alt="" width="1280" height="720" />
@@ -25,8 +40,6 @@
     <p class="hero-lead">週間出勤表の名前を選ぶと、爆サイの公開レスから一致したコメントだけが並びます。在籍一覧では店舗の全キャストを同じ流れで辿れます。</p>
     <div class="hero-actions">
       <a class="btn primary" href="#board">出勤から選ぶ</a>
-      <a class="btn ghost" href="staff.html">在籍一覧</a>
-      <a class="btn ghost" href="rank.html">ランキング</a>
       <a class="btn ghost" id="officialLink" href="#" target="_blank" rel="noopener">公式サイト</a>
     </div>
     </div>
@@ -34,18 +47,11 @@
 
   <main>
     <section class="panel meta" id="meta">
-      <div id="shopSwitch"></div>
       <p class="shop-name" id="shopName">—</p>
       <p class="updated" id="updated">—</p>
       <p class="note" id="note">—</p>
       <div class="ext-links" id="extLinks"></div>
     </section>
-
-    <nav class="view-nav" aria-label="表示切替">
-      <a class="view-link" href="#board">出勤表</a>
-      <a class="view-link" href="staff.html">在籍一覧</a>
-      <a class="view-link" href="rank.html">ランキング</a>
-    </nav>
 
     <section class="board" id="board">
       <div class="board-head">

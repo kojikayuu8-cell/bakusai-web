@@ -13,31 +13,37 @@
 <body>
   <div class="atmosphere" aria-hidden="true"></div>
 
+  <nav class="site-nav" aria-label="サイト案内">
+    <div class="site-nav-inner">
+      <div class="site-nav-row site-nav-shops">
+        <span class="site-nav-label">店舗</span>
+        <div id="shopSwitch"></div>
+      </div>
+      <div class="site-nav-row site-nav-views" aria-label="表示切替">
+        <span class="site-nav-label">表示</span>
+        <a class="view-link" href="index.html#board">出勤表</a>
+        <a class="view-link" href="staff.html">在籍一覧</a>
+        <a class="view-link active" href="rank.html">ランキング</a>
+      </div>
+    </div>
+  </nav>
+
   <header class="hero staff-hero">
     <p class="brand">nippori-heaven</p>
     <h1 class="hero-title">ランキング</h1>
     <p class="hero-lead">コメントの高評価と悪評、または本文の粗めな極性からキャストを並べます。列見出しで並び替えできます。</p>
     <div class="hero-actions">
-      <a class="btn primary" href="index.html#board">出勤表へ</a>
-      <a class="btn ghost" href="staff.html">在籍一覧</a>
       <a class="btn ghost" id="officialLink" href="#" target="_blank" rel="noopener">公式サイト</a>
     </div>
   </header>
 
   <main>
     <section class="panel meta" id="meta">
-      <div id="shopSwitch"></div>
       <p class="shop-name" id="shopName">—</p>
       <p class="updated" id="updated">—</p>
       <p class="note" id="note">—</p>
       <p class="note" id="methodNote">—</p>
     </section>
-
-    <nav class="view-nav" aria-label="表示切替">
-      <a class="view-link" href="index.html#board">出勤表</a>
-      <a class="view-link" href="staff.html">在籍一覧</a>
-      <a class="view-link active" href="rank.html">ランキング</a>
-    </nav>
 
     <section class="rank-section" id="rank">
       <div class="board-head">
