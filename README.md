@@ -2,16 +2,31 @@
 
 爆サイ.com のスレッドから、本文または引用にキーワードが含まれるレスを集めてテキストに保存します。公開されている掲示板の本文だけを対象にします。ログインはしません。
 
-## Web（照合帳）
+## Web（照合帳）— 公開ページの見方
 
-`web/` は週間出勤と爆サイコメントを名前で突き合わせる静的サイトです。対照表（`#board`）と在籍一覧（`#roster-all`）があります。
+`web/` は週間出勤と爆サイコメントを名前で突き合わせる静的サイトです。対照表（`index.html`）と在籍一覧（`staff.html`）があります。
+
+**公開 URL（GitHub Pages）:** [https://kojikayuu8-cell.github.io/bakusai-web/](https://kojikayuu8-cell.github.io/bakusai-web/)  
+在籍一覧: [https://kojikayuu8-cell.github.io/bakusai-web/staff.html](https://kojikayuu8-cell.github.io/bakusai-web/staff.html)
+
+GitHub のリポジトリ画面はソースコードだけです。ブラウザで上記 URL を開くと Web UI が見られます（Pages 有効化後）。
+
+### まだ Pages が無いとき（オーナーが 3 ステップで有効化）
+
+1. リポジトリの **Settings** → 左メニュー **Pages** を開く  
+2. **Build and deployment** → **Source** で **Deploy from a branch** を選ぶ  
+3. **Branch** を `main`、フォルダを `/web` にして **Save**
+
+数分後に上記 github.io の URL が使えるようになります。
+
+### ローカルで見る
 
 ```bash
 python3 sync_web_data.py   # 出勤表・公式在籍・写真・result_*.txt を web/data/app.json へ反映
 cd web && python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-ブラウザで `http://127.0.0.1:8000`（在籍一覧は `http://127.0.0.1:8000/#roster-all`）を開きます。写真は公開サムネを `web/assets/photos/` に同梱し、詳細は公式サイトへ誘導します。
+ブラウザで `http://127.0.0.1:8000`（在籍は `/staff.html`）を開きます。写真は公開サムネを `web/assets/photos/` に同梱し、詳細は公式サイトへ誘導します。
 
 ## セットアップ
 
