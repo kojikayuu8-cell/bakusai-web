@@ -1,0 +1,21 @@
+PCのフォルダを最新のみて帳に入れ替える手順（Windows）
+
+1. いまの古いフォルダを消すか名前変更する
+   例: デスクトップの bakusai-web-main → bakusai-web-main-old
+
+2. 最新 ZIP をダウンロード
+   https://github.com/kojikayuu8-cell/bakusai-web/archive/refs/heads/main.zip
+
+3. ZIP をデスクトップなどに展開する
+
+4. 展開したフォルダの中へ入る
+   bakusai-web-main\bakusai-web-main\
+
+5. scripts\open.bat をダブルクリック
+   → ブラウザで http://127.0.0.1:8000/ などが開く
+
+在籍一覧のコメント検索:
+   http://127.0.0.1:8000/staff.html
+
+公開ページ（インストール不要）:
+   https://kojikayuu8-cell.github.io/bakusai-web/staff.html
