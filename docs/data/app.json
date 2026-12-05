@@ -7,7 +7,7 @@
     "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON",
     "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/"
   },
-  "updated_at": "2026-12-05 10:05 JST",
+  "updated_at": "2026-12-05 10:07 JST",
   "note": "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。写真は公開サムネをリポジトリに同梱。爆サイは公開レスのキーワード一致のみ。ランキングは高評価−悪評（/rating_list/）があればそれを、無ければ本文の粗めキーワード極性で集計。",
   "aliases": {
     "みれ": [
@@ -1541,20 +1541,202 @@
       "score_method": "heuristic",
       "pos": 0,
       "neg": 0
+    },
+    {
+      "res": 972,
+      "datetime": "2026/10/05 14:03",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑯",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13448597/",
+      "tid": "13448597",
+      "body": ">>971\n在籍一覧を見てみれば",
+      "quote": ">>968\n本気とはどういうことですか？\n仕事の関係で約2年ぶりに日暮里戻ってきたので、前に所属していた子しかわからなくて。",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 976,
+      "datetime": "2026/10/05 16:22",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑯",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13448597/",
+      "tid": "13448597",
+      "body": ">>972\n見たのですが、ほとんど誰が誰だかわからず、名前だけ変わったのかと。\nみんな移籍してしまいましたか？",
+      "quote": ">>971\n在籍一覧を見てみれば",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 851,
+      "datetime": "2026/09/29 23:23",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑯",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13448597/",
+      "tid": "13448597",
+      "body": ">>843\nファッキュージャップと言われました\n本気で感じると言うみたいです",
+      "quote": "みれは今でもイエース、ファックと言いますか",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 852,
+      "datetime": "2026/09/29 23:32",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑯",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13448597/",
+      "tid": "13448597",
+      "body": ">>843\n課金Ｎも習得してます",
+      "quote": "みれは今でもイエース、ファックと言いますか",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 861,
+      "datetime": "2026/09/30 09:33",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑯",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13448597/",
+      "tid": "13448597",
+      "body": ">>860\nなに！？\nみれは子供いるのか！\nびっくり",
+      "quote": ">>854\n子持ちのおばさんで良ければどうぞ",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 862,
+      "datetime": "2026/09/30 10:18",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑯",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13448597/",
+      "tid": "13448597",
+      "body": ">>861\n2.3年前に30は過ぎてた",
+      "quote": ">>860\nなに！？\nみれは子供いるのか！\nびっくり",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 843,
+      "datetime": "2026/09/29 15:26",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑯",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13448597/",
+      "tid": "13448597",
+      "body": "みれは今でもイエース、ファックと言いますか",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
     }
   ],
   "ranking": [
     {
       "name": "みれ",
-      "comment_count": 16,
+      "comment_count": 23,
       "pos": 3,
       "neg": 2,
-      "neu": 11,
+      "neu": 18,
       "net_score": 0,
       "good_votes": 0,
       "bad_votes": 0,
       "vote_scored": 0,
-      "heuristic_scored": 16,
+      "heuristic_scored": 23,
       "photo": "assets/photos/02_みれ.jpg",
       "age": "19",
       "rank": 1
