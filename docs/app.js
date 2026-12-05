@@ -95,15 +95,21 @@ function castPhotoHtml(person) {
     : `<span class="cast-photo placeholder" aria-hidden="true">${escapeHtml((person.name || "?").slice(0, 1))}</span>`;
 }
 
+function bakusaiUrlForName(name) {
+  const list = commentsFor(name);
+  const hit = list.find((c) => c.thread_url) || list[0];
+  return (hit && hit.thread_url) || (state.data.shop && state.data.shop.bakusai) || "";
+}
+
 function makeCastButton(person, opts = {}) {
   const q = (state.query || "").trim();
   const hits = q && window.MitechoSearch
     ? MitechoSearch.countCommentHits(state.data, person.name, q)
     : commentsFor(person.name).length;
   const hitLabel = q ? `一致 ${hits}` : `コメント ${hits}`;
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "cast" + (state.selected === person.name ? " active" : "");
+  const card = document.createElement("div");
+  card.className =
+    "cast cast-card" + (state.selected === person.name ? " active" : "");
   const age = person.age ? `(${escapeHtml(person.age)})` : "";
   const size = person.size
     ? `<span class="size">${escapeHtml(person.size)}</span>`
@@ -111,17 +117,26 @@ function makeCastButton(person, opts = {}) {
   const today = opts.todayLabel
     ? `<span class="today">${escapeHtml(opts.todayLabel)}</span>`
     : "";
-  btn.innerHTML = `
-      ${castPhotoHtml(person)}
-      <span class="cast-body">
-        <span class="nm">${escapeHtml(person.name)} <span class="age">${age}</span></span>
-        ${size}
-        ${today}
-        <span class="hits ${hits ? "has" : "zero"}">${escapeHtml(hitLabel)}</span>
-      </span>
+  const bakHref = bakusaiUrlForName(person.name);
+  card.innerHTML = `
+      <button type="button" class="cast-main">
+        ${castPhotoHtml(person)}
+        <span class="cast-body">
+          <span class="nm">${escapeHtml(person.name)} <span class="age">${age}</span></span>
+          ${size}
+          ${today}
+        </span>
+      </button>
+      ${
+        bakHref
+          ? `<a class="hits ${hits ? "has" : "zero"} cast-bakusai" href="${escapeAttr(bakHref)}" target="_blank" rel="noopener">${escapeHtml(hitLabel)}</a>`
+          : `<span class="hits ${hits ? "has" : "zero"}">${escapeHtml(hitLabel)}</span>`
+      }
     `;
-  btn.addEventListener("click", () => selectName(person.name, opts.scrollToDetail !== false));
-  return btn;
+  card.querySelector(".cast-main").addEventListener("click", () =>
+    selectName(person.name, opts.scrollToDetail !== false)
+  );
+  return card;
 }
 
 function rosterPeople() {
@@ -339,10 +354,14 @@ function renderDetail(name) {
 
 function appendCommentArticle(box, c, { showCast = false } = {}) {
   const el = document.createElement("article");
-  el.className = "comment";
-  const link = c.thread_url
-    ? `<a href="${escapeAttr(c.thread_url)}" target="_blank" rel="noopener">スレを開く</a>`
-    : "";
+  const url = c.thread_url || "";
+  el.className = "comment" + (url ? " is-link" : "");
+  if (url) {
+    el.dataset.href = url;
+    el.setAttribute("role", "link");
+    el.tabIndex = 0;
+    el.title = "クリックで爆サイの該当レスを開く";
+  }
   const score = Number(c.score ?? 0);
   const scoreLabel =
     c.score_method === "votes"
@@ -357,21 +376,44 @@ function appendCommentArticle(box, c, { showCast = false } = {}) {
     showCast && c.cast_name
       ? `<button type="button" class="comment-cast" data-name="${escapeAttr(c.cast_name)}">${escapeHtml(c.cast_name)}</button>`
       : "";
+  const openBit = url
+    ? `<a class="comment-open" href="${escapeAttr(url)}" target="_blank" rel="noopener">爆サイで開く</a>`
+    : "";
+  const resBit = url
+    ? `<a class="comment-res" href="${escapeAttr(url)}" target="_blank" rel="noopener">#${escapeHtml(String(c.res ?? "?"))}</a>`
+    : `<span>#${c.res ?? "?"}</span>`;
   el.innerHTML = `
       <div class="meta">
         ${castBit}
-        <span>#${c.res ?? "?"}</span>
+        ${resBit}
         <span>${escapeHtml(c.datetime || "")}</span>
         <span>${escapeHtml(c.thread_title || "")}</span>
         <span class="score-pill ${scoreClass}">${escapeHtml(scoreLabel)} (${score > 0 ? "+" : ""}${score})</span>
-        ${link}
+        ${openBit}
       </div>
       <p class="body">${escapeHtml(c.body || "")}</p>
       ${c.quote ? `<p class="quote">引用: ${escapeHtml(c.quote)}</p>` : ""}
     `;
   const castBtn = el.querySelector(".comment-cast");
   if (castBtn) {
-    castBtn.addEventListener("click", () => selectName(castBtn.dataset.name, true));
+    castBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      selectName(castBtn.dataset.name, true);
+    });
+  }
+  if (url) {
+    const open = () => window.open(url, "_blank", "noopener");
+    el.addEventListener("click", (e) => {
+      if (e.target.closest("a, button, .comment-cast")) return;
+      open();
+    });
+    el.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      if (e.target.closest("a, button, .comment-cast")) return;
+      e.preventDefault();
+      open();
+    });
   }
   box.appendChild(el);
 }
@@ -414,6 +456,15 @@ function renderMeta() {
   $("updated").textContent = `データ更新: ${state.data.updated_at || "—"}`;
   $("note").textContent = state.data.note || "";
   $("officialLink").href = shop.official || "#";
+  const bakusaiNav = $("bakusaiNav");
+  if (bakusaiNav) {
+    if (shop.bakusai) {
+      bakusaiNav.href = shop.bakusai;
+      bakusaiNav.hidden = false;
+    } else {
+      bakusaiNav.hidden = true;
+    }
+  }
   const links = [
     ["公式トップ", shop.official],
     ["在籍一覧（公式）", shop.staff],

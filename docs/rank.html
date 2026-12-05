@@ -25,6 +25,7 @@
         <a class="view-link" data-view="week" href="index.html#week">週間出勤</a>
         <a class="view-link" href="staff.html">在籍一覧</a>
         <a class="view-link active" href="rank.html">ランキング</a>
+        <a class="view-link bakusai-link" id="bakusaiNav" href="#" target="_blank" rel="noopener" hidden>爆サイ</a>
       </div>
     </div>
   </nav>
@@ -146,6 +147,11 @@
           (row.good_votes || row.bad_votes)
             ? `<span class="vote-bits">投票 G${row.good_votes || 0} / B${row.bad_votes || 0}</span>`
             : `<span class="vote-bits">投票なし → 本文極性</span>`;
+        const bakUrl = bakusaiUrlFor(row.name);
+        const count = row.comment_count ?? 0;
+        const countCell = bakUrl
+          ? `<a class="rank-bakusai" href="${escapeAttr(bakUrl)}" target="_blank" rel="noopener" title="爆サイで開く">${count}</a>`
+          : `${count}`;
         tr.innerHTML = `
           <td class="rank-no">${i + 1}</td>
           <td>
@@ -158,11 +164,39 @@
           <td class="num net ${netClass}">${net > 0 ? "+" : ""}${net}</td>
           <td class="num">${row.pos ?? 0}</td>
           <td class="num">${row.neg ?? 0}</td>
-          <td class="num">${row.comment_count ?? 0}</td>
+          <td class="num">${countCell}</td>
         `;
         body.appendChild(tr);
       });
       syncSortButtons();
+    }
+
+    function commentsFor(name) {
+      const data = state.data;
+      if (!data) return [];
+      const aliases = (data.aliases && data.aliases[name]) || [name];
+      return (data.comments || []).filter((c) => {
+        if ((c.names || []).includes(name)) return true;
+        const blob = `${c.body || ""}\n${c.quote || ""}`;
+        return aliases.some((a) => blob.includes(a));
+      });
+    }
+
+    function bakusaiUrlFor(name) {
+      const list = commentsFor(name);
+      const hit = list.find((c) => c.thread_url) || list[0];
+      return (hit && hit.thread_url) || (state.data.shop && state.data.shop.bakusai) || "";
+    }
+
+    function setBakusaiNav(shop) {
+      const nav = $("bakusaiNav");
+      if (!nav) return;
+      if (shop && shop.bakusai) {
+        nav.href = shop.bakusai;
+        nav.hidden = false;
+      } else {
+        nav.hidden = true;
+      }
     }
 
     function render(data) {
@@ -172,6 +206,7 @@
       $("updated").textContent = `データ更新: ${data.updated_at || "—"}`;
       $("note").textContent = data.note || "";
       $("officialLink").href = shop.official || shop.staff || "#";
+      setBakusaiNav(shop);
       const method = data.ranking_method || {};
       $("methodNote").textContent = method.prefer
         ? `集計: ${method.prefer}`

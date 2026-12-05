@@ -434,11 +434,52 @@ main {
   text-align: left;
   cursor: pointer;
   transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+  text-decoration: none;
+  color: inherit;
+}
+.cast-card {
+  grid-template-columns: 1fr;
+  gap: 0.35rem;
+  cursor: default;
+  padding: 0.45rem 0.55rem 0.55rem;
+}
+.cast-main {
+  appearance: none;
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 0.1rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+  font: inherit;
 }
 .cast:hover { transform: translateY(-1px); border-color: rgba(15, 106, 98, 0.4); }
 .cast.active {
   border-color: var(--accent);
   background: #e7f4f2;
+}
+.cast-bakusai {
+  justify-self: start;
+  margin-left: calc(64px + 0.75rem);
+  text-decoration: none;
+}
+.cast-bakusai:hover {
+  filter: brightness(1.08);
+}
+.rank-bakusai {
+  color: var(--accent-deep);
+  font-weight: 700;
+  text-decoration: none;
+}
+.rank-bakusai:hover {
+  text-decoration: underline;
 }
 .cast-photo {
   width: 64px;
@@ -607,6 +648,16 @@ main {
   border-radius: 0 12px 12px 0;
   animation: fade 0.35s ease both;
 }
+.comment.is-link {
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+.comment.is-link:hover,
+.comment.is-link:focus-visible {
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(20, 12, 8, 0.12);
+  outline: none;
+}
 .comment .meta {
   display: flex;
   flex-wrap: wrap;
@@ -630,6 +681,23 @@ main {
   white-space: pre-wrap;
 }
 .comment a { color: var(--accent-deep); }
+.comment-open,
+.comment-res {
+  font-weight: 700;
+  text-decoration: none;
+}
+.comment-open:hover,
+.comment-res:hover {
+  text-decoration: underline;
+}
+.site-nav-views .view-link.bakusai-link {
+  border-color: rgba(255, 180, 120, 0.45);
+  color: #ffd7b0;
+}
+.site-nav-views .view-link.bakusai-link:hover {
+  border-color: #ffd7b0;
+  color: #fff;
+}
 .score-pill {
   display: inline-block;
   padding: 0.1rem 0.5rem;

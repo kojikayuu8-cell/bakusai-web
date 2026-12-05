@@ -25,6 +25,7 @@
         <a class="view-link" data-view="week" href="index.html#week">週間出勤</a>
         <a class="view-link active" href="staff.html">在籍一覧</a>
         <a class="view-link" href="rank.html">ランキング</a>
+        <a class="view-link bakusai-link" id="bakusaiNav" href="#" target="_blank" rel="noopener" hidden>爆サイ</a>
       </div>
     </div>
   </nav>
@@ -95,6 +96,23 @@
       });
     }
 
+    function bakusaiUrlFor(data, name) {
+      const list = commentsFor(data, name);
+      const hit = list.find((c) => c.thread_url) || list[0];
+      return (hit && hit.thread_url) || (data.shop && data.shop.bakusai) || "";
+    }
+
+    function setBakusaiNav(shop) {
+      const nav = $("bakusaiNav");
+      if (!nav) return;
+      if (shop && shop.bakusai) {
+        nav.href = shop.bakusai;
+        nav.hidden = false;
+      } else {
+        nav.hidden = true;
+      }
+    }
+
     function staffList(data) {
       if (Array.isArray(data.staff) && data.staff.length) return data.staff;
       return (data.schedule || []).map((g) => ({
@@ -135,6 +153,7 @@
       $("updated").textContent = `データ更新: ${data.updated_at || "—"}`;
       $("note").textContent = data.note || "";
       $("officialLink").href = shop.official || shop.staff || "#";
+      setBakusaiNav(shop);
 
       const q = pageState.query || "";
       const people = [...staffList(data)]
@@ -160,12 +179,12 @@
           : 0;
       $("rosterAllLead").textContent = q.trim()
         ? `「${q.trim()}」コメント ${totalHits} 件 · 在籍一致 ${people.length} 名`
-        : `${people.length} 名。カードを押すと出勤表でコメントが開きます。`;
+        : `${people.length} 名。カードは出勤表、コメント数は爆サイを開きます。`;
       const hint = $("searchHint");
       if (hint) {
         hint.hidden = !q.trim();
         hint.textContent = q.trim()
-          ? "一致したキャストを押すと、出勤表でヒットコメントが見られます。"
+          ? "コメント数を押すと爆サイ、カード本体で出勤表へ。"
           : "";
       }
 
@@ -181,21 +200,29 @@
           : commentsFor(data, p.name).length;
         const age = p.age ? `(${escapeHtml(p.age)})` : "";
         const size = p.size ? `<span class="size">${escapeHtml(p.size)}</span>` : "";
-        const a = document.createElement("a");
-        a.className = "cast";
         const shopId = (window.MitechoShop && MitechoShop.currentShop()) || "bra";
         const qParam = q.trim() ? `&q=${encodeURIComponent(q.trim())}` : "";
-        a.href = `index.html?shop=${encodeURIComponent(shopId)}&name=${encodeURIComponent(p.name)}${qParam}#today`;
-        a.innerHTML = `
-          ${castPhotoHtml(p)}
-          <span class="cast-body">
-            <span class="nm">${escapeHtml(p.name)} <span class="age">${age}</span></span>
-            ${size}
-            <span class="today">${escapeHtml(todayLabel(data, p))}</span>
-            <span class="hits ${hits ? "has" : "zero"}">${q.trim() ? `一致 ${hits}` : `コメント ${hits}`}</span>
-          </span>
+        const detailHref = `index.html?shop=${encodeURIComponent(shopId)}&name=${encodeURIComponent(p.name)}${qParam}#today`;
+        const bakHref = bakusaiUrlFor(data, p.name);
+        const hitLabel = q.trim() ? `一致 ${hits}` : `コメント ${hits}`;
+        const card = document.createElement("div");
+        card.className = "cast cast-card";
+        card.innerHTML = `
+          <a class="cast-main" href="${escapeAttr(detailHref)}">
+            ${castPhotoHtml(p)}
+            <span class="cast-body">
+              <span class="nm">${escapeHtml(p.name)} <span class="age">${age}</span></span>
+              ${size}
+              <span class="today">${escapeHtml(todayLabel(data, p))}</span>
+            </span>
+          </a>
+          ${
+            bakHref
+              ? `<a class="hits ${hits ? "has" : "zero"} cast-bakusai" href="${escapeAttr(bakHref)}" target="_blank" rel="noopener">${escapeHtml(hitLabel)}</a>`
+              : `<span class="hits ${hits ? "has" : "zero"}">${escapeHtml(hitLabel)}</span>`
+          }
         `;
-        root.appendChild(a);
+        root.appendChild(card);
       }
     }
 
