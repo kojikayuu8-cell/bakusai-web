@@ -19,8 +19,28 @@
       .slice(0, 180);
   }
 
+  function commentTimeMs(c) {
+    const raw = String((c && c.datetime) || "").trim();
+    if (!raw) return Number.POSITIVE_INFINITY;
+    const m = raw.match(
+      /(\d{4})\/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/
+    );
+    if (!m) return Number.POSITIVE_INFINITY;
+    return Date.UTC(
+      Number(m[1]),
+      Number(m[2]) - 1,
+      Number(m[3]),
+      Number(m[4] || 0),
+      Number(m[5] || 0),
+      Number(m[6] || 0)
+    );
+  }
+
   function sortNodes(arr) {
     arr.sort((a, b) => {
+      const ta = commentTimeMs(a);
+      const tb = commentTimeMs(b);
+      if (ta !== tb) return ta - tb; // 日付昇順（古い→新しい）
       const ra = Number(a.res);
       const rb = Number(b.res);
       const aRes = Number.isFinite(ra) ? ra : Number.POSITIVE_INFINITY;
@@ -90,12 +110,16 @@
       }
       const sample = kids[0];
       const parentRes = replyParentRes(sample.body);
+      let earliest = sample;
+      for (const kid of kids) {
+        if (commentTimeMs(kid) < commentTimeMs(earliest)) earliest = kid;
+      }
       const synth = {
         body: sample.quote || "",
         quote: "",
         res: parentRes,
         tid: sample.tid,
-        datetime: sample.datetime || "",
+        datetime: earliest.datetime || sample.datetime || "",
         thread_title: sample.thread_title || "",
         thread_url: "",
         names: [],
@@ -124,6 +148,7 @@
   global.MitechoComments = {
     replyParentRes,
     stripReplyMarkers,
+    commentTimeMs,
     buildCommentForest,
     displayBody,
   };
