@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """店舗1件分: fujoho 出勤/在籍 + 爆サイ全レス → data/{shop_id}/
 
+店舗定義は data/shops.json（shops_lib）。追加は scripts/add_shop.py。
+
 使い方:
   python3 collect_shop_data.py --shop ayame
 """
@@ -19,29 +21,12 @@ import requests
 from bs4 import BeautifulSoup
 
 import collect as bakusai
+from shops_lib import ensure_shop_dirs, load_shop_map, load_shops, save_shops
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 UA = bakusai.UA
 JST_NOTE = timezone.utc
-
-SHOPS = {
-    "ayame": {
-        "id": "ayame",
-        "fujoho_id": "69566",
-        "name": "菖蒲（あやめ）",
-        "short_name": "あやめ",
-        "area": "日暮里",
-        "source_url": "https://fujoho.jp/index.php?p=shop_info&id=69566",
-        "bakusai_start_url": (
-            "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5869/tid=13579128/p=1/"
-        ),
-        "cache_dir": "mire_work/cache_ayame",
-        "data_dir": "ayame",
-        "search_placeholders": ["キヨシ", "さくらば", "ここみ"],
-        "official": "http://ayame.click/",
-    },
-}
 
 
 def utc_now() -> str:
@@ -460,43 +445,31 @@ def enrich_payload(payload: dict, posts: list[dict]) -> dict:
     return payload
 
 
-def update_shops_json(shop_cfg: dict) -> None:
-    path = DATA / "shops.json"
-    shops = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
-    slim = {
-        "id": shop_cfg["id"],
-        "fujoho_id": shop_cfg["fujoho_id"],
-        "name": shop_cfg["name"],
-        "short_name": shop_cfg["short_name"],
-        "area": shop_cfg["area"],
-        "source_url": shop_cfg["source_url"],
-        "bakusai_start_url": shop_cfg["bakusai_start_url"],
-        "cache_dir": shop_cfg["cache_dir"],
-        "data_dir": shop_cfg["data_dir"],
-        "search_placeholders": shop_cfg["search_placeholders"],
-    }
-    by_id = {s["id"]: i for i, s in enumerate(shops)}
-    if shop_cfg["id"] in by_id:
-        shops[by_id[shop_cfg["id"]]] = slim
-    else:
-        shops.append(slim)
-    path.write_text(json.dumps(shops, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-
 def main() -> int:
+    registry = load_shop_map()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--shop", default="ayame", choices=sorted(SHOPS.keys()))
+    parser.add_argument(
+        "--shop",
+        default="",
+        help="shop id from data/shops.json",
+    )
     parser.add_argument("--delay", type=float, default=2.0)
     parser.add_argument("--since-year", type=int, default=2024)
     parser.add_argument("--max-threads", type=int, default=None)
     parser.add_argument("--skip-bakusai", action="store_true")
     parser.add_argument("--skip-fujoho", action="store_true")
     args = parser.parse_args()
-    cfg = SHOPS[args.shop]
-    out_dir = DATA / cfg["data_dir"]
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    update_shops_json(cfg)
+    if not args.shop:
+        ids = ", ".join(sorted(registry))
+        raise SystemExit(f"--shop is required (known: {ids})")
+    if args.shop not in registry:
+        raise SystemExit(
+            f"unknown shop {args.shop!r}. Add with scripts/add_shop.py first."
+        )
+    cfg = registry[args.shop]
+    out_dir = ensure_shop_dirs(cfg)
+    # レジストリを正規化形で書き戻し（欠落URLの補完を固定）
+    save_shops(load_shops())
 
     roster = week = attendance = None
     if not args.skip_fujoho:

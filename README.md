@@ -28,22 +28,54 @@ GitHub のリポジトリ画面はソースコードだけです。ブラウザ�
 # 1a) ライブ再取得（出勤・在籍・result_*.txt コメント）
 python3 sync_web_data.py
 
-# 1b) または data/{bra,kazarimado}/ のハンドオフから一括生成（店舗切替対応）
+# 1b) または data/{shop}/ から一括生成（店舗切替は data/shops.json 駆動）
 python3 build_from_local.py
-# → docs/data/bra.json / kazarimado.json / shops.json（bra は app.json も更新）
+# → docs/data/{id}.json と docs/data/shops.json（bra は app.json も更新）
 
 # 2) ローカルで確認（必ず docs/ から起動。古い web/ サーバーだと 404 になります）
 ./scripts/dev.sh
 # → http://127.0.0.1:8765/
 #    /staff.html  /rank.html
-#    ?shop=kazarimado で飾窓
+#    ?shop=kazarimado / ?shop=ayame
 
 # 3) 見た目・データがよければ GitHub の main へ
 ./scripts/publish.sh "メッセージ"
-# 対話なしで上げるとき: ASSUME_OK=1 ./scripts/publish.sh "メッセージ"
+# 対話なしで上げるとき: ASSUME_OK=1 SKIP_SYNC=1 ./scripts/publish.sh "メッセージ"
 ```
 
-写真は公開サムネを `docs/assets/photos/` に同梱し、詳細は公式サイトへ誘導します。`result_*.txt` と `state.json` は収集作業用なので git に含めません。サイトへは `docs/data/*.json` 経由で反映します。生データは `data/{shop}/`（week / roster / posts）に置きます。
+### 店舗を増やす（マルチ店舗設計）
+
+店舗定義の**唯一のソース**は `data/shops.json` です。UI の切替チップも収集もビルドもここを読みます。
+
+```bash
+# 1) レジストリに登録（フォルダも作成）
+python3 scripts/add_shop.py \
+  --id newshop \
+  --name '新店舗' --short-name '新店' \
+  --fujoho-id 12345 \
+  --bakusai-url 'https://bakusai.com/thr_res/.../p=1/' \
+  --official 'https://example.com/' \
+  --placeholders 花子,太郎
+
+# 2) 収集 → みて帳 JSON 生成
+python3 collect_shop_data.py --shop newshop
+python3 build_from_local.py --shop newshop
+
+# 3) ローカル確認後に公開
+./scripts/dev.sh
+ASSUME_OK=1 SKIP_SYNC=1 ./scripts/publish.sh "Add shop"
+```
+
+レイヤは次のとおりです。
+
+| 層 | 置き場 | 役割 |
+|---|---|---|
+| レジストリ | `data/shops.json` | 店名・URL・写真接頭辞 |
+| 生データ | `data/{id}/` | week / roster / posts |
+| 公開データ | `docs/data/{id}.json` | みて帳が読む |
+| UI | `docs/shop.js` | `shops.json` からチップを動的生成 |
+
+写真は公開サムネを `docs/assets/photos/` に同梱し、詳細は公式サイトへ誘導します。`result_*.txt` と `state.json` は収集作業用なので git に含めません。サイトへは `docs/data/*.json` 経由で反映します。
 
 ### ランキングの集計
 
