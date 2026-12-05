@@ -80,12 +80,44 @@ function syncBoardChrome() {
   if (board) board.dataset.mode = state.boardMode;
 }
 
+function aliasInText(alias, text) {
+  const kw = String(alias || "").trim();
+  const blob = String(text || "");
+  if (!kw || !blob) return false;
+  if ([...kw].length <= 2) {
+    const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(
+      `(?<![ぁ-んァ-ヶー一-龥A-Za-z0-9])${esc}(?![ぁ-んァ-ヶー一-龥A-Za-z0-9])`
+    ).test(blob);
+  }
+  return blob.includes(kw);
+}
+
+function commentAboutCast(c, name) {
+  const aliases = (state.data.aliases && state.data.aliases[name]) || [name];
+  const keys = [name, ...aliases].filter(Boolean);
+  const body = c.body || "";
+  const quote = c.quote || "";
+  const names = c.names || [];
+  if (keys.some((a) => aliasInText(a, body))) return true;
+  if (names.length === 1 && names[0] === name && body.trim()) return true;
+  if (
+    keys.some((a) => aliasInText(a, quote)) &&
+    names.length === 1 &&
+    names[0] === name &&
+    body.length <= 40
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function commentsFor(name) {
   const aliases = (state.data.aliases && state.data.aliases[name]) || [name];
   return (state.data.comments || []).filter((c) => {
-    if ((c.names || []).includes(name)) return true;
+    if ((c.names || []).includes(name) && commentAboutCast(c, name)) return true;
     const blob = `${c.body || ""}\n${c.quote || ""}`;
-    return aliases.some((a) => blob.includes(a));
+    return aliases.some((a) => aliasInText(a, blob));
   });
 }
 
@@ -293,8 +325,21 @@ function summaryPointChips(points, kind) {
     .join("")}</ul>`;
 }
 
-function summaryEpisodeCards(examples, kind) {
-  const rows = examples || [];
+function summaryEpisodeCards(examples, kind, castName) {
+  const rows = (examples || []).filter((x) => {
+    if (!castName) return true;
+    const fake = {
+      body: x.text || "",
+      quote: "",
+      names: [castName],
+      res: x.res,
+    };
+    // 保存済み要約でも本文に名前が無いものは落とす
+    const aliases =
+      (state.data.aliases && state.data.aliases[castName]) || [castName];
+    if (aliases.some((a) => aliasInText(a, x.text || ""))) return true;
+    return false;
+  });
   if (!rows.length) {
     return `<p class="muted">${
       kind === "good" ? "良いエピソード例はまだ少ないです。" : "厳しいエピソード例はまだ少ないです。"
@@ -379,11 +424,11 @@ function renderCastSummary(summary, name) {
       <div class="summary-detail-grid">
         <div class="summary-detail-col good">
           <h4>良かった声</h4>
-          ${summaryEpisodeCards(summary.good_examples, "good")}
+          ${summaryEpisodeCards(summary.good_examples, "good", name)}
         </div>
         <div class="summary-detail-col bad">
           <h4>厳しかった声</h4>
-          ${summaryEpisodeCards(summary.bad_examples, "bad")}
+          ${summaryEpisodeCards(summary.bad_examples, "bad", name)}
         </div>
       </div>
       <p class="cast-summary-note">${escapeHtml(summary.method || "プロフィールと本文キーワード極性の集計です。")}</p>

@@ -259,6 +259,59 @@ def res_url(post: dict) -> str:
     )
 
 
+def alias_in_text(alias: str, text: str) -> bool:
+    """短い別名の部分一致誤爆を抑えたキャスト言及判定。"""
+    kw = (alias or "").strip()
+    blob = text or ""
+    if not kw or not blob:
+        return False
+    if len(kw) <= 2:
+        # 前後が単語的に切れているときだけ（「あい」が「あいみ」に食われない）
+        return (
+            re.search(
+                rf"(?<![ぁ-んァ-ヶー一-龥A-Za-z0-9]){re.escape(kw)}(?![ぁ-んァ-ヶー一-龥A-Za-z0-9])",
+                blob,
+            )
+            is not None
+        )
+    return kw in blob
+
+
+def comment_about_cast(
+    comment: dict,
+    cast_name: str,
+    aliases: list[str] | None = None,
+) -> bool:
+    """詳細エピソード用: 本文がそのキャスト本人についているか。"""
+    name = (cast_name or "").strip()
+    if not name:
+        return False
+    aliases = [a for a in (aliases or []) if a]
+    keys = []
+    for a in [name, *aliases]:
+        if a and a not in keys:
+            keys.append(a)
+    keys.sort(key=len, reverse=True)
+
+    body = comment.get("body") or ""
+    quote = comment.get("quote") or ""
+    names = list(comment.get("names") or [])
+
+    body_hit = any(alias_in_text(a, body) for a in keys)
+    if body_hit:
+        return True
+
+    # 短い返信で names が本人のみなら採用（>>番号だけの追記など）
+    if names == [name] and body.strip():
+        return True
+
+    # 引用にだけ名前がある長文は、本人ネタではないことが多いので除外
+    quote_hit = any(alias_in_text(a, quote) for a in keys)
+    if quote_hit and names == [name] and len(body) <= 40:
+        return True
+    return False
+
+
 def match_comments(posts: list[dict], aliases: dict[str, list[str]]) -> list[dict]:
     """posts を aliases で突き合わせ。1レスに複数キャストが付くこともある。"""
     # (canon, keyword) pairs sorted by keyword length desc to prefer specific hits
@@ -281,7 +334,7 @@ def match_comments(posts: list[dict], aliases: dict[str, list[str]]) -> list[dic
         for canon, kw in pairs:
             if canon in seen:
                 continue
-            if kw in blob:
+            if alias_in_text(kw, blob):
                 hit_names.append(canon)
                 seen.add(canon)
         if not hit_names:
@@ -349,6 +402,7 @@ def summarize_cast_comments(
     cast_name: str = "",
     protect_names: list[str] | None = None,
     person: dict | None = None,
+    aliases: list[str] | None = None,
 ) -> dict:
     """在籍プロフィール＋コメントからリード／詳細要約を作る（件数問わず）。"""
     pos_counter: dict[str, int] = {}
@@ -360,6 +414,9 @@ def summarize_cast_comments(
     protect = list(protect_names or [])
     if cast_name and cast_name not in protect:
         protect.append(cast_name)
+    alias_list = list(aliases or [])
+    if cast_name and cast_name not in alias_list:
+        alias_list = [cast_name, *alias_list]
 
     for c in comments:
         body_raw = c.get("body") or ""
@@ -380,6 +437,10 @@ def summarize_cast_comments(
         else:
             neu_n += 1
 
+        # 詳細エピソードは本文にキャスト名／別名が出るものだけ
+        body_mentions = any(alias_in_text(a, body_raw) for a in alias_list)
+        if not body_mentions:
+            continue
         body = _snip(body_raw)
         if not body:
             continue
@@ -500,6 +561,7 @@ def build_summaries(
     comments: list[dict],
     protect_names: list[str] | None = None,
     staff: list[dict] | None = None,
+    aliases: dict[str, list[str]] | None = None,
 ) -> dict[str, dict]:
     buckets: dict[str, list[dict]] = {}
     for c in comments:
@@ -508,6 +570,7 @@ def build_summaries(
     staff_by_name = {
         (p.get("name") or ""): p for p in (staff or []) if p.get("name")
     }
+    alias_map = aliases or {}
     names = sorted(set(buckets.keys()) | set(staff_by_name.keys()))
     protect = protect_names or names
     out: dict[str, dict] = {}
@@ -519,6 +582,7 @@ def build_summaries(
             cast_name=name,
             protect_names=protect,
             person=staff_by_name.get(name) or {"name": name},
+            aliases=alias_map.get(name) or [name],
         )
     return out
 
@@ -562,7 +626,10 @@ def build_shop(shop_id: str, meta: dict | None = None) -> dict:
     protect = sorted({*(aliases.keys()), *(g.get("name") or "" for g in staff + schedule)})
     protect = [n for n in protect if n]
     summaries = build_summaries(
-        comments, protect_names=protect, staff=staff
+        comments,
+        protect_names=protect,
+        staff=staff,
+        aliases=aliases,
     )
 
     fetched = week.get("fetched_at") or roster.get("fetched_at") or ""
