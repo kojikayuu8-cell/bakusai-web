@@ -13,8 +13,16 @@ else
   echo "SKIP_SYNC=1 のため sync を飛ばします"
 fi
 
-echo "== 2. ローカル確認のリマインド =="
-echo "先に scripts/dev.sh で http://127.0.0.1:8765/ を見てください。"
+echo "== 2. ローカル smoke（エージェントVM上） =="
+if [[ "${SKIP_SMOKE:-}" != "1" ]]; then
+  bash "$ROOT/scripts/smoke_local.sh" || {
+    echo "smoke_local 失敗。直してから再実行するか SKIP_SMOKE=1 で飛ばせます。" >&2
+    exit 1
+  }
+else
+  echo "SKIP_SMOKE=1 のため smoke を飛ばします"
+fi
+echo "※ あなたのPCブラウザでは開けません。PCで見るなら clone 後に ./scripts/dev.sh"
 if [[ "${ASSUME_OK:-}" != "1" ]]; then
   read -r -p "ローカルで問題なければ Enter（中止は Ctrl+C）: " _
 fi
