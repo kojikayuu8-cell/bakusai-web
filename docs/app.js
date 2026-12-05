@@ -154,7 +154,7 @@ function makeCastButton(person, opts = {}) {
       <button type="button" class="cast-main">
         ${castPhotoHtml(person)}
         <span class="cast-body">
-          <span class="nm">${escapeHtml(person.name)} <span class="age">${age}</span></span>
+          <span class="nm">${markSearchText(person.name)} <span class="age">${age}</span></span>
           ${size}
           ${today}
         </span>
@@ -544,6 +544,14 @@ function appendCommentForest(box, list, { showCast = false } = {}) {
   box.appendChild(wrap);
 }
 
+function markSearchText(text) {
+  const q = (state.query || "").trim();
+  if (q && window.MitechoSearch && MitechoSearch.highlightHtml) {
+    return MitechoSearch.highlightHtml(text, q, escapeHtml);
+  }
+  return escapeHtml(text || "");
+}
+
 function appendCommentArticle(
   box,
   c,
@@ -625,14 +633,14 @@ function appendCommentArticle(
         <span>${escapeHtml(c.datetime || "")}</span>
         ${
           depth === 0 && c.thread_title
-            ? `<span>${escapeHtml(c.thread_title || "")}</span>`
+            ? `<span>${markSearchText(c.thread_title || "")}</span>`
             : ""
         }
         ${scoreBit}
         ${openBit}
       </div>
-      <p class="body">${escapeHtml(bodyText || "")}</p>
-      ${showQuote ? `<p class="quote">引用: ${escapeHtml(c.quote)}</p>` : ""}
+      <p class="body">${markSearchText(bodyText || "")}</p>
+      ${showQuote ? `<p class="quote">引用: ${markSearchText(c.quote)}</p>` : ""}
     `;
   const castBtn = el.querySelector("button.comment-cast");
   if (castBtn) {

@@ -881,6 +881,14 @@ a.summary-episode:hover {
   white-space: pre-wrap;
   line-height: 1.65;
 }
+mark.search-hit {
+  background: linear-gradient(180deg, #ffe08a 0%, #ffc857 100%);
+  color: inherit;
+  padding: 0 0.12em;
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
 .comment .quote {
   margin: 0.45rem 0 0;
   padding: 0.45rem 0.6rem;

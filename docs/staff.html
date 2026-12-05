@@ -263,6 +263,10 @@
                 const scoreBit = n._synthetic
                   ? `<span class="score-pill ctx">引用元</span>`
                   : "";
+                const bodyHtml =
+                  window.MitechoSearch && MitechoSearch.highlightHtml
+                    ? MitechoSearch.highlightHtml(bodyText, q, escapeHtml)
+                    : escapeHtml(bodyText || "");
                 art.innerHTML = `
                   <div class="meta">
                     ${cast}
@@ -271,7 +275,7 @@
                     ${scoreBit}
                     ${open}
                   </div>
-                  <p class="body">${escapeHtml(bodyText || "")}</p>
+                  <p class="body">${bodyHtml}</p>
                 `;
                 if (url) {
                   art.addEventListener("click", (e) => {
@@ -331,7 +335,11 @@
           <div class="cast-main">
             ${photoBlock}
             <a class="cast-body" href="${escapeAttr(detailHref)}">
-              <span class="nm">${escapeHtml(p.name)} <span class="age">${age}</span></span>
+              <span class="nm">${
+                window.MitechoSearch && MitechoSearch.highlightHtml
+                  ? MitechoSearch.highlightHtml(p.name, q, escapeHtml)
+                  : escapeHtml(p.name)
+              } <span class="age">${age}</span></span>
               ${size}
               <span class="today">${escapeHtml(todayLabel(data, p))}</span>
             </a>

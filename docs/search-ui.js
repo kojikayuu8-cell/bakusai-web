@@ -18,6 +18,91 @@
     return s;
   }
 
+  function buildNormMap(text) {
+    const orig = String(text || "");
+    let norm = "";
+    const map = [];
+    let lastWasSpace = false;
+    for (let i = 0; i < orig.length; i++) {
+      let piece = orig[i];
+      try {
+        piece = piece.normalize("NFKC");
+      } catch (_) {
+        /* ignore */
+      }
+      piece = kanaToHiragana(piece).toLowerCase();
+      for (let j = 0; j < piece.length; j++) {
+        let ch = piece[j];
+        if (/\s/.test(ch)) {
+          if (lastWasSpace) continue;
+          ch = " ";
+          lastWasSpace = true;
+        } else {
+          lastWasSpace = false;
+        }
+        map.push(i);
+        norm += ch;
+      }
+    }
+    return { norm, map };
+  }
+
+  function mergeRanges(ranges) {
+    if (!ranges.length) return [];
+    ranges.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const out = [ranges[0].slice()];
+    for (let i = 1; i < ranges.length; i++) {
+      const cur = ranges[i];
+      const last = out[out.length - 1];
+      if (cur[0] <= last[1]) last[1] = Math.max(last[1], cur[1]);
+      else out.push(cur.slice());
+    }
+    return out;
+  }
+
+  /** Escape + wrap normalized keyword hits in <mark class="search-hit"> */
+  function highlightHtml(text, q, escapeHtml) {
+    const esc =
+      typeof escapeHtml === "function"
+        ? escapeHtml
+        : (s) =>
+            String(s)
+              .replaceAll("&", "&amp;")
+              .replaceAll("<", "&lt;")
+              .replaceAll(">", "&gt;")
+              .replaceAll('"', "&quot;");
+    const orig = String(text || "");
+    const needle = normalize(q);
+    if (!needle || !orig) return esc(orig);
+
+    const { norm, map } = buildNormMap(orig);
+    const ranges = [];
+    let from = 0;
+    while (from <= norm.length) {
+      const idx = norm.indexOf(needle, from);
+      if (idx < 0) break;
+      const endNorm = idx + needle.length - 1;
+      if (endNorm >= map.length) break;
+      const startOrig = map[idx];
+      const endOrig = map[endNorm] + 1;
+      ranges.push([startOrig, endOrig]);
+      from = idx + Math.max(1, needle.length);
+    }
+
+    const merged = mergeRanges(ranges);
+    if (!merged.length) return esc(orig);
+
+    let html = "";
+    let cursor = 0;
+    for (const [a, b] of merged) {
+      html += esc(orig.slice(cursor, a));
+      html += `<mark class="search-hit">${esc(orig.slice(a, b))}</mark>`;
+      cursor = b;
+    }
+    html += esc(orig.slice(cursor));
+    return html;
+  }
+
   function aliasesFor(data, name) {
     const raw = (data.aliases && data.aliases[name]) || [name];
     return raw.map((a) => String(a));
@@ -163,6 +248,7 @@
     filterComments,
     searchComments,
     countCommentHits,
+    highlightHtml,
     placeholderFor,
     bindSearchBox,
     syncQueryParam,
