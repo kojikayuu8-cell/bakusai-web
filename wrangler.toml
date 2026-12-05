@@ -7,4 +7,6 @@ compatibility_date = "2025-12-01"
 [assets]
 directory = "./docs"
 not_found_handling = "404-page"
-html_handling = "auto-trailing-slash"
+# /staff/ だと相対パスの CSS/JS が /staff/styles.css になり壊れるため
+# 末尾スラッシュ無し（/staff）を正規にする
+html_handling = "drop-trailing-slash"

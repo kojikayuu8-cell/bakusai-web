@@ -1,15 +1,29 @@
-/** 店舗切替: ?shop=bra|kazarimado （localStorage に記憶） */
+/** 店舗切替: ?shop=bra|kazarimado|ayame （localStorage に記憶） */
 (function (global) {
   const DEFAULT_SHOP = "bra";
   const KEY = "nippori_heaven_shop";
+  const APP_PAGES = new Set(["index", "staff", "rank"]);
 
-  /** GitHub Pages の /repo/ 配下でも壊れないベースパス（末尾スラッシュ付き） */
+  /**
+   * サイト根（末尾スラッシュ付き）。
+   * Cloudflare の /staff/ や /rank でも /staff/ をベースにしない。
+   * GitHub Pages の /repo/ 配下も維持する。
+   */
   function siteBase() {
-    const path = location.pathname || "/";
-    if (/\.html?$/i.test(path)) {
-      return path.replace(/[^/]+$/, "");
-    }
-    return path.endsWith("/") ? path : `${path}/`;
+    let path = location.pathname || "/";
+    path = path.replace(/\/(index|staff|rank)(\.html)?\/?$/i, "/");
+    path = path.replace(/\/[^/]+\.html?$/i, "/");
+    if (!path.endsWith("/")) path += "/";
+    return path;
+  }
+
+  /** いま表示中のアプリページ（index.html / staff.html / rank.html） */
+  function currentPageFile() {
+    const raw = (location.pathname || "/").replace(/\/+$/, "");
+    const seg = (raw.split("/").pop() || "index").toLowerCase();
+    const name = seg.replace(/\.html?$/i, "") || "index";
+    if (APP_PAGES.has(name)) return `${name}.html`;
+    return "index.html";
   }
 
   function pageUrl(file, shop, hash, params) {
@@ -56,11 +70,10 @@
       return pageUrl("index.html", shop, raw);
     }
     const url = new URL(raw, location.origin + siteBase());
-    const file = (url.pathname.split("/").pop() || "index.html").replace(
-      /^\s*$/,
-      "index.html"
-    );
-    const known = /^(index|staff|rank)\.html$/i.test(file) ? file : "index.html";
+    const seg = (url.pathname.replace(/\/+$/, "").split("/").pop() || "index")
+      .toLowerCase()
+      .replace(/\.html?$/i, "");
+    const known = APP_PAGES.has(seg) ? `${seg}.html` : "index.html";
     // name など既存クエリを残し、shop だけ現在店舗で上書きする
     const params = {};
     url.searchParams.forEach((value, key) => {
@@ -93,11 +106,8 @@
       }
       el.className = "shop-switch";
       el.setAttribute("aria-label", "店舗切替");
-      // いまのページ種を保ったまま shop だけ差し替え
-      const file =
-        (location.pathname.split("/").pop() || "index.html").match(
-          /^(index|staff|rank)\.html$/i
-        )?.[0] || "index.html";
+      // いまのページ種を保ったまま shop だけ差し替え（/staff/ でも staff.html）
+      const file = currentPageFile();
       el.innerHTML = shops
         .map((s) => {
           const href = pageUrl(file, s.id, location.hash || "");
@@ -174,6 +184,7 @@
 
   global.MitechoShop = {
     siteBase,
+    currentPageFile,
     currentShop,
     dataUrl,
     withShop,
