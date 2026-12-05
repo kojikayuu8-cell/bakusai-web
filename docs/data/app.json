@@ -7,7 +7,7 @@
     "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON",
     "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/"
   },
-  "updated_at": "2026-12-05 10:22 JST",
+  "updated_at": "2026-12-05 10:24 JST",
   "note": "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。写真は公開サムネをリポジトリに同梱。爆サイは公開レスのキーワード一致のみ。ランキングは高評価−悪評（/rating_list/）があればそれを、無ければ本文の粗めキーワード極性で集計。",
   "aliases": {
     "みれ": [
@@ -2554,20 +2554,74 @@
       "score_method": "heuristic",
       "pos": 0,
       "neg": 0
+    },
+    {
+      "res": 549,
+      "datetime": "2024/02/15 21:07",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ④",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11613287/",
+      "tid": "11613287",
+      "body": "あってみればわかると思いますよ\n本当にいい子です",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "いい子"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 418,
+      "datetime": "2024/02/09 15:08",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ④",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11613287/",
+      "tid": "11613287",
+      "body": ">>414\n言われてみれば正確でイイ意見だと思う\n私にとって良嬢だけどハマるほどのものがなかったのは\nソレが理由だったのかも",
+      "quote": ">>402\n確かに雰囲気がやや黒いブリー・ラーソンだ。うまいこというね。つけまバチバチだけどね。\nまぁ放浪記なんかではホスピ最高みたいに書かれてるけど、そこまでではないよ。完プロで商売としてやってる冷静さがある。",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
     }
   ],
   "ranking": [
     {
       "name": "みれ",
-      "comment_count": 54,
-      "pos": 10,
+      "comment_count": 56,
+      "pos": 11,
       "neg": 6,
-      "neu": 38,
-      "net_score": 3,
+      "neu": 39,
+      "net_score": 4,
       "good_votes": 0,
       "bad_votes": 0,
       "vote_scored": 0,
-      "heuristic_scored": 54,
+      "heuristic_scored": 56,
       "photo": "assets/photos/02_みれ.jpg",
       "age": "19",
       "rank": 1
