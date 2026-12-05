@@ -487,10 +487,31 @@ main {
   border: 0;
   background: transparent;
   text-align: left;
-  cursor: pointer;
   color: inherit;
   text-decoration: none;
   font: inherit;
+}
+.cast-photo-link {
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  line-height: 0;
+  text-decoration: none;
+}
+.cast-photo-link:hover .cast-photo {
+  outline: 2px solid rgba(15, 106, 98, 0.55);
+  outline-offset: 1px;
+}
+.cast-photo-link.is-static {
+  cursor: default;
+}
+a.cast-body {
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+a.cast-body:hover .nm {
+  color: var(--accent-deep);
 }
 .cast:hover { transform: translateY(-1px); border-color: rgba(15, 106, 98, 0.4); }
 .cast.active {

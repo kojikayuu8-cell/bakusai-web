@@ -134,6 +134,7 @@
       if (a.classList.contains("shop-chip")) return;
       if (a.classList.contains("bakusai-link")) return;
       if (a.classList.contains("cast-bakusai")) return;
+      if (a.classList.contains("cast-photo-link")) return;
       if (a.classList.contains("rank-bakusai")) return;
       if (a.classList.contains("comment-open")) return;
       if (a.classList.contains("comment-res")) return;

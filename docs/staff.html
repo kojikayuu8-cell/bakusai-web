@@ -258,18 +258,25 @@
         const qParam = q.trim() ? `&q=${encodeURIComponent(q.trim())}` : "";
         const detailHref = `index.html?shop=${encodeURIComponent(shopId)}&name=${encodeURIComponent(p.name)}${qParam}#today`;
         const bakHref = bakusaiUrlFor(data, p.name);
+        const profileHref = p.official_href || "";
         const hitLabel = q.trim() ? `一致 ${hits}` : `コメント ${hits}`;
+        const photo = castPhotoHtml(p);
+        const photoBlock = profileHref
+          ? `<a class="cast-photo-link" href="${escapeAttr(
+              profileHref
+            )}" target="_blank" rel="noopener" title="公式プロフィールを開く">${photo}</a>`
+          : `<span class="cast-photo-link is-static">${photo}</span>`;
         const card = document.createElement("div");
         card.className = "cast cast-card";
         card.innerHTML = `
-          <a class="cast-main" href="${escapeAttr(detailHref)}">
-            ${castPhotoHtml(p)}
-            <span class="cast-body">
+          <div class="cast-main">
+            ${photoBlock}
+            <a class="cast-body" href="${escapeAttr(detailHref)}">
               <span class="nm">${escapeHtml(p.name)} <span class="age">${age}</span></span>
               ${size}
               <span class="today">${escapeHtml(todayLabel(data, p))}</span>
-            </span>
-          </a>
+            </a>
+          </div>
           ${
             bakHref
               ? `<a class="hits ${hits ? "has" : "zero"} cast-bakusai" href="${escapeAttr(bakHref)}" target="_blank" rel="noopener">${escapeHtml(hitLabel)}</a>`
