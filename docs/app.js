@@ -231,7 +231,8 @@ function rosterPeople() {
   }
 
   let people = [...byName.values()];
-  if (state.boardMode === "today") {
+  // ワード検索中は当日出勤に限定するとヒットが一人（例: キヨシ）に見えるので全員対象
+  if (state.boardMode === "today" && !(state.query || "").trim()) {
     people = people.filter((p) => isWorkingToday(p));
   }
   return people;
@@ -890,20 +891,15 @@ function applySearch(q) {
   state.query = q || "";
   if (window.MitechoSearch) MitechoSearch.syncQueryParam(state.query);
   const needle = (state.query || "").trim();
-  renderRoster();
   if (needle) {
-    // コメント検索を優先表示。キャスト選択中ならその人の一致コメントも見られる
-    if (state.selected && window.MitechoSearch &&
-        MitechoSearch.castMatches(state.data, state.selected, state.query) &&
-        MitechoSearch.countCommentHits(state.data, state.selected, state.query) > 0) {
-      renderDetail(state.selected);
-      return;
-    }
+    // ワード検索は常に店舗全体のヒットを出す。
+    // 選択中キャスト（自動選択のキヨシ等）に張り付くと他キャストの結果が見えない。
     state.selected = null;
     renderRoster();
     renderCommentSearchResults();
     return;
   }
+  renderRoster();
   if (state.selected) {
     renderDetail(state.selected);
   }
