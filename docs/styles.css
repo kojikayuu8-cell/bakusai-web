@@ -63,14 +63,17 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
+  object-position: center 35%;
   display: block;
   transform: scale(1.04);
   animation: heroKen 18s ease-in-out infinite alternate;
 }
+.hero-shot-vn {
+  object-position: center 42%;
+}
 .hero-shot-th {
   animation-delay: -6s;
-  object-position: center 18%;
+  object-position: center 55%;
 }
 @media (max-width: 720px) {
   .hero-media {
