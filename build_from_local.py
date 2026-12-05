@@ -91,7 +91,22 @@ def staff_from_roster(roster: dict) -> list[dict]:
     return staff
 
 
-def build_aliases(roster: dict) -> dict[str, list[str]]:
+def load_extra_aliases(shop_id: str) -> dict[str, list[str]]:
+    """data/{shop}/extra_aliases.json（前店名の源氏名など）を読む。"""
+    path = DATA / shop_id / "extra_aliases.json"
+    if not path.is_file():
+        return {}
+    raw = load_json(path)
+    out: dict[str, list[str]] = {}
+    for key, val in raw.items():
+        if str(key).startswith("_"):
+            continue
+        if isinstance(val, list):
+            out[str(key)] = [str(x) for x in val if x]
+    return out
+
+
+def build_aliases(roster: dict, shop_id: str = "") -> dict[str, list[str]]:
     aliases: dict[str, list[str]] = {k: list(v) for k, v in BASE_ALIASES.items()}
     for g in roster.get("girls") or []:
         name = (g.get("name") or "").strip()
@@ -108,6 +123,14 @@ def build_aliases(roster: dict) -> dict[str, list[str]]:
             if item and item not in merged:
                 merged.append(item)
         aliases[name] = merged
+    if shop_id:
+        for name, kws in load_extra_aliases(shop_id).items():
+            prev = aliases.get(name) or [name]
+            merged = list(prev)
+            for item in kws:
+                if item and item not in merged:
+                    merged.append(item)
+            aliases[name] = merged
     return aliases
 
 
@@ -257,6 +280,7 @@ def summarize_cast_comments(
             "score": score,
             "text": body,
             "datetime": c.get("datetime") or "",
+            "thread_url": c.get("thread_url") or "",
         }
         if score > 0:
             good_snips.append(row)
@@ -266,28 +290,67 @@ def summarize_cast_comments(
     good_snips.sort(key=lambda r: -int(r["score"]))
     bad_snips.sort(key=lambda r: int(r["score"]))
 
-    good_points = [
-        f"「{t['term']}」（{t['count']}件）" for t in _top_counts(pos_counter)
-    ]
-    bad_points = [
-        f"「{t['term']}」（{t['count']}件）" for t in _top_counts(neg_counter)
-    ]
+    good_top = _top_counts(pos_counter)
+    bad_top = _top_counts(neg_counter)
+    good_points = [f"{t['term']}（{t['count']}件）" for t in good_top]
+    bad_points = [f"{t['term']}（{t['count']}件）" for t in bad_top]
     # fallback: still show snips even when keyword hits are sparse
     if not good_points and good_snips:
-        good_points = [f"好意的な言及が {pos_n} 件"]
+        good_points = [f"好意的な言及（{pos_n}件）"]
     if not bad_points and bad_snips:
-        bad_points = [f"否定的な言及が {neg_n} 件"]
+        bad_points = [f"否定的な言及（{neg_n}件）"]
+
+    total = len(comments)
+    if pos_n >= max(3, neg_n * 2):
+        tone = "好評寄り"
+    elif neg_n >= max(3, pos_n * 2):
+        tone = "厳しい声が目立つ"
+    elif pos_n or neg_n:
+        tone = "賛否あり"
+    else:
+        tone = "言及は控えめ"
+
+    appeal = "、".join(t["term"] for t in good_top[:4]) or "目立つアピール語は少ない"
+    caution = "、".join(t["term"] for t in bad_top[:3]) or "目立つ注意点は少ない"
+    lead = (
+        f"{tone}。"
+        f"コメント{total}件のうち良い傾向{pos_n}・悪い傾向{neg_n}・中立{neu_n}。"
+        f"アピールは「{appeal}」。注意点は「{caution}」。"
+    )
+
+    def _episode(row: dict) -> dict:
+        return {
+            "res": row.get("res"),
+            "score": row.get("score"),
+            "text": row.get("text") or "",
+            "datetime": row.get("datetime") or "",
+            "thread_url": row.get("thread_url") or "",
+        }
+
+    # attach thread_url onto snips from original comments when present
+    by_res = {
+        c.get("res"): c
+        for c in comments
+        if c.get("res") is not None
+    }
+    for row in good_snips + bad_snips:
+        src = by_res.get(row.get("res")) or {}
+        row["thread_url"] = src.get("thread_url") or ""
 
     return {
-        "comment_count": len(comments),
+        "comment_count": total,
         "threshold": SUMMARY_MIN_COMMENTS,
         "pos": pos_n,
         "neg": neg_n,
         "neu": neu_n,
+        "tone": tone,
+        "lead": lead,
+        "appeal_points": good_points,
+        "caution_points": bad_points,
         "good_points": good_points,
         "bad_points": bad_points,
-        "good_examples": good_snips[:3],
-        "bad_examples": bad_snips[:3],
+        "good_examples": [_episode(r) for r in good_snips[:4]],
+        "bad_examples": [_episode(r) for r in bad_snips[:4]],
         "method": (
             "本文キーワード極性の集計（"
             + "/".join(POS_KEYWORDS[:3])
@@ -350,7 +413,7 @@ def build_shop(shop_id: str, meta: dict | None = None) -> dict:
         ):
             row["photo"] = weekly["photo"]
 
-    aliases = build_aliases(roster)
+    aliases = build_aliases(roster, shop_id=shop_id)
     comments = match_comments(posts, aliases)
     ranking = build_ranking(comments, staff, schedule)
     protect = sorted({*(aliases.keys()), *(g.get("name") or "" for g in staff + schedule)})

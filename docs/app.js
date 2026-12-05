@@ -237,46 +237,138 @@ function findPerson(name) {
   return { weekly, staff };
 }
 
+function summaryTone(summary) {
+  if (summary.tone) return summary.tone;
+  const pos = Number(summary.pos || 0);
+  const neg = Number(summary.neg || 0);
+  if (pos >= Math.max(3, neg * 2)) return "好評寄り";
+  if (neg >= Math.max(3, pos * 2)) return "厳しい声が目立つ";
+  if (pos || neg) return "賛否あり";
+  return "言及は控えめ";
+}
+
+function cleanSummaryPoint(raw) {
+  const s = String(raw || "");
+  const m =
+    s.match(/^「(.+?)」[（(](\d+)\s*件[）)]$/) ||
+    s.match(/^(.+?)[（(](\d+)\s*件[）)]$/) ||
+    s.match(/^(.+?)[（(](\d+)[）)]$/);
+  if (m) return { label: m[1].trim(), count: m[2] };
+  return { label: s.replace(/^「|」$/g, "").trim(), count: "" };
+}
+
+function summaryLeadText(summary) {
+  if (summary.lead) return summary.lead;
+  const tone = summaryTone(summary);
+  const appeals = (summary.appeal_points || summary.good_points || [])
+    .slice(0, 4)
+    .map((p) => cleanSummaryPoint(p).label)
+    .filter(Boolean);
+  const cautions = (summary.caution_points || summary.bad_points || [])
+    .slice(0, 3)
+    .map((p) => cleanSummaryPoint(p).label)
+    .filter(Boolean);
+  return (
+    `${tone}。コメント${summary.comment_count || 0}件のうち` +
+    `良い傾向${summary.pos || 0}・悪い傾向${summary.neg || 0}・中立${summary.neu || 0}。` +
+    `アピールは「${appeals.join("、") || "目立つ語は少ない"}」。` +
+    `注意点は「${cautions.join("、") || "目立つ語は少ない"}」。`
+  );
+}
+
+function summaryPointChips(points, kind) {
+  const list = (points || []).map(cleanSummaryPoint).filter((p) => p.label);
+  if (!list.length) {
+    return `<p class="muted">${
+      kind === "appeal" ? "目立つアピールは少ないです。" : "目立つ注意点は少ないです。"
+    }</p>`;
+  }
+  return `<ul class="summary-chips">${list
+    .map(
+      (p) =>
+        `<li class="summary-chip ${kind}">${escapeHtml(p.label)}${
+          p.count ? `<span class="chip-count">${escapeHtml(p.count)}</span>` : ""
+        }</li>`
+    )
+    .join("")}</ul>`;
+}
+
+function summaryEpisodeCards(examples, kind) {
+  const rows = examples || [];
+  if (!rows.length) {
+    return `<p class="muted">${
+      kind === "good" ? "良いエピソード例はまだ少ないです。" : "厳しいエピソード例はまだ少ないです。"
+    }</p>`;
+  }
+  return `<div class="summary-episodes">${rows
+    .map((x) => {
+      const score = Number(x.score ?? 0);
+      const scoreLabel = `${score > 0 ? "+" : ""}${score}`;
+      const meta = [
+        x.res != null ? `#${x.res}` : "",
+        x.datetime || "",
+        scoreLabel,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      const body = escapeHtml(x.text || "");
+      if (x.thread_url) {
+        return `<a class="summary-episode ${kind}" href="${escapeAttr(
+          x.thread_url
+        )}" target="_blank" rel="noopener"><span class="ex-meta">${escapeHtml(
+          meta
+        )}</span><span class="ex-body">${body}</span><span class="ex-open">爆サイで読む</span></a>`;
+      }
+      return `<div class="summary-episode ${kind}"><span class="ex-meta">${escapeHtml(
+        meta
+      )}</span><span class="ex-body">${body}</span></div>`;
+    })
+    .join("")}</div>`;
+}
+
 function renderCastSummary(summary, name) {
   const el = document.createElement("section");
   el.className = "cast-summary";
   el.setAttribute("aria-label", `${name}のコメント要約`);
-  const good = (summary.good_points || [])
-    .map((p) => `<li>${escapeHtml(p)}</li>`)
-    .join("");
-  const bad = (summary.bad_points || [])
-    .map((p) => `<li>${escapeHtml(p)}</li>`)
-    .join("");
-  const goodEx = (summary.good_examples || [])
-    .map(
-      (x) =>
-        `<li><span class="ex-meta">#${escapeHtml(String(x.res ?? "?"))} (${x.score > 0 ? "+" : ""}${escapeHtml(String(x.score))})</span> ${escapeHtml(x.text || "")}</li>`
-    )
-    .join("");
-  const badEx = (summary.bad_examples || [])
-    .map(
-      (x) =>
-        `<li><span class="ex-meta">#${escapeHtml(String(x.res ?? "?"))} (${escapeHtml(String(x.score))})</span> ${escapeHtml(x.text || "")}</li>`
-    )
-    .join("");
+  const tone = summaryTone(summary);
+  const lead = summaryLeadText(summary);
+  const appeals = summary.appeal_points || summary.good_points || [];
+  const cautions = summary.caution_points || summary.bad_points || [];
   el.innerHTML = `
     <div class="cast-summary-head">
-      <h3>コメント要約</h3>
-      <p>${escapeHtml(String(summary.comment_count))}件中 · 良い傾向 ${escapeHtml(String(summary.pos))} · 悪い傾向 ${escapeHtml(String(summary.neg))} · 中立 ${escapeHtml(String(summary.neu))}</p>
-    </div>
-    <div class="cast-summary-grid">
-      <div class="cast-summary-col good">
-        <h4>良い点</h4>
-        ${good ? `<ul>${good}</ul>` : `<p class="muted">目立つ良いキーワードは少ないです。</p>`}
-        ${goodEx ? `<p class="ex-label">例</p><ul class="ex-list">${goodEx}</ul>` : ""}
+      <div class="summary-kicker">
+        <h3>コメント要約</h3>
+        <span class="summary-tone-pill">${escapeHtml(tone)}</span>
       </div>
-      <div class="cast-summary-col bad">
-        <h4>悪い点</h4>
-        ${bad ? `<ul>${bad}</ul>` : `<p class="muted">目立つ悪いキーワードは少ないです。</p>`}
-        ${badEx ? `<p class="ex-label">例</p><ul class="ex-list">${badEx}</ul>` : ""}
+      <p class="summary-stats">${escapeHtml(String(summary.comment_count || 0))}件 · 良い ${escapeHtml(String(summary.pos || 0))} · 悪い ${escapeHtml(String(summary.neg || 0))} · 中立 ${escapeHtml(String(summary.neu || 0))}</p>
+    </div>
+    <div class="summary-lead">
+      <p class="summary-lead-text">${escapeHtml(lead)}</p>
+      <div class="summary-lead-grid">
+        <div class="summary-lead-col appeal">
+          <h4>アピールポイント</h4>
+          ${summaryPointChips(appeals, "appeal")}
+        </div>
+        <div class="summary-lead-col caution">
+          <h4>注意・異論</h4>
+          ${summaryPointChips(cautions, "caution")}
+        </div>
       </div>
     </div>
-    <p class="cast-summary-note">${escapeHtml(summary.method || "本文キーワード極性の集計です。")}</p>
+    <details class="summary-detail" open>
+      <summary>詳細エピソード</summary>
+      <div class="summary-detail-grid">
+        <div class="summary-detail-col good">
+          <h4>良かった声</h4>
+          ${summaryEpisodeCards(summary.good_examples, "good")}
+        </div>
+        <div class="summary-detail-col bad">
+          <h4>厳しかった声</h4>
+          ${summaryEpisodeCards(summary.bad_examples, "bad")}
+        </div>
+      </div>
+      <p class="cast-summary-note">${escapeHtml(summary.method || "本文キーワード極性の集計です。")}</p>
+    </details>
   `;
   return el;
 }
