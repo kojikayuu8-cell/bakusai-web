@@ -130,19 +130,25 @@ def parse_list_page(html: str, base_url: str) -> dict[str, Any]:
         total_res = int(m.group(1))
 
     prev_href = None
-    for a in soup.find_all("a", href=True):
-        label = a.get_text(strip=True)
-        if "前スレ" in label or "前スレ" in (a.get("title") or ""):
-            prev_href = urljoin(base_url, a["href"])
-            break
+    # Markup: <div class="sre_mae"><span>前スレ</span> <a href="/thr_res/.../tid=...">
+    mae = soup.select_one("div.sre_mae a[href]")
+    if mae is not None:
+        prev_href = urljoin(base_url, mae["href"])
     if prev_href is None:
-        for a in soup.find_all("a", href=True):
-            href = a["href"]
-            if "前スレ" in href or ("thr_res" in href and "前" in a.get_text()):
-                prev_href = urljoin(base_url, href)
+        for node in soup.find_all(string=re.compile("前スレ")):
+            parent = node.parent
+            if parent is None:
+                continue
+            a = parent.find_next("a", href=True)
+            if a and "/tid=" in a["href"]:
+                prev_href = urljoin(base_url, a["href"])
                 break
-
-    # Fallback: look for link text containing 前
+            box = parent.find_parent("div")
+            if box:
+                a = box.find("a", href=True)
+                if a and "/tid=" in a["href"]:
+                    prev_href = urljoin(base_url, a["href"])
+                    break
     if prev_href is None:
         for a in soup.find_all("a", href=True):
             if "前スレ" in a.get_text(" ", strip=True):
