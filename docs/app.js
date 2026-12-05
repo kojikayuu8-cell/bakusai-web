@@ -28,13 +28,6 @@ function todayTime(girl) {
   return `本日 ${row.time}`;
 }
 
-function staffTodayLabel(person) {
-  if (person.schedule_today) return `本日 ${person.schedule_today}`;
-  const weekly = (state.data.schedule || []).find((g) => g.name === person.name);
-  if (weekly) return todayTime(weekly);
-  return "本日シフト未掲載";
-}
-
 function commentsFor(name) {
   const aliases = (state.data.aliases && state.data.aliases[name]) || [name];
   return (state.data.comments || []).filter((c) => {
@@ -107,30 +100,6 @@ function staffList() {
     schedule_today: "",
     official_href: "",
   }));
-}
-
-function renderRosterAll() {
-  const root = $("rosterAll");
-  if (!root) return;
-  root.innerHTML = "";
-  const people = [...staffList()].sort((a, b) => {
-    const ca = commentsFor(a.name).length;
-    const cb = commentsFor(b.name).length;
-    if (cb !== ca) return cb - ca;
-    return a.name.localeCompare(b.name, "ja");
-  });
-  const lead = $("rosterAllLead");
-  if (lead) {
-    lead.textContent = `公式の在籍 ${people.length} 名。カードを押すと上の対照表でコメントが開きます。`;
-  }
-  for (const p of people) {
-    root.appendChild(
-      makeCastButton(p, {
-        todayLabel: staffTodayLabel(p),
-        scrollToDetail: true,
-      })
-    );
-  }
 }
 
 function findPerson(name) {
@@ -218,7 +187,6 @@ function renderDetail(name) {
 function selectName(name, scroll = true) {
   state.selected = name;
   renderRoster();
-  renderRosterAll();
   renderDetail(name);
   if (scroll) {
     document.querySelector(".detail")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -244,10 +212,10 @@ function renderMeta() {
 }
 
 function syncViewNav() {
-  const hash = location.hash || "#board";
   document.querySelectorAll(".view-link").forEach((a) => {
-    const target = a.getAttribute("href");
-    a.classList.toggle("active", target === hash || (hash === "" && target === "#board"));
+    const target = a.getAttribute("href") || "";
+    const isBoard = target === "#board" || target.endsWith("index.html#board");
+    a.classList.toggle("active", isBoard);
   });
 }
 
@@ -267,9 +235,7 @@ async function boot() {
   state.data = await res.json();
   renderMeta();
   renderRoster();
-  renderRosterAll();
   syncViewNav();
-  window.addEventListener("hashchange", syncViewNav);
 
   const fromQuery = new URLSearchParams(location.search).get("name");
   if (fromQuery) {
