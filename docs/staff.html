@@ -74,6 +74,7 @@
 
   <script src="/shop.js"></script>
   <script src="/search-ui.js"></script>
+  <script src="/comments-ui.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
 
@@ -202,44 +203,94 @@
           } else {
             const head = document.createElement("div");
             head.className = "staff-hits-head";
-            head.innerHTML = `<h3>ヒットコメント</h3><p>先頭 ${hits.length} 件（店舗内検索）</p>`;
+            head.innerHTML = `<h3>ヒットコメント</h3><p>先頭 ${hits.length} 件（店舗内検索・ツリー表示）</p>`;
             hitsBox.appendChild(head);
-            for (const c of hits) {
-              const art = document.createElement("article");
-              art.className = "comment" + (c.thread_url ? " is-link" : "");
-              const person = staffList(data).find((p) => p.name === c.cast_name);
-              const profileHref = (person && person.official_href) || "";
-              const cast = c.cast_name
-                ? profileHref
-                  ? `<a class="hit-cast" href="${escapeAttr(
-                      profileHref
-                    )}" target="_blank" rel="noopener" title="公式プロフィール">${escapeHtml(
-                      c.cast_name
-                    )}</a>`
-                  : `<span class="hit-cast">${escapeHtml(c.cast_name)}</span>`
-                : "";
-              const open = c.thread_url
-                ? `<a class="comment-open" href="${escapeAttr(
-                    c.thread_url
-                  )}" target="_blank" rel="noopener">爆サイで開く</a>`
-                : "";
-              art.innerHTML = `
-                <div class="meta">
-                  ${cast}
-                  <span>#${escapeHtml(String(c.res ?? "?"))}</span>
-                  <span>${escapeHtml(c.datetime || "")}</span>
-                  ${open}
-                </div>
-                <p class="body">${escapeHtml(c.body || "")}</p>
-              `;
-              if (c.thread_url) {
-                art.addEventListener("click", (e) => {
-                  if (e.target.closest("a")) return;
-                  window.open(c.thread_url, "_blank", "noopener");
-                });
+            const forest =
+              window.MitechoComments && MitechoComments.buildCommentForest
+                ? MitechoComments.buildCommentForest(hits)
+                : hits.map((c) => ({ ...c, _children: [] }));
+            const wrap = document.createElement("div");
+            wrap.className = "comment-forest";
+            const walk = (nodes, parentEl, depth) => {
+              for (const n of nodes) {
+                const item = document.createElement("div");
+                item.className =
+                  "comment-node" +
+                  (depth ? ` is-nested depth-${Math.min(depth, 5)}` : "");
+                const art = document.createElement("article");
+                const url = n._synthetic ? "" : n.thread_url || "";
+                art.className =
+                  "comment" +
+                  (url ? " is-link" : "") +
+                  (n._synthetic ? " is-context" : "") +
+                  (depth ? " is-reply" : "");
+                const person = staffList(data).find(
+                  (p) => p.name === n.cast_name
+                );
+                const profileHref =
+                  !n._synthetic && person && person.official_href
+                    ? person.official_href
+                    : "";
+                const cast =
+                  !n._synthetic && n.cast_name
+                    ? profileHref
+                      ? `<a class="hit-cast" href="${escapeAttr(
+                          profileHref
+                        )}" target="_blank" rel="noopener" title="公式プロフィール">${escapeHtml(
+                          n.cast_name
+                        )}</a>`
+                      : `<span class="hit-cast">${escapeHtml(
+                          n.cast_name
+                        )}</span>`
+                    : "";
+                const open = url
+                  ? `<a class="comment-open" href="${escapeAttr(
+                      url
+                    )}" target="_blank" rel="noopener">爆サイで開く</a>`
+                  : "";
+                const resLabel =
+                  n.res != null && n.res !== ""
+                    ? `#${escapeHtml(String(n.res))}`
+                    : n._synthetic
+                      ? "引用"
+                      : "#?";
+                const bodyText =
+                  window.MitechoComments && MitechoComments.displayBody
+                    ? MitechoComments.displayBody(n, {
+                        nested: depth > 0 || !!n._synthetic,
+                      })
+                    : n.body || "";
+                const scoreBit = n._synthetic
+                  ? `<span class="score-pill ctx">引用元</span>`
+                  : "";
+                art.innerHTML = `
+                  <div class="meta">
+                    ${cast}
+                    <span>${resLabel}</span>
+                    <span>${escapeHtml(n.datetime || "")}</span>
+                    ${scoreBit}
+                    ${open}
+                  </div>
+                  <p class="body">${escapeHtml(bodyText || "")}</p>
+                `;
+                if (url) {
+                  art.addEventListener("click", (e) => {
+                    if (e.target.closest("a")) return;
+                    window.open(url, "_blank", "noopener");
+                  });
+                }
+                item.appendChild(art);
+                if (n._children && n._children.length) {
+                  const kids = document.createElement("div");
+                  kids.className = "comment-replies";
+                  walk(n._children, kids, depth + 1);
+                  item.appendChild(kids);
+                }
+                parentEl.appendChild(item);
               }
-              hitsBox.appendChild(art);
-            }
+            };
+            walk(forest, wrap, 0);
+            hitsBox.appendChild(wrap);
           }
         } else {
           hitsBox.hidden = true;

@@ -622,6 +622,43 @@ a.cast-body:hover .nm {
 .chip.off { opacity: 0.45; }
 
 .comments { display: grid; gap: 0.75rem; }
+.comment-forest {
+  display: grid;
+  gap: 0.85rem;
+}
+.comment-node {
+  display: grid;
+  gap: 0.45rem;
+}
+.comment-replies {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.15rem 0 0.1rem 0.7rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid rgba(15, 106, 98, 0.22);
+}
+.comment-node.is-nested > .comment {
+  border-left-color: rgba(15, 106, 98, 0.45);
+  background: rgba(255, 255, 255, 0.72);
+}
+.comment.is-context {
+  border-left-color: rgba(26, 20, 16, 0.28);
+  background: rgba(26, 20, 16, 0.04);
+}
+.comment.is-context .body {
+  color: rgba(26, 20, 16, 0.78);
+  font-size: 0.95rem;
+}
+.comment.is-reply .meta {
+  font-size: 0.78rem;
+}
+.score-pill.ctx {
+  background: rgba(26, 20, 16, 0.08);
+  color: rgba(26, 20, 16, 0.7);
+}
+.staff-comment-hits .comment-forest {
+  margin-top: 0.55rem;
+}
 .cast-summary {
   border: 1px solid var(--line);
   background: #fffaf4;

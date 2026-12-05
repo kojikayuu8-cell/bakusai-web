@@ -510,13 +510,52 @@ function renderDetail(name) {
     box.appendChild(empty);
     return;
   }
-  for (const c of shown) appendCommentArticle(box, c);
+  appendCommentForest(box, shown);
 }
 
-function appendCommentArticle(box, c, { showCast = false } = {}) {
+function appendCommentForest(box, list, { showCast = false } = {}) {
+  const forest =
+    window.MitechoComments && MitechoComments.buildCommentForest
+      ? MitechoComments.buildCommentForest(list)
+      : (list || []).map((c) => ({ ...c, _children: [], _hideQuote: false }));
+  const wrap = document.createElement("div");
+  wrap.className = "comment-forest";
+  const walk = (nodes, parentEl, depth) => {
+    for (const n of nodes) {
+      const item = document.createElement("div");
+      item.className =
+        "comment-node" + (depth ? ` is-nested depth-${Math.min(depth, 5)}` : "");
+      appendCommentArticle(item, n, {
+        showCast,
+        depth,
+        hideQuote: depth > 0 || !!n._hideQuote || !!n._synthetic,
+        nested: depth > 0,
+      });
+      if (n._children && n._children.length) {
+        const kids = document.createElement("div");
+        kids.className = "comment-replies";
+        walk(n._children, kids, depth + 1);
+        item.appendChild(kids);
+      }
+      parentEl.appendChild(item);
+    }
+  };
+  walk(forest, wrap, 0);
+  box.appendChild(wrap);
+}
+
+function appendCommentArticle(
+  box,
+  c,
+  { showCast = false, depth = 0, hideQuote = false, nested = false } = {}
+) {
   const el = document.createElement("article");
-  const url = c.thread_url || "";
-  el.className = "comment" + (url ? " is-link" : "");
+  const url = c._synthetic ? "" : c.thread_url || "";
+  el.className =
+    "comment" +
+    (url ? " is-link" : "") +
+    (c._synthetic ? " is-context" : "") +
+    (nested ? " is-reply" : "");
   if (url) {
     el.dataset.href = url;
     el.setAttribute("role", "link");
@@ -524,22 +563,30 @@ function appendCommentArticle(box, c, { showCast = false } = {}) {
     el.title = "クリックで爆サイの該当レスを開く";
   }
   const score = Number(c.score ?? 0);
-  const scoreLabel =
-    c.score_method === "votes"
+  const hasScore = c.score != null && c.score !== "";
+  const scoreLabel = c._synthetic
+    ? "引用元"
+    : c.score_method === "votes"
       ? `投票 ${c.good ?? 0}-${c.bad ?? 0}`
       : score > 0
         ? "極性 +"
         : score < 0
           ? "極性 −"
           : "極性 0";
-  const scoreClass = score > 0 ? "pos" : score < 0 ? "neg" : "neu";
+  const scoreClass = c._synthetic
+    ? "ctx"
+    : score > 0
+      ? "pos"
+      : score < 0
+        ? "neg"
+        : "neu";
   const profileHref = (() => {
     if (!showCast || !c.cast_name || !state.data) return "";
     const person = staffList().find((p) => p.name === c.cast_name);
     return (person && person.official_href) || "";
   })();
   const castBit =
-    showCast && c.cast_name
+    showCast && c.cast_name && !c._synthetic
       ? profileHref
         ? `<a class="comment-cast" href="${escapeAttr(
             profileHref
@@ -553,20 +600,39 @@ function appendCommentArticle(box, c, { showCast = false } = {}) {
   const openBit = url
     ? `<a class="comment-open" href="${escapeAttr(url)}" target="_blank" rel="noopener">爆サイで開く</a>`
     : "";
+  const resLabel =
+    c.res != null && c.res !== "" ? `#${escapeHtml(String(c.res))}` : c._synthetic ? "引用" : "#?";
   const resBit = url
-    ? `<a class="comment-res" href="${escapeAttr(url)}" target="_blank" rel="noopener">#${escapeHtml(String(c.res ?? "?"))}</a>`
-    : `<span>#${c.res ?? "?"}</span>`;
+    ? `<a class="comment-res" href="${escapeAttr(url)}" target="_blank" rel="noopener">${resLabel}</a>`
+    : `<span>${resLabel}</span>`;
+  const bodyText =
+    window.MitechoComments && MitechoComments.displayBody
+      ? MitechoComments.displayBody(c, { nested: nested || !!c._synthetic })
+      : c.body || "";
+  const showQuote = !hideQuote && !c._synthetic && c.quote;
+  const scoreBit =
+    c._synthetic || hasScore
+      ? `<span class="score-pill ${scoreClass}">${escapeHtml(scoreLabel)}${
+          c._synthetic || !hasScore
+            ? ""
+            : ` (${score > 0 ? "+" : ""}${score})`
+        }</span>`
+      : "";
   el.innerHTML = `
       <div class="meta">
         ${castBit}
         ${resBit}
         <span>${escapeHtml(c.datetime || "")}</span>
-        <span>${escapeHtml(c.thread_title || "")}</span>
-        <span class="score-pill ${scoreClass}">${escapeHtml(scoreLabel)} (${score > 0 ? "+" : ""}${score})</span>
+        ${
+          depth === 0 && c.thread_title
+            ? `<span>${escapeHtml(c.thread_title || "")}</span>`
+            : ""
+        }
+        ${scoreBit}
         ${openBit}
       </div>
-      <p class="body">${escapeHtml(c.body || "")}</p>
-      ${c.quote ? `<p class="quote">引用: ${escapeHtml(c.quote)}</p>` : ""}
+      <p class="body">${escapeHtml(bodyText || "")}</p>
+      ${showQuote ? `<p class="quote">引用: ${escapeHtml(c.quote)}</p>` : ""}
     `;
   const castBtn = el.querySelector("button.comment-cast");
   if (castBtn) {
@@ -613,9 +679,10 @@ function renderCommentSearchResults() {
   }
   const note = document.createElement("p");
   note.className = "search-filter-note";
-  note.textContent = "ヒットしたコメントです。名前を押すと公式プロフィールが別タブで開きます。";
+  note.textContent =
+    "ヒットしたコメントをツリー表示しています。名前を押すと公式プロフィールが別タブで開きます。";
   box.appendChild(note);
-  for (const c of hits) appendCommentArticle(box, c, { showCast: true });
+  appendCommentForest(box, hits, { showCast: true });
   return true;
 }
 
