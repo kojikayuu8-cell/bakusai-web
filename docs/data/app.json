@@ -7,7 +7,7 @@
     "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON",
     "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/"
   },
-  "updated_at": "2026-12-05 10:00 JST",
+  "updated_at": "2026-12-05 10:05 JST",
   "note": "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。写真は公開サムネをリポジトリに同梱。爆サイは公開レスのキーワード一致のみ。ランキングは高評価−悪評（/rating_list/）があればそれを、無ければ本文の粗めキーワード極性で集計。",
   "aliases": {
     "みれ": [
@@ -1433,20 +1433,128 @@
       "score_method": "heuristic",
       "pos": 0,
       "neg": 1
+    },
+    {
+      "res": 464,
+      "datetime": "2026/11/29 16:50",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑱",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/",
+      "tid": "13622254",
+      "body": ">>452\n経産の３０後半",
+      "quote": "みれはかなり可愛い？",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 465,
+      "datetime": "2026/11/29 16:51",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑱",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/",
+      "tid": "13622254",
+      "body": ">>452\n綺麗な方だよ",
+      "quote": "みれはかなり可愛い？",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "綺麗"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 452,
+      "datetime": "2026/11/29 11:21",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑱",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/",
+      "tid": "13622254",
+      "body": "みれはかなり可愛い？",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "可愛い"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 455,
+      "datetime": "2026/11/29 13:13",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑱",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/",
+      "tid": "13622254",
+      "body": ">>452\nマイケル！\n30代\n土台\n常識人",
+      "quote": "みれはかなり可愛い？",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
     }
   ],
   "ranking": [
     {
       "name": "みれ",
-      "comment_count": 12,
-      "pos": 1,
+      "comment_count": 16,
+      "pos": 3,
       "neg": 2,
-      "neu": 9,
-      "net_score": -2,
+      "neu": 11,
+      "net_score": 0,
       "good_votes": 0,
       "bad_votes": 0,
       "vote_scored": 0,
-      "heuristic_scored": 12,
+      "heuristic_scored": 16,
       "photo": "assets/photos/02_みれ.jpg",
       "age": "19",
       "rank": 1
