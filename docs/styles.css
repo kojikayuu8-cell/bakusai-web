@@ -571,6 +571,27 @@ a.cast-body:hover .nm {
   font-size: 0.88rem;
   color: var(--accent-deep);
 }
+.cast .today .status-pill {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  vertical-align: 0.05em;
+}
+.cast .today .status-pill.manwaku {
+  color: #7a2e12;
+  background: #ffd2b8;
+}
+.cast .today .status-pill.closed {
+  color: rgba(26, 20, 16, 0.7);
+  background: rgba(26, 20, 16, 0.1);
+}
+.cast .today.is-manwaku {
+  color: #8a3a18;
+}
 .cast .hits {
   display: inline-block;
   margin-top: 0.35rem;
@@ -620,6 +641,16 @@ a.cast-body:hover .nm {
   font-weight: 700;
 }
 .chip.off { opacity: 0.45; }
+.chip.is-manwaku {
+  border-color: rgba(180, 70, 30, 0.35);
+  background: #ffe6d6;
+  color: #7a2e12;
+}
+.chip.is-closed {
+  border-color: rgba(26, 20, 16, 0.2);
+  background: rgba(26, 20, 16, 0.08);
+  color: rgba(26, 20, 16, 0.7);
+}
 
 .comments { display: grid; gap: 0.75rem; }
 .comment-forest {

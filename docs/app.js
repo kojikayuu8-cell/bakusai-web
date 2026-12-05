@@ -46,15 +46,56 @@ function isWorkingToday(girl) {
   return !!(row && row.time && row.time !== "—");
 }
 
+function bookingStatusKind(status) {
+  const s = String(status || "");
+  if (/満枠|満員御礼|満員/.test(s)) return "manwaku";
+  if (/受付終了/.test(s)) return "closed";
+  return "";
+}
+
+function todayStatusFor(girl, staff) {
+  const row = todayWeekRow(girl);
+  if (row) {
+    // 当日枠があるときはその日の status を優先（古い出勤ページの status_today で誤表示しない）
+    if ((row.status || "").trim()) return row.status;
+    return "";
+  }
+  return (
+    (girl && girl.status_today) ||
+    (staff && staff.status_today) ||
+    ""
+  );
+}
+
 function todayLabelFor(girl, staff) {
   const row = todayWeekRow(girl);
-  if (row && row.time && row.time !== "—") return `本日 ${row.time}`;
-  const st = (staff && staff.schedule_today) || "";
-  // 「出勤」だけの曖昧ラベルは週次の本日枠を優先。時刻付きだけ採用する
-  if (st && /\d/.test(st) && !/休|未掲載|なし|休み/.test(st)) {
-    return st.startsWith("本日") ? st : `本日 ${st}`;
+  let label = "";
+  if (row && row.time && row.time !== "—") label = `本日 ${row.time}`;
+  else {
+    const st = (staff && staff.schedule_today) || "";
+    // 「出勤」だけの曖昧ラベルは週次の本日枠を優先。時刻付きだけ採用する
+    if (st && /\d/.test(st) && !/休|未掲載|なし|休み/.test(st)) {
+      label = st.startsWith("本日") ? st : `本日 ${st}`;
+    } else {
+      label = todayTime(girl);
+    }
   }
-  return todayTime(girl);
+  return label;
+}
+
+function todayHtmlFor(girl, staff) {
+  const label = todayLabelFor(girl, staff);
+  if (!label) return "";
+  const kind = bookingStatusKind(todayStatusFor(girl, staff));
+  const pill =
+    kind === "manwaku"
+      ? `<span class="status-pill manwaku">満枠</span>`
+      : kind === "closed"
+        ? `<span class="status-pill closed">受付終了</span>`
+        : "";
+  return `<span class="today${kind ? ` is-${kind}` : ""}">${escapeHtml(
+    label
+  )}${pill ? ` ${pill}` : ""}</span>`;
 }
 
 function boardModeFromHash() {
@@ -146,9 +187,11 @@ function makeCastButton(person, opts = {}) {
   const size = person.size
     ? `<span class="size">${escapeHtml(person.size)}</span>`
     : "";
-  const today = opts.todayLabel
-    ? `<span class="today">${escapeHtml(opts.todayLabel)}</span>`
-    : "";
+  const today =
+    opts.todayHtml ||
+    (opts.todayLabel
+      ? `<span class="today">${escapeHtml(opts.todayLabel)}</span>`
+      : "");
   const bakHref = bakusaiUrlForName(person.name);
   card.innerHTML = `
       <button type="button" class="cast-main">
@@ -242,7 +285,7 @@ function renderRoster() {
   for (const g of girls) {
     root.appendChild(
       makeCastButton(g, {
-        todayLabel: todayLabelFor(g, g.staff),
+        todayHtml: todayHtmlFor(g, g.staff),
         scrollToDetail: true,
       })
     );
@@ -452,9 +495,11 @@ function renderDetail(name) {
   const meta = $("selectedMeta");
   if (meta) {
     const bits = [];
-    if (staff?.size) bits.push(staff.size);
-    if (staff?.schedule_today) bits.push(`本日 ${staff.schedule_today}`);
-    else if (weekly) bits.push(todayTime(weekly));
+    if (staff?.size) bits.push(escapeHtml(staff.size));
+    const todayBit = weekly || staff ? todayHtmlFor(weekly || {}, staff) : "";
+    if (todayBit) bits.push(todayBit);
+    else if (staff?.schedule_today) bits.push(escapeHtml(`本日 ${staff.schedule_today}`));
+    else if (weekly) bits.push(escapeHtml(todayTime(weekly)));
     if (staff?.official_href) {
       bits.push(
         `<a href="${escapeAttr(staff.official_href)}" target="_blank" rel="noopener">公式プロフィール</a>`
@@ -469,8 +514,12 @@ function renderDetail(name) {
     for (const d of weekly.week || []) {
       const chip = document.createElement("span");
       const on = d.time && d.time !== "—";
-      chip.className = "chip " + (on ? "on" : "off");
-      chip.textContent = `${d.date} ${on ? d.time : "休"}`;
+      const kind = bookingStatusKind(d.status);
+      chip.className =
+        "chip " + (on ? "on" : "off") + (kind ? ` is-${kind}` : "");
+      const statusText =
+        kind === "manwaku" ? " 満枠" : kind === "closed" ? " 受付終了" : "";
+      chip.textContent = `${d.date} ${on ? d.time : "休"}${statusText}`;
       week.appendChild(chip);
     }
   } else if (staff) {

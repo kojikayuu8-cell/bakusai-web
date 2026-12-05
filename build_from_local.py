@@ -95,6 +95,7 @@ def schedule_from_week(week: dict) -> list[dict]:
                 {
                     "date": d.get("date_label") or "",
                     "time": normalize_time(d.get("working")),
+                    "status": str(d.get("status") or "").strip(),
                 }
             )
         girls.append(
@@ -103,6 +104,7 @@ def schedule_from_week(week: dict) -> list[dict]:
                 "age": str(g.get("age") or ""),
                 "photo": g.get("photo_url") or "",
                 "week": days,
+                "status_today": str(g.get("status") or "").strip(),
             }
         )
     return girls
@@ -120,10 +122,77 @@ def staff_from_roster(roster: dict) -> list[dict]:
                 "labels": list(g.get("labels") or []),
                 "photo": g.get("photo_url") or "",
                 "schedule_today": normalize_time(g.get("today") or g.get("working")),
+                "status_today": str(g.get("status") or "").strip(),
                 "official_href": g.get("girl_url") or "",
             }
         )
     return staff
+
+
+def apply_attendance_status(
+    schedule: list[dict],
+    staff: list[dict],
+    attendance: dict | None,
+) -> None:
+    """当日出勤ページの status（満員御礼など）を週次・在籍行へ反映。"""
+    if not attendance:
+        return
+    by_name = {
+        (g.get("name") or "").strip(): g
+        for g in (attendance.get("girls") or [])
+        if (g.get("name") or "").strip()
+    }
+    if not by_name:
+        return
+
+    now = datetime.now(JST)
+    today_keys = {
+        f"{now.month}/{now.day:02d}",
+        f"{now.month}/{now.day}",
+        f"{now.month:02d}/{now.day:02d}",
+    }
+
+    def patch_today_row(week_days: list[dict], status: str, working: str) -> None:
+        if not week_days:
+            return
+        target = None
+        for day in week_days:
+            date = str(day.get("date") or "")
+            if any(date.startswith(k) or k in date for k in today_keys):
+                target = day
+                break
+        if target is None and week_days:
+            # 日付が取れないときは先頭枠を当日扱いにしない（誤表示防止）
+            return
+        if status and not (target.get("status") or "").strip():
+            target["status"] = status
+        if working and working != "—" and (
+            not target.get("time") or target.get("time") == "—"
+        ):
+            target["time"] = working
+
+    for g in schedule:
+        att = by_name.get(g.get("name") or "")
+        if not att:
+            continue
+        st = str(att.get("status") or "").strip()
+        working = normalize_time(att.get("working"))
+        if st:
+            g["status_today"] = st
+        if working and working != "—":
+            pass
+        patch_today_row(g.get("week") or [], st, working if working != "—" else "")
+
+    for row in staff:
+        att = by_name.get(row.get("name") or "")
+        if not att:
+            continue
+        st = str(att.get("status") or "").strip()
+        if st:
+            row["status_today"] = st
+        working = normalize_time(att.get("working") or att.get("today"))
+        if working and working != "—":
+            row["schedule_today"] = working
 
 
 def parse_body_size(size: str) -> dict[str, str]:
@@ -761,6 +830,14 @@ def build_shop(shop_id: str, meta: dict | None = None) -> dict:
         prefix=meta["staff_photo_prefix"],
         referer=meta.get("staff_url") or meta["weekly_url"],
     )
+    attendance = None
+    attendance_path = shop_dir / "attendance.json"
+    if attendance_path.is_file():
+        try:
+            attendance = load_json(attendance_path)
+        except Exception:
+            attendance = None
+    apply_attendance_status(schedule, staff, attendance)
     # Prefer weekly local photos on staff rows when roster download failed
     by_name = {g["name"]: g for g in schedule}
     for row in staff:
