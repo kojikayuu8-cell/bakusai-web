@@ -371,6 +371,48 @@ def _snip(text: str, limit: int = SUMMARY_SNIP_LEN) -> str:
     return body[: limit - 1] + "…"
 
 
+def _snip_around_cast(
+    text: str,
+    aliases: list[str],
+    limit: int = SUMMARY_SNIP_LEN,
+) -> str:
+    """エピソード用: キャスト名が見える位置を優先して切り出す。"""
+    body = re.sub(r"\s+", " ", (text or "").strip())
+    if not body:
+        return ""
+    if len(body) <= limit:
+        return body
+    keys = sorted({a for a in aliases if a}, key=len, reverse=True)
+    hit_at = -1
+    hit_len = 0
+    for a in keys:
+        if len(a) <= 2:
+            m = re.search(
+                rf"(?<![ぁ-んァ-ヶー一-龥A-Za-z0-9]){re.escape(a)}(?![ぁ-んァ-ヶー一-龥A-Za-z0-9])",
+                body,
+            )
+            if m:
+                hit_at = m.start()
+                hit_len = len(a)
+                break
+        else:
+            idx = body.find(a)
+            if idx >= 0:
+                hit_at = idx
+                hit_len = len(a)
+                break
+    if hit_at < 0:
+        return body[: limit - 1] + "…"
+    # 名前を中央付近に残す
+    left = max(0, hit_at - max(8, (limit - hit_len) // 3))
+    chunk = body[left : left + limit]
+    if left > 0:
+        chunk = "…" + chunk[1:]
+    if left + limit < len(body):
+        chunk = chunk[:-1] + "…"
+    return chunk
+
+
 def _top_counts(counter: dict[str, int], limit: int = SUMMARY_MAX_POINTS) -> list[dict]:
     rows = sorted(counter.items(), key=lambda kv: (-kv[1], -len(kv[0]), kv[0]))
     return [{"term": term, "count": count} for term, count in rows[:limit] if count > 0]
@@ -441,8 +483,11 @@ def summarize_cast_comments(
         body_mentions = any(alias_in_text(a, body_raw) for a in alias_list)
         if not body_mentions:
             continue
-        body = _snip(body_raw)
+        body = _snip_around_cast(body_raw, alias_list)
         if not body:
+            continue
+        # 切り出し後も名前が見えることを保証
+        if not any(alias_in_text(a, body) for a in alias_list):
             continue
         row = {
             "res": c.get("res"),
