@@ -217,6 +217,111 @@ def load_extra_aliases(shop_id: str) -> dict[str, list[str]]:
     return out
 
 
+def kana_to_hiragana(text: str) -> str:
+    out: list[str] = []
+    for ch in text:
+        code = ord(ch)
+        if 0x30A1 <= code <= 0x30F6:
+            out.append(chr(code - 0x60))
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+# ひらがな2文字略は口語と衝突しやすいので自動付与しない
+HIRA_SHORT_BLOCKLIST = {
+    "あい",
+    "あお",
+    "あざ",
+    "ある",
+    "いえ",
+    "いま",
+    "おり",
+    "かえ",
+    "から",
+    "きれ",
+    "くろ",
+    "こと",
+    "これ",
+    "さあ",
+    "さく",
+    "した",
+    "じゃ",
+    "すい",
+    "すぐ",
+    "せつ",
+    "それ",
+    "ため",
+    "つき",
+    "とき",
+    "どこ",
+    "なの",
+    "なり",
+    "のー",
+    "はい",
+    "はる",
+    "ふく",
+    "ぷろ",
+    "ほど",
+    "また",
+    "まだ",
+    "まり",
+    "みめ",
+    "もの",
+    "やめ",
+    "よう",
+    "らん",
+    "りな",
+    "りん",
+    "ろー",
+    "がー",
+    "まー",
+}
+
+
+def add_abbreviation_aliases(aliases: dict[str, list[str]]) -> dict[str, list[str]]:
+    """長い源氏名の先頭2文字略（ハナミズキ→ハナ/はな）を一意なときだけ足す。"""
+    from collections import Counter
+
+    roster_names = [n for n in aliases.keys() if n]
+    candidates: dict[str, str] = {}
+    for name in roster_names:
+        if len(name) < 3:
+            continue
+        short = name[:2]
+        if not short or short == name:
+            continue
+        candidates[name] = short
+
+    counts = Counter(candidates.values())
+    claimed: set[str] = set()
+    for name, kws in aliases.items():
+        for kw in kws or []:
+            if kw and len(kw) <= 2:
+                claimed.add(kw)
+                claimed.add(kana_to_hiragana(kw))
+
+    for name, short in sorted(candidates.items(), key=lambda x: (-len(x[0]), x[0])):
+        if counts[short] != 1:
+            continue
+        hira = kana_to_hiragana(short)
+        if short in aliases and short != name:
+            continue
+        if short in claimed or hira in claimed:
+            continue
+        extras = [short]
+        if hira != short and hira not in HIRA_SHORT_BLOCKLIST:
+            extras.append(hira)
+        merged = list(aliases.get(name) or [name])
+        for item in extras:
+            if item and item not in merged:
+                merged.append(item)
+            claimed.add(item)
+            claimed.add(kana_to_hiragana(item))
+        aliases[name] = merged
+    return aliases
+
+
 def build_aliases(roster: dict, shop_id: str = "") -> dict[str, list[str]]:
     aliases: dict[str, list[str]] = {k: list(v) for k, v in BASE_ALIASES.items()}
     for g in roster.get("girls") or []:
@@ -242,7 +347,7 @@ def build_aliases(roster: dict, shop_id: str = "") -> dict[str, list[str]]:
                 if item and item not in merged:
                     merged.append(item)
             aliases[name] = merged
-    return aliases
+    return add_abbreviation_aliases(aliases)
 
 
 def res_url(post: dict) -> str:

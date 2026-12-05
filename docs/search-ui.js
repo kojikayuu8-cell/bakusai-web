@@ -108,6 +108,19 @@
     return raw.map((a) => String(a));
   }
 
+  function aliasInText(alias, text) {
+    const kw = String(alias || "").trim();
+    const blob = String(text || "");
+    if (!kw || !blob) return false;
+    if ([...kw].length <= 2) {
+      const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(
+        `(?<![ぁ-んァ-ヶー一-龥A-Za-z0-9])${esc}(?![ぁ-んァ-ヶー一-龥A-Za-z0-9])`
+      ).test(blob);
+    }
+    return blob.includes(kw);
+  }
+
   function nameMatches(data, name, q) {
     if (!q) return true;
     const needle = normalize(q);
@@ -128,9 +141,10 @@
     if (!needle) return false;
     const aliases = aliasesFor(data, name);
     return (data.comments || []).some((c) => {
+      const blob = `${c.body || ""}\n${c.quote || ""}`;
       const named =
         (c.names || []).includes(name) ||
-        aliases.some((a) => `${c.body || ""}\n${c.quote || ""}`.includes(a));
+        aliases.some((a) => aliasInText(a, blob));
       if (!named) return false;
       return commentTextMatches(c, q);
     });
@@ -149,12 +163,21 @@
   function primaryCastName(data, c) {
     const names = c.names || [];
     if (names.length) return names[0];
-    // fallback: first alias key found in body
+    // fallback: longest alias hit in body (短い略称の誤爆を避ける)
     const blob = `${c.body || ""}\n${c.quote || ""}`;
+    let best = "";
+    let bestLen = -1;
     for (const [canon, aliases] of Object.entries(data.aliases || {})) {
-      if ((aliases || []).some((a) => a && blob.includes(a))) return canon;
+      for (const a of aliases || []) {
+        if (!a || !aliasInText(a, blob)) continue;
+        const len = [...String(a)].length;
+        if (len > bestLen) {
+          best = canon;
+          bestLen = len;
+        }
+      }
     }
-    return "";
+    return best;
   }
 
   /** 店舗全体からコメント本文ヒットを集める */
@@ -183,7 +206,7 @@
     return (data.comments || []).filter((c) => {
       if ((c.names || []).includes(name)) return true;
       const blob = `${c.body || ""}\n${c.quote || ""}`;
-      return aliases.some((a) => blob.includes(a));
+      return aliases.some((a) => aliasInText(a, blob));
     });
   }
 
