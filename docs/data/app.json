@@ -7,7 +7,7 @@
     "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON",
     "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/"
   },
-  "updated_at": "2026-12-05 10:14 JST",
+  "updated_at": "2026-12-05 10:15 JST",
   "note": "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。写真は公開サムネをリポジトリに同梱。爆サイは公開レスのキーワード一致のみ。ランキングは高評価−悪評（/rating_list/）があればそれを、無ければ本文の粗めキーワード極性で集計。",
   "aliases": {
     "みれ": [
@@ -2210,20 +2210,102 @@
       "score_method": "heuristic",
       "pos": 0,
       "neg": 0
+    },
+    {
+      "res": 690,
+      "datetime": "2025/11/13 13:24",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑩",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=12885672/",
+      "tid": "12885672",
+      "body": "みれちゃん、スゴい美人だった！\n写真よりも実物の方が全然いい！",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "美人"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 692,
+      "datetime": "2025/11/13 13:27",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑩",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=12885672/",
+      "tid": "12885672",
+      "body": ">>690\n後ろからみるとエロい\nスタイルがいい\n乳がカタメなのが残念",
+      "quote": "みれちゃん、スゴい美人だった！\n写真よりも実物の方が全然いい！",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": -1,
+        "label": "neg",
+        "pos_hits": [],
+        "neg_hits": [
+          "残念"
+        ]
+      },
+      "score": -1,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 1
+    },
+    {
+      "res": 694,
+      "datetime": "2025/11/13 15:20",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑩",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=12885672/",
+      "tid": "12885672",
+      "body": ">>690\nマイケル",
+      "quote": "みれちゃん、スゴい美人だった！\n写真よりも実物の方が全然いい！",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
     }
   ],
   "ranking": [
     {
       "name": "みれ",
-      "comment_count": 41,
-      "pos": 9,
-      "neg": 4,
-      "neu": 28,
+      "comment_count": 44,
+      "pos": 10,
+      "neg": 5,
+      "neu": 29,
       "net_score": 4,
       "good_votes": 0,
       "bad_votes": 0,
       "vote_scored": 0,
-      "heuristic_scored": 41,
+      "heuristic_scored": 44,
       "photo": "assets/photos/02_みれ.jpg",
       "age": "19",
       "rank": 1
