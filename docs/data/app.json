@@ -7,7 +7,7 @@
     "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON",
     "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/"
   },
-  "updated_at": "2026-12-05 10:20 JST",
+  "updated_at": "2026-12-05 10:22 JST",
   "note": "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。写真は公開サムネをリポジトリに同梱。爆サイは公開レスのキーワード一致のみ。ランキングは高評価−悪評（/rating_list/）があればそれを、無ければ本文の粗めキーワード極性で集計。",
   "aliases": {
     "みれ": [
@@ -2370,20 +2370,204 @@
       "score_method": "heuristic",
       "pos": 0,
       "neg": 0
+    },
+    {
+      "res": 813,
+      "datetime": "2024/05/12 18:23",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": "当欠してるかどうかって、どこかのサイトの出勤みればすぐわかりますか？",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 814,
+      "datetime": "2024/05/12 20:41",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": ">>813\n電話して聞いたらいいですよ！",
+      "quote": "当欠してるかどうかって、どこかのサイトの出勤みればすぐわかりますか？",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 763,
+      "datetime": "2024/05/08 02:49",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": "エライサ顔はちょいブサ　おっぱいGくらいかな？下に土台があるっぽい\nスタイルは身長が割とデカくてむっちりデブでは無い\n正直最初部屋に入って来た時はちょっと残念感があったけどプレイは一生懸命やってくれたよ　貪るようにDKしてくれるし指入れも大丈夫だった\n一回終わったあとも向こうから積極的に来てくれて時間一杯サービスしてくれたし終わってみればそんなに悪くなかったかな\nでもビジュアル重視の人はやめたほうがいいと思う",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": -1,
+        "label": "neg",
+        "pos_hits": [],
+        "neg_hits": [
+          "残念"
+        ]
+      },
+      "score": -1,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 1
+    },
+    {
+      "res": 746,
+      "datetime": "2024/05/06 11:45",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": "もまいらみれ隠してんの？もう満員御礼なってるやん。",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 697,
+      "datetime": "2024/05/02 22:06",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": "なんかみれあたりっぽいな",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 411,
+      "datetime": "2024/04/13 19:21",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": ">>410\n治ってないよ\n満もお口も大衆まみれです",
+      "quote": "れむは満州治ったのか",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 447,
+      "datetime": "2024/04/18 10:30",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": ">>430\n別にお前らが心配する必要なくね？\n自分の会社と自分の将来の方を最優先に心配すれば？\nあ\n給料安いなら自社の社長に経営傾いてるんですか？\nと同じようなこと言ってみれば？",
+      "quote": "なんでこんなに嬢が減った？\n経営に失敗しとるのか",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
     }
   ],
   "ranking": [
     {
       "name": "みれ",
-      "comment_count": 47,
+      "comment_count": 54,
       "pos": 10,
-      "neg": 5,
-      "neu": 32,
-      "net_score": 4,
+      "neg": 6,
+      "neu": 38,
+      "net_score": 3,
       "good_votes": 0,
       "bad_votes": 0,
       "vote_scored": 0,
-      "heuristic_scored": 47,
+      "heuristic_scored": 54,
       "photo": "assets/photos/02_みれ.jpg",
       "age": "19",
       "rank": 1
