@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ワンコマンドでローカルみて帳を開く（サーバ起動 + ブラウザ）
+# ワンコマンドでローカル nippori-heaven を開く（サーバ起動 + ブラウザ）
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PORT="${PORT:-8765}"
@@ -41,7 +41,7 @@ if ! curl -fsS "$BASE/" >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "みて帳: $URL"
+echo "nippori-heaven: $URL"
 opened=0
 if command -v open >/dev/null 2>&1; then
   open "$URL" && opened=1

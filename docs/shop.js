@@ -1,7 +1,7 @@
 /** 店舗切替: ?shop=bra|kazarimado （localStorage に記憶） */
 (function (global) {
   const DEFAULT_SHOP = "bra";
-  const KEY = "mitecho_shop";
+  const KEY = "nippori_heaven_shop";
 
   /** GitHub Pages の /repo/ 配下でも壊れないベースパス（末尾スラッシュ付き） */
   function siteBase() {

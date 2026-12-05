@@ -1,5 +1,7 @@
-このフォルダの「みて帳.url」を、Windows のデスクトップへコピー（またはドラッグ）してください。
-あとはデスクトップのアイコンをダブルクリックするだけでみて帳が開きます。
+このフォルダの「nippori-heaven.url」を、Windows のデスクトップへコピー（またはドラッグ）してください。
+あとはデスクトップのアイコンをダブルクリックするだけで nippori-heaven が開きます。
 
-※ これは GitHub Pages の公開ページへのショートカットです。
-※ ローカル用 open.bat は、PCにリポジトリを clone したあとに使います。
+公開URL:
+  https://nippori-heaven.delta-annzai.workers.dev/
+在籍一覧:
+  https://nippori-heaven.delta-annzai.workers.dev/staff.html

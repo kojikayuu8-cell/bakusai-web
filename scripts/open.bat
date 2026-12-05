@@ -1,5 +1,5 @@
 @echo off
-REM Windows: ローカルみて帳を開く（py 優先、ポート自動回避）
+REM Windows: ローカル nippori-heaven を開く（py 優先、ポート自動回避）
 setlocal EnableExtensions
 cd /d "%~dp0.."
 
@@ -36,13 +36,13 @@ if not defined PORT set PORT=8000
 set "URL=http://127.0.0.1:%PORT%/"
 echo 起動中... %PY%  port=%PORT%
 
-start "mitecho-local" /min cmd /c "%PY% -m http.server %PORT% --directory docs"
+start "nippori-heaven-local" /min cmd /c "%PY% -m http.server %PORT% --directory docs"
 timeout /t 2 /nobreak >nul
 
 start "" "%URL%"
 echo.
-echo みて帳: %URL%
+echo nippori-heaven: %URL%
 echo 在籍一覧: %URL%staff.html
-echo 止めるときは「mitecho-local」の黒い画面を閉じてください。
+echo 止めるときは「nippori-heaven-local」の黒い画面を閉じてください。
 echo.
 pause

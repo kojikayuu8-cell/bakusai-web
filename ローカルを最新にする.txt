@@ -1,4 +1,4 @@
-PCのフォルダを最新のみて帳に入れ替える手順（Windows）
+PCのフォルダを最新のnippori-heavenに入れ替える手順（Windows）
 
 1. いまの古いフォルダを消すか名前変更する
    例: デスクトップの bakusai-web-main → bakusai-web-main-old

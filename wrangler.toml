@@ -3,7 +3,7 @@
 name = "nippori-heaven"
 compatibility_date = "2025-12-01"
 
-# みて帳の公開フォルダ
+# nippori-heaven の公開フォルダ
 [assets]
 directory = "./docs"
 not_found_handling = "404-page"

@@ -1,5 +1,5 @@
 #!/bin/bash
-# macOS: ダブルクリックでローカルみて帳を開く
+# macOS: ダブルクリックでローカル nippori-heaven を開く
 cd "$(dirname "$0")"
 ./scripts/open.sh
 echo
