@@ -20,14 +20,25 @@ GitHub のリポジトリ画面はソースコードだけです。ブラウザ�
 
 数分後に上記 github.io の URL が使えるようになります。
 
-### ローカルで見る
+### 開発の流れ（ローカル確認 → GitHub）
+
+このプロジェクトは **先にローカルで見て、OKなら GitHub に上げる** 運用です。
 
 ```bash
-python3 sync_web_data.py   # 出勤表・公式在籍・写真・result_*.txt・評価を docs/data/app.json へ反映
-cd docs && python3 -m http.server 8000 --bind 127.0.0.1
+# 1) データ更新（出勤・在籍・コメント・写真）
+python3 sync_web_data.py
+
+# 2) ローカルで確認（必ず docs/ から起動。古い web/ サーバーだと 404 になります）
+./scripts/dev.sh
+# → http://127.0.0.1:8765/
+#    /staff.html  /rank.html
+
+# 3) 見た目・データがよければ GitHub の main へ
+./scripts/publish.sh "メッセージ"
+# 対話なしで上げるとき: ASSUME_OK=1 ./scripts/publish.sh "メッセージ"
 ```
 
-ブラウザで `http://127.0.0.1:8000`（在籍は `/staff.html`、ランキングは `/rank.html`）を開きます。写真は公開サムネを `docs/assets/photos/` に同梱し、詳細は公式サイトへ誘導します。
+写真は公開サムネを `docs/assets/photos/` に同梱し、詳細は公式サイトへ誘導します。`result_*.txt` と `state.json` は収集データなので git に含めません（サイトへは `docs/data/app.json` 経由で反映）。
 
 ### ランキングの集計
 
