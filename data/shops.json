@@ -1,0 +1,26 @@
+[
+  {
+    "id": "bra",
+    "fujoho_id": "62918",
+    "name": "私のブラジャーどこいった？",
+    "short_name": "ブラジャー",
+    "area": "日暮里",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=62918",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/",
+    "cache_dir": "mire_work/cache",
+    "data_dir": "bra",
+    "search_placeholders": ["ミレ", "コヨリ", "ぱふぃ"]
+  },
+  {
+    "id": "kazarimado",
+    "fujoho_id": "61970",
+    "name": "飾窓",
+    "short_name": "飾り窓日暮里",
+    "area": "日暮里",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=61970",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5919/tid=13643066/p=1/",
+    "cache_dir": "mire_work/cache_kazarimado",
+    "data_dir": "kazarimado",
+    "search_placeholders": ["ハルジオン", "サクラ", "ザクロ"]
+  }
+]

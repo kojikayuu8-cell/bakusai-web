@@ -231,11 +231,18 @@ function escapeAttr(s) {
 }
 
 async function boot() {
-  const res = await fetch("./data/app.json", { cache: "no-store" });
+  if (window.MitechoShop) {
+    await MitechoShop.renderShopSwitch("shopSwitch");
+  }
+  const dataUrl =
+    (window.MitechoShop && MitechoShop.dataUrl()) || "./data/bra.json";
+  const res = await fetch(dataUrl, { cache: "no-store" });
+  if (!res.ok) throw new Error(`${res.status} ${dataUrl}`);
   state.data = await res.json();
   renderMeta();
   renderRoster();
   syncViewNav();
+  if (window.MitechoShop) MitechoShop.rewriteInternalLinks();
 
   const fromQuery = new URLSearchParams(location.search).get("name");
   if (fromQuery) {

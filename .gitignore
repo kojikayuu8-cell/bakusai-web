@@ -4,7 +4,11 @@ state_*.json
 state_*.json.tmp
 result_*.txt
 collect_*.log
+collect_*.started
 __pycache__/
 .venv/
 *.pyc
 .DS_Store
+.artifacts/
+mire_work/
+result_mire_from_store.txt

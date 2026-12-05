@@ -24,9 +24,9 @@ git fetch origin main
 git checkout main
 git pull --ff-only origin main || true
 
-git add docs sync_web_data.py README.md scripts collect.py requirements.txt .gitignore 2>/dev/null || true
+git add docs data sync_web_data.py build_from_local.py README.md scripts collect.py requirements.txt .gitignore 2>/dev/null || true
 # 収集テキスト・状態・作業ゴミは上げない
-git reset HEAD -- result_*.txt state.json state.json.tmp .artifacts collect_hira.started 2>/dev/null || true
+git reset HEAD -- result_*.txt state.json state.json.tmp .artifacts collect_hira.started mire_work 2>/dev/null || true
 
 if git diff --cached --quiet; then
   echo "上げる変更がありません。"

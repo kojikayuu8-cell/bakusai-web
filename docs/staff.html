@@ -26,6 +26,7 @@
 
   <main>
     <section class="panel meta" id="meta">
+      <div id="shopSwitch"></div>
       <p class="shop-name" id="shopName">—</p>
       <p class="updated" id="updated">—</p>
       <p class="note" id="note">—</p>
@@ -50,6 +51,7 @@
     <p>公開情報のまとめページです。公式の写真・料金は店舗サイトで確認してください。</p>
   </footer>
 
+  <script src="shop.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
 
@@ -129,7 +131,8 @@
         const size = p.size ? `<span class="size">${escapeHtml(p.size)}</span>` : "";
         const a = document.createElement("a");
         a.className = "cast";
-        a.href = `index.html?name=${encodeURIComponent(p.name)}#board`;
+        const shop = (window.MitechoShop && MitechoShop.currentShop()) || "bra";
+        a.href = `index.html?shop=${encodeURIComponent(shop)}&name=${encodeURIComponent(p.name)}#board`;
         a.innerHTML = `
           ${castPhotoHtml(p)}
           <span class="cast-body">
@@ -143,9 +146,14 @@
       }
     }
 
-    fetch("./data/app.json", { cache: "no-store" })
+    const dataUrl = (window.MitechoShop && MitechoShop.dataUrl()) || "./data/bra.json";
+    Promise.resolve(window.MitechoShop && MitechoShop.renderShopSwitch("shopSwitch"))
+      .then(() => fetch(dataUrl, { cache: "no-store" }))
       .then((r) => r.json())
-      .then(render)
+      .then((data) => {
+        render(data);
+        if (window.MitechoShop) MitechoShop.rewriteInternalLinks();
+      })
       .catch((err) => {
         $("rosterAllLead").textContent = `読み込み失敗: ${err.message}`;
       });

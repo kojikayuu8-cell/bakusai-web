@@ -26,6 +26,7 @@
 
   <main>
     <section class="panel meta" id="meta">
+      <div id="shopSwitch"></div>
       <p class="shop-name" id="shopName">—</p>
       <p class="updated" id="updated">—</p>
       <p class="note" id="note">—</p>
@@ -66,6 +67,7 @@
     <p>公開情報のまとめページです。公式の写真・料金は店舗サイトで確認してください。</p>
   </footer>
 
+  <script src="shop.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const state = { data: null, sortKey: "net_score", sortDir: "desc" };
@@ -140,7 +142,7 @@
         tr.innerHTML = `
           <td class="rank-no">${i + 1}</td>
           <td>
-            <a class="rank-cast" href="index.html?name=${encodeURIComponent(row.name)}#board">
+            <a class="rank-cast" href="index.html?shop=${encodeURIComponent((window.MitechoShop && MitechoShop.currentShop()) || "bra")}&name=${encodeURIComponent(row.name)}#board">
               ${photoHtml(row)}
               <span class="rank-name">${escapeHtml(row.name)} ${age}</span>
             </a>
@@ -183,9 +185,14 @@
       });
     });
 
-    fetch("./data/app.json", { cache: "no-store" })
+    const dataUrl = (window.MitechoShop && MitechoShop.dataUrl()) || "./data/bra.json";
+    Promise.resolve(window.MitechoShop && MitechoShop.renderShopSwitch("shopSwitch"))
+      .then(() => fetch(dataUrl, { cache: "no-store" }))
       .then((r) => r.json())
-      .then(render)
+      .then((data) => {
+        render(data);
+        if (window.MitechoShop) MitechoShop.rewriteInternalLinks();
+      })
       .catch((err) => {
         $("rankLead").textContent = `読み込み失敗: ${err.message}`;
       });

@@ -25,20 +25,25 @@ GitHub のリポジトリ画面はソースコードだけです。ブラウザ�
 このプロジェクトは **先にローカルで見て、OKなら GitHub に上げる** 運用です。
 
 ```bash
-# 1) データ更新（出勤・在籍・コメント・写真）
+# 1a) ライブ再取得（出勤・在籍・result_*.txt コメント）
 python3 sync_web_data.py
+
+# 1b) または data/{bra,kazarimado}/ のハンドオフから一括生成（店舗切替対応）
+python3 build_from_local.py
+# → docs/data/bra.json / kazarimado.json / shops.json（bra は app.json も更新）
 
 # 2) ローカルで確認（必ず docs/ から起動。古い web/ サーバーだと 404 になります）
 ./scripts/dev.sh
 # → http://127.0.0.1:8765/
 #    /staff.html  /rank.html
+#    ?shop=kazarimado で飾窓
 
 # 3) 見た目・データがよければ GitHub の main へ
 ./scripts/publish.sh "メッセージ"
 # 対話なしで上げるとき: ASSUME_OK=1 ./scripts/publish.sh "メッセージ"
 ```
 
-写真は公開サムネを `docs/assets/photos/` に同梱し、詳細は公式サイトへ誘導します。`result_*.txt` と `state.json` は収集データなので git に含めません（サイトへは `docs/data/app.json` 経由で反映）。
+写真は公開サムネを `docs/assets/photos/` に同梱し、詳細は公式サイトへ誘導します。`result_*.txt` と `state.json` は収集作業用なので git に含めません。サイトへは `docs/data/*.json` 経由で反映します。生データは `data/{shop}/`（week / roster / posts）に置きます。
 
 ### ランキングの集計
 

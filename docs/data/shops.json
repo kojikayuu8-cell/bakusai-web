@@ -1,0 +1,16 @@
+[
+  {
+    "id": "bra",
+    "name": "私のブラジャーどこいった？",
+    "short_name": "ブラジャー",
+    "area": "日暮里",
+    "data_file": "bra.json"
+  },
+  {
+    "id": "kazarimado",
+    "name": "飾窓",
+    "short_name": "飾り窓日暮里",
+    "area": "日暮里",
+    "data_file": "kazarimado.json"
+  }
+]
