@@ -7,7 +7,7 @@
     "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON",
     "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/"
   },
-  "updated_at": "2026-12-05 09:54 JST",
+  "updated_at": "2026-12-05 10:00 JST",
   "note": "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。写真は公開サムネをリポジトリに同梱。爆サイは公開レスのキーワード一致のみ。ランキングは高評価−悪評（/rating_list/）があればそれを、無ければ本文の粗めキーワード極性で集計。",
   "aliases": {
     "みれ": [
@@ -1404,20 +1404,49 @@
       "score_method": "heuristic",
       "pos": 0,
       "neg": 0
+    },
+    {
+      "res": 887,
+      "datetime": "2024/05/17 19:18",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": "久しぶりだな管理人www\nゴッツがお前と同一人物かまだ確認できていないが相変わらずバカなんだなWWW←お前の真似だ\n前々から日本語が不自由なのは知っていたがシュミレーションじゃなくてシミュレーションなwww\nお前は日本語が比較的達者な外国人か？\n風俗放浪記が嫌いな層で実際に通報している奴は極少数だろう\n数が集まれば通報だけでも有効だが手っ取り早いのは刑事告発だな\n万一永住者だけでスタッフ構成する店が存在する可能性は否定できないが外国人を使っている店が違法なのは明らか\nだが警察は外国人犯罪に対して腰がとても重い\nそこで入館大使館へのリークも大事になってくる\n店は簡単に潰せるが管理人を逮捕させるためにはあらゆるレポの魚拓を取っておくこと\n放浪記は三流弁護士の助言で善意の第三者を決めこめると信じているようだが残念ながらお前らは悪意だ\n風俗ポータルと体験ブログの決定的な違いがここだ",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "rating_list",
+      "heuristic": {
+        "polarity": -2,
+        "label": "neg",
+        "pos_hits": [],
+        "neg_hits": [
+          "残念",
+          "嫌い"
+        ]
+      },
+      "score": -2,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 1
     }
   ],
   "ranking": [
     {
       "name": "みれ",
-      "comment_count": 11,
+      "comment_count": 12,
       "pos": 1,
-      "neg": 1,
+      "neg": 2,
       "neu": 9,
-      "net_score": 0,
+      "net_score": -2,
       "good_votes": 0,
       "bad_votes": 0,
       "vote_scored": 0,
-      "heuristic_scored": 11,
+      "heuristic_scored": 12,
       "photo": "assets/photos/02_みれ.jpg",
       "age": "19",
       "rank": 1
