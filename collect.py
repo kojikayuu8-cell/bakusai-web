@@ -59,6 +59,8 @@ class Post:
     body: str
     quotes: list[str] = field(default_factory=list)
     refs: list[int] = field(default_factory=list)
+    good: int | None = None
+    bad: int | None = None
 
     def blob(self) -> str:
         return "\n".join([self.body, *self.quotes])
@@ -243,7 +245,8 @@ def parse_list_html(html: str, final_url: str = "") -> ListPage:
         body = body_el.get_text("\n", strip=True) if body_el else ""
         quotes = quotes_from_body(body_el) if body_el else []
         refs = refs_from_body(body_el) if body_el else []
-        posts.append(Post(res, dt, dt_text, body, quotes, refs))
+        good, bad = ratings_from_article(art)
+        posts.append(Post(res, dt, dt_text, body, quotes, refs, good, bad))
     posts.sort(key=lambda p: p.res)
 
     prev_url = None
@@ -687,6 +690,78 @@ def ensure_header(path: Path, keyword: str, since: str) -> None:
     )
 
 
+def parse_counter_text(raw: str) -> int | None:
+    text = (raw or "").strip()
+    if not text or text == "?":
+        return None
+    if text.isdigit():
+        return int(text)
+    return None
+
+
+def ratings_from_article(art: Any) -> tuple[int | None, int | None]:
+    """一覧 HTML の good_counter/bad_counter。多くは未ログインで ? のまま。"""
+    box = art.select_one(".rating_good_bad.good_bad_Res") if art else None
+    if box is None:
+        return None, None
+    good_el = box.select_one(".good_counter")
+    bad_el = box.select_one(".bad_counter")
+    return (
+        parse_counter_text(good_el.get_text(strip=True) if good_el else ""),
+        parse_counter_text(bad_el.get_text(strip=True) if bad_el else ""),
+    )
+
+
+def fetch_rating_list(
+    session: requests.Session,
+    pairs: list[tuple[str, int]],
+) -> dict[tuple[str, int], tuple[int, int]]:
+    """POST /rating_list/ — HTML が ? でも API は数値を返す（未ログイン可）。"""
+    out: dict[tuple[str, int], tuple[int, int]] = {}
+    if not pairs:
+        return out
+    form: list[tuple[str, str]] = []
+    for i, (tid, rrid) in enumerate(pairs[:40]):
+        form.append((f"list[{i}][tid]", str(tid)))
+        form.append((f"list[{i}][rrid]", str(rrid)))
+    try:
+        # cookie が無いと 403 になることがあるので軽く暖める
+        if not session.cookies:
+            session.get(
+                "https://bakusai.com/",
+                headers={"User-Agent": UA},
+                timeout=40,
+            )
+        resp = session.post(
+            "https://bakusai.com/rating_list/",
+            data=form,
+            headers={
+                "User-Agent": UA,
+                "Origin": "https://bakusai.com",
+                "Referer": "https://bakusai.com/",
+                "X-Requested-With": "XMLHttpRequest",
+            },
+            timeout=40,
+        )
+        resp.raise_for_status()
+        rows = resp.json()
+    except Exception as exc:  # noqa: BLE001
+        log(f"rating_list 失敗: {exc}")
+        return out
+    if not isinstance(rows, list):
+        return out
+    for row in rows:
+        try:
+            tid = str(row.get("tid") or "")
+            rrid = int(row.get("rrid"))
+            good = int(row.get("1", {}).get("count") or 0)
+            bad = int(row.get("2", {}).get("count") or 0)
+        except (TypeError, ValueError):
+            continue
+        out[(tid, rrid)] = (good, bad)
+    return out
+
+
 def format_hit(post: Post, title: str, url: str) -> str:
     lines = [
         "=" * 50,
@@ -694,6 +769,12 @@ def format_hit(post: Post, title: str, url: str) -> str:
         f"投稿日時: {post.dt_text}",
         f"スレッドタイトル: {title}",
         f"スレッドURL: {url}",
+    ]
+    if post.good is not None:
+        lines.append(f"高評価: {post.good}")
+    if post.bad is not None:
+        lines.append(f"悪評: {post.bad}")
+    lines += [
         "本文:",
         post.body.strip() or "（本文なし）",
     ]
@@ -799,6 +880,16 @@ class Collector:
             if text:
                 post.quotes.append(text)
 
+    def attach_ratings(self, ref: ThreadRef, post: Post) -> None:
+        """HTML が ? のとき /rating_list/ で数値を補完する。"""
+        if post.good is not None and post.bad is not None:
+            return
+        got = fetch_rating_list(self.client.session, [(ref.tid, post.res)])
+        pair = got.get((ref.tid, post.res))
+        if not pair:
+            return
+        post.good, post.bad = pair
+
     def save_post(self, ref: ThreadRef, st: dict[str, Any], post: Post, via_show: bool) -> None:
         key = f"{ref.tid}:{post.res}"
         self.examined += 1
@@ -810,13 +901,20 @@ class Collector:
             return
         if key in self.seen:
             return
+        self.attach_ratings(ref, post)
         ensure_header(self.output, self.keyword, self.since.isoformat())
         with self.output.open("a", encoding="utf-8") as fh:
             fh.write(format_hit(post, st.get("title") or "", st.get("url") or ref.canonical()))
             fh.flush()
         self.seen.add(key)
         self.hits += 1
-        log(f"一致 #{post.res} {post.dt_text} {post.body.splitlines()[0][:40] if post.body else '(引用)'}")
+        rating = ""
+        if post.good is not None or post.bad is not None:
+            rating = f" Good={post.good} Bad={post.bad}"
+        log(
+            f"一致 #{post.res} {post.dt_text}{rating} "
+            f"{post.body.splitlines()[0][:40] if post.body else '(引用)'}"
+        )
         self.persist()
 
     def consume_posts(self, ref: ThreadRef, st: dict[str, Any], posts: list[Post], via_show: bool) -> bool:

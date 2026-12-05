@@ -190,11 +190,22 @@ function renderDetail(name) {
     const link = c.thread_url
       ? `<a href="${escapeAttr(c.thread_url)}" target="_blank" rel="noopener">スレを開く</a>`
       : "";
+    const score = Number(c.score ?? 0);
+    const scoreLabel =
+      c.score_method === "votes"
+        ? `投票 ${c.good ?? 0}-${c.bad ?? 0}`
+        : score > 0
+          ? "極性 +"
+          : score < 0
+            ? "極性 −"
+            : "極性 0";
+    const scoreClass = score > 0 ? "pos" : score < 0 ? "neg" : "neu";
     el.innerHTML = `
       <div class="meta">
         <span>#${c.res ?? "?"}</span>
         <span>${escapeHtml(c.datetime || "")}</span>
         <span>${escapeHtml(c.thread_title || "")}</span>
+        <span class="score-pill ${scoreClass}">${escapeHtml(scoreLabel)} (${score > 0 ? "+" : ""}${score})</span>
         ${link}
       </div>
       <p class="body">${escapeHtml(c.body || "")}</p>

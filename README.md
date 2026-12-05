@@ -4,14 +4,18 @@
 
 ## Web（照合帳）
 
-`web/` は週間出勤と爆サイコメントを名前で突き合わせる静的サイトです。対照表（`#board`）と在籍一覧（`#roster-all`）があります。
+`web/` は週間出勤と爆サイコメントを名前で突き合わせる静的サイトです。対照表（`index.html`）、在籍一覧（`staff.html`）、キャストランキング（`rank.html`）があります。
 
 ```bash
-python3 sync_web_data.py   # 出勤表・公式在籍・写真・result_*.txt を web/data/app.json へ反映
+python3 sync_web_data.py   # 出勤表・公式在籍・写真・result_*.txt・評価を web/data/app.json へ反映
 cd web && python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-ブラウザで `http://127.0.0.1:8000`（在籍一覧は `http://127.0.0.1:8000/#roster-all`）を開きます。写真は公開サムネを `web/assets/photos/` に同梱し、詳細は公式サイトへ誘導します。
+ブラウザで `http://127.0.0.1:8000`（在籍は `/staff.html`、ランキングは `/rank.html`）を開きます。写真は公開サムネを `web/assets/photos/` に同梱し、詳細は公式サイトへ誘導します。
+
+### ランキングの集計
+
+一覧 HTML の Good/Bad は未ログインだと `?` 表示ですが、`POST /rating_list/` は数値を返します。`sync_web_data.py` と `collect.py` はこれを使って高評価・悪評を付与します。投票がどちらも 0 のときは、本文の粗めな日本語キーワード極性（よかった/神/また行きたい 対 最悪/ダメ/地雷 など）で `score` を付け、キャスト別にネットスコア・高評価件数・悪評件数・コメント数を集計します。
 
 ## セットアップ
 
@@ -96,7 +100,7 @@ python3 collect.py --url 'https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/
 
 ## 結果ファイル
 
-一致したレスごとに、レス番号、投稿日時、スレッドタイトル、スレッド URL、本文を書きます。引用内だけがキーワードに一致した場合は引用文も残します。
+一致したレスごとに、レス番号、投稿日時、スレッドタイトル、スレッド URL、可能なら高評価/悪評、本文を書きます。引用内だけがキーワードに一致した場合は引用文も残します。
 
 ```
 ==================================================
@@ -104,6 +108,8 @@ python3 collect.py --url 'https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/
 投稿日時: 2026/12/04 18:25
 スレッドタイトル: 日暮里 私のブラジャーどこいった？ ⑱
 スレッドURL: https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/
+高評価: 0
+悪評: 0
 本文:
 ミレちゃん苦戦してるね
 ```

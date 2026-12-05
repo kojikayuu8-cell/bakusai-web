@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>照合帳 — キャストランキング</title>
+  <meta name="description" content="爆サイコメントの高評価・悪評と本文極性からキャストを並べるランキング" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <header class="hero staff-hero">
+    <p class="brand">照合帳</p>
+    <h1 class="hero-title">ランキング</h1>
+    <p class="hero-lead">コメントの高評価と悪評、または本文の粗めな極性からキャストを並べます。列見出しで並び替えできます。</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="index.html#board">対照表へ</a>
+      <a class="btn ghost" href="staff.html">在籍一覧</a>
+      <a class="btn ghost" id="officialLink" href="#" target="_blank" rel="noopener">公式サイト</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel meta" id="meta">
+      <p class="shop-name" id="shopName">—</p>
+      <p class="updated" id="updated">—</p>
+      <p class="note" id="note">—</p>
+      <p class="note" id="methodNote">—</p>
+    </section>
+
+    <nav class="view-nav" aria-label="表示切替">
+      <a class="view-link" href="index.html#board">対照表</a>
+      <a class="view-link" href="staff.html">在籍一覧</a>
+      <a class="view-link active" href="rank.html">ランキング</a>
+    </nav>
+
+    <section class="rank-section" id="rank">
+      <div class="board-head">
+        <h2>キャスト順位</h2>
+        <p id="rankLead">読み込み中…</p>
+      </div>
+      <div class="rank-table-wrap">
+        <table class="rank-table" id="rankTable">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">キャスト</th>
+              <th scope="col"><button type="button" class="sort-btn" data-key="net_score" data-dir="desc">ネット</button></th>
+              <th scope="col"><button type="button" class="sort-btn" data-key="pos" data-dir="desc">高評価</button></th>
+              <th scope="col"><button type="button" class="sort-btn" data-key="neg" data-dir="desc">悪評</button></th>
+              <th scope="col"><button type="button" class="sort-btn" data-key="comment_count" data-dir="desc">コメント</button></th>
+            </tr>
+          </thead>
+          <tbody id="rankBody"></tbody>
+        </table>
+      </div>
+      <p class="rank-footnote" id="rankFoot">高評価列は「ポジティブ判定の件数」、悪評列は「ネガティブ判定の件数」です。投票の Good/Bad 合計は行の補足に出ます。</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>公開情報の照合ビューアです。公式の写真・料金は店舗サイトで確認してください。</p>
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const state = { data: null, sortKey: "net_score", sortDir: "desc" };
+
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+    function escapeAttr(s) {
+      return escapeHtml(s).replaceAll("'", "&#39;");
+    }
+
+    function rankingRows(data) {
+      if (Array.isArray(data.ranking) && data.ranking.length) return [...data.ranking];
+      return [];
+    }
+
+    function sortedRows() {
+      const rows = rankingRows(state.data);
+      const key = state.sortKey;
+      const dir = state.sortDir === "asc" ? 1 : -1;
+      rows.sort((a, b) => {
+        const av = Number(a[key] ?? 0);
+        const bv = Number(b[key] ?? 0);
+        if (av !== bv) return (av - bv) * dir;
+        return String(a.name || "").localeCompare(String(b.name || ""), "ja");
+      });
+      return rows;
+    }
+
+    function photoHtml(row) {
+      return row.photo
+        ? `<img class="rank-photo" src="${escapeAttr(row.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" />`
+        : `<span class="rank-photo placeholder" aria-hidden="true">${escapeHtml((row.name || "?").slice(0, 1))}</span>`;
+    }
+
+    function syncSortButtons() {
+      document.querySelectorAll(".sort-btn").forEach((btn) => {
+        const on = btn.dataset.key === state.sortKey;
+        btn.classList.toggle("active", on);
+        btn.dataset.dir = on ? state.sortDir : (btn.dataset.key === "neg" ? "desc" : "desc");
+        const arrow = on ? (state.sortDir === "asc" ? " ↑" : " ↓") : "";
+        const labels = {
+          net_score: "ネット",
+          pos: "高評価",
+          neg: "悪評",
+          comment_count: "コメント",
+        };
+        btn.textContent = (labels[btn.dataset.key] || btn.dataset.key) + arrow;
+      });
+    }
+
+    function renderTable() {
+      const rows = sortedRows();
+      $("rankLead").textContent = rows.length
+        ? `${rows.length} 名（並び: ${state.sortKey} / ${state.sortDir === "asc" ? "昇順" : "降順"}）`
+        : "まだランキング用のコメントがありません。result_*.txt を増やして sync してください。";
+      const body = $("rankBody");
+      body.innerHTML = "";
+      rows.forEach((row, i) => {
+        const tr = document.createElement("tr");
+        const net = Number(row.net_score || 0);
+        const netClass = net > 0 ? "pos" : net < 0 ? "neg" : "neu";
+        const age = row.age ? `<span class="age">(${escapeHtml(row.age)})</span>` : "";
+        const votes =
+          (row.good_votes || row.bad_votes)
+            ? `<span class="vote-bits">投票 G${row.good_votes || 0} / B${row.bad_votes || 0}</span>`
+            : `<span class="vote-bits">投票なし → 本文極性</span>`;
+        tr.innerHTML = `
+          <td class="rank-no">${i + 1}</td>
+          <td>
+            <a class="rank-cast" href="index.html?name=${encodeURIComponent(row.name)}#board">
+              ${photoHtml(row)}
+              <span class="rank-name">${escapeHtml(row.name)} ${age}</span>
+            </a>
+            ${votes}
+          </td>
+          <td class="num net ${netClass}">${net > 0 ? "+" : ""}${net}</td>
+          <td class="num">${row.pos ?? 0}</td>
+          <td class="num">${row.neg ?? 0}</td>
+          <td class="num">${row.comment_count ?? 0}</td>
+        `;
+        body.appendChild(tr);
+      });
+      syncSortButtons();
+    }
+
+    function render(data) {
+      state.data = data;
+      const shop = data.shop || {};
+      $("shopName").textContent = `${shop.name || ""}（${shop.area || ""}）`;
+      $("updated").textContent = `データ更新: ${data.updated_at || "—"}`;
+      $("note").textContent = data.note || "";
+      $("officialLink").href = shop.official || shop.staff || "#";
+      const method = data.ranking_method || {};
+      $("methodNote").textContent = method.prefer
+        ? `集計: ${method.prefer}`
+        : "集計: 高評価−悪評があればそれ、なければ本文キーワード極性";
+      renderTable();
+    }
+
+    document.querySelectorAll(".sort-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.key;
+        if (state.sortKey === key) {
+          state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
+        } else {
+          state.sortKey = key;
+          state.sortDir = "desc";
+        }
+        renderTable();
+      });
+    });
+
+    fetch("./data/app.json", { cache: "no-store" })
+      .then((r) => r.json())
+      .then(render)
+      .catch((err) => {
+        $("rankLead").textContent = `読み込み失敗: ${err.message}`;
+      });
+  </script>
+</body>
+</html>
