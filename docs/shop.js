@@ -135,6 +135,43 @@
     });
   }
 
+  /** 店舗ごとのヒーロー左右カット（雰囲気生成 / ポーズ系） */
+  const HERO_SETS = {
+    bra: {
+      left: "assets/hero/bra-l.jpg",
+      right: "assets/hero/bra-r.jpg",
+      style: "glow",
+    },
+    kazarimado: {
+      left: "assets/hero/kazarimado-l.jpg",
+      right: "assets/hero/kazarimado-r.jpg",
+      style: "pose",
+    },
+    ayame: {
+      left: "assets/hero/ayame-l.jpg",
+      right: "assets/hero/ayame-r.jpg",
+      style: "pose",
+    },
+  };
+
+  function applyHeroForShop(shopId) {
+    const hero = document.getElementById("hero");
+    const left = document.getElementById("heroShotL");
+    const right = document.getElementById("heroShotR");
+    if (!hero || !left || !right) return;
+    const id = shopId || currentShop() || DEFAULT_SHOP;
+    const set = HERO_SETS[id] || HERO_SETS[DEFAULT_SHOP];
+    const base = siteBase();
+    const leftSrc = base + set.left;
+    const rightSrc = base + set.right;
+    if (left.getAttribute("src") !== leftSrc) left.setAttribute("src", leftSrc);
+    if (right.getAttribute("src") !== rightSrc) {
+      right.setAttribute("src", rightSrc);
+    }
+    hero.dataset.shop = id;
+    hero.dataset.heroStyle = set.style || "glow";
+  }
+
   global.MitechoShop = {
     siteBase,
     currentShop,
@@ -143,5 +180,13 @@
     pageUrl,
     renderShopSwitch,
     rewriteInternalLinks,
+    applyHeroForShop,
+    HERO_SETS,
   };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => applyHeroForShop());
+  } else {
+    applyHeroForShop();
+  }
 })(window);

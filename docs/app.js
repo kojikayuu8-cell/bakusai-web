@@ -407,6 +407,9 @@ async function boot() {
   }
   const wanted =
     (window.MitechoShop && MitechoShop.currentShop()) || "bra";
+  if (window.MitechoShop && MitechoShop.applyHeroForShop) {
+    MitechoShop.applyHeroForShop(wanted);
+  }
   const dataUrl =
     (window.MitechoShop && MitechoShop.dataUrl(wanted)) ||
     `./data/${wanted}.json`;

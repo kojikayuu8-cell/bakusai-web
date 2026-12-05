@@ -67,13 +67,21 @@ body {
   transform: scale(1.06);
   animation: heroKen 18s ease-in-out infinite alternate;
 }
-/* 左: 白Tバック四つん這い — 腰〜お尻を中央に */
-.hero-shot-vn {
+.hero-shot-r {
+  animation-delay: -6s;
+}
+/* 最初の生成画像（ネオン雰囲気） */
+.hero[data-hero-style="glow"] .hero-shot-l {
+  object-position: center 22%;
+}
+.hero[data-hero-style="glow"] .hero-shot-r {
+  object-position: center 20%;
+}
+/* ポーズ写真 — 腰〜お尻重視 */
+.hero[data-hero-style="pose"] .hero-shot-l {
   object-position: 50% 58%;
 }
-/* 右: ピンク下着四つん這い — 左寄りのお尻を大きく */
-.hero-shot-th {
-  animation-delay: -6s;
+.hero[data-hero-style="pose"] .hero-shot-r {
   object-position: 18% 48%;
 }
 @media (max-width: 720px) {
@@ -81,10 +89,14 @@ body {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr 1fr;
   }
-  .hero-shot-vn {
+  .hero[data-hero-style="glow"] .hero-shot-l,
+  .hero[data-hero-style="glow"] .hero-shot-r {
+    object-position: center 18%;
+  }
+  .hero[data-hero-style="pose"] .hero-shot-l {
     object-position: 50% 55%;
   }
-  .hero-shot-th {
+  .hero[data-hero-style="pose"] .hero-shot-r {
     object-position: 22% 45%;
   }
 }
