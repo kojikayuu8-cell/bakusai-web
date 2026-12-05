@@ -60,8 +60,27 @@
     return out;
   }
 
-  /** Escape + wrap normalized keyword hits in <mark class="search-hit"> */
-  function highlightHtml(text, q, escapeHtml) {
+  function collectNormRanges(norm, map, needle) {
+    const ranges = [];
+    if (!needle || !norm || !map.length) return ranges;
+    let from = 0;
+    while (from <= norm.length) {
+      const idx = norm.indexOf(needle, from);
+      if (idx < 0) break;
+      const endNorm = idx + needle.length - 1;
+      if (endNorm >= map.length) break;
+      ranges.push([map[idx], map[endNorm] + 1]);
+      from = idx + Math.max(1, needle.length);
+    }
+    return ranges;
+  }
+
+  /**
+   * Escape + wrap hits.
+   * terms: string | string[] | Array<{ q: string, className?: string }>
+   * Longer needles win when ranges overlap.
+   */
+  function highlightHtml(text, terms, escapeHtml) {
     const esc =
       typeof escapeHtml === "function"
         ? escapeHtml
@@ -72,32 +91,54 @@
               .replaceAll(">", "&gt;")
               .replaceAll('"', "&quot;");
     const orig = String(text || "");
-    const needle = normalize(q);
-    if (!needle || !orig) return esc(orig);
+    if (!orig) return esc(orig);
 
-    const { norm, map } = buildNormMap(orig);
-    const ranges = [];
-    let from = 0;
-    while (from <= norm.length) {
-      const idx = norm.indexOf(needle, from);
-      if (idx < 0) break;
-      const endNorm = idx + needle.length - 1;
-      if (endNorm >= map.length) break;
-      const startOrig = map[idx];
-      const endOrig = map[endNorm] + 1;
-      ranges.push([startOrig, endOrig]);
-      from = idx + Math.max(1, needle.length);
+    const rawTerms = Array.isArray(terms) ? terms : terms ? [terms] : [];
+    const prepared = [];
+    for (const t of rawTerms) {
+      if (t == null) continue;
+      if (typeof t === "string") {
+        const needle = normalize(t);
+        if (needle) prepared.push({ needle, className: "search-hit", raw: t });
+      } else if (typeof t === "object") {
+        const needle = normalize(t.q || t.query || "");
+        if (needle) {
+          prepared.push({
+            needle,
+            className: t.className || "search-hit",
+            raw: t.q || t.query || "",
+          });
+        }
+      }
     }
+    if (!prepared.length) return esc(orig);
 
-    const merged = mergeRanges(ranges);
-    if (!merged.length) return esc(orig);
+    prepared.sort((a, b) => b.needle.length - a.needle.length);
+    const { norm, map } = buildNormMap(orig);
+    const tagged = [];
+    for (const term of prepared) {
+      for (const [a, b] of collectNormRanges(norm, map, term.needle)) {
+        tagged.push({ a, b, className: term.className, len: term.needle.length });
+      }
+    }
+    tagged.sort((x, y) => x.a - y.a || y.len - x.len || y.b - x.b);
+
+    const chosen = [];
+    for (const hit of tagged) {
+      if (chosen.some((c) => !(hit.b <= c.a || hit.a >= c.b))) continue;
+      chosen.push(hit);
+    }
+    chosen.sort((x, y) => x.a - y.a);
+    if (!chosen.length) return esc(orig);
 
     let html = "";
     let cursor = 0;
-    for (const [a, b] of merged) {
-      html += esc(orig.slice(cursor, a));
-      html += `<mark class="search-hit">${esc(orig.slice(a, b))}</mark>`;
-      cursor = b;
+    for (const hit of chosen) {
+      html += esc(orig.slice(cursor, hit.a));
+      html += `<mark class="${hit.className}">${esc(
+        orig.slice(hit.a, hit.b)
+      )}</mark>`;
+      cursor = hit.b;
     }
     html += esc(orig.slice(cursor));
     return html;

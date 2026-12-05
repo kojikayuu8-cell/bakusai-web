@@ -231,18 +231,6 @@
                   !n._synthetic && person && person.official_href
                     ? person.official_href
                     : "";
-                const cast =
-                  !n._synthetic && n.cast_name
-                    ? profileHref
-                      ? `<a class="hit-cast" href="${escapeAttr(
-                          profileHref
-                        )}" target="_blank" rel="noopener" title="公式プロフィール">${escapeHtml(
-                          n.cast_name
-                        )}</a>`
-                      : `<span class="hit-cast">${escapeHtml(
-                          n.cast_name
-                        )}</span>`
-                    : "";
                 const open = url
                   ? `<a class="comment-open" href="${escapeAttr(
                       url
@@ -263,10 +251,47 @@
                 const scoreBit = n._synthetic
                   ? `<span class="score-pill ctx">引用元</span>`
                   : "";
+                const highlightTerms = [];
+                if (q.trim()) {
+                  highlightTerms.push({ q: q.trim(), className: "search-hit" });
+                }
+                if (n.cast_name && data.aliases) {
+                  const aliases =
+                    data.aliases[n.cast_name] || [n.cast_name];
+                  const seen = new Set();
+                  for (const a of [n.cast_name, ...aliases]) {
+                    const s = String(a || "").trim();
+                    if (!s || seen.has(s) || [...s].length < 2) continue;
+                    seen.add(s);
+                    highlightTerms.push({ q: s, className: "cast-hit" });
+                  }
+                }
                 const bodyHtml =
                   window.MitechoSearch && MitechoSearch.highlightHtml
-                    ? MitechoSearch.highlightHtml(bodyText, q, escapeHtml)
+                    ? MitechoSearch.highlightHtml(
+                        bodyText,
+                        highlightTerms,
+                        escapeHtml
+                      )
                     : escapeHtml(bodyText || "");
+                const castLabel =
+                  n.cast_name &&
+                  window.MitechoSearch &&
+                  MitechoSearch.highlightHtml
+                    ? MitechoSearch.highlightHtml(
+                        n.cast_name,
+                        highlightTerms,
+                        escapeHtml
+                      )
+                    : escapeHtml(n.cast_name || "");
+                const cast =
+                  !n._synthetic && n.cast_name
+                    ? profileHref
+                      ? `<a class="hit-cast" href="${escapeAttr(
+                          profileHref
+                        )}" target="_blank" rel="noopener" title="公式プロフィール">${castLabel}</a>`
+                      : `<span class="hit-cast">${castLabel}</span>`
+                    : "";
                 art.innerHTML = `
                   <div class="meta">
                     ${cast}

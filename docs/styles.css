@@ -889,6 +889,22 @@ mark.search-hit {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+mark.cast-hit {
+  background: linear-gradient(180deg, #c8f0e8 0%, #8fd9c8 100%);
+  color: inherit;
+  padding: 0 0.12em;
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.comment-cast mark.search-hit,
+.comment-cast mark.cast-hit,
+.hit-cast mark.search-hit,
+.hit-cast mark.cast-hit,
+.nm mark.search-hit,
+.nm mark.cast-hit {
+  padding: 0 0.08em;
+}
 .comment .quote {
   margin: 0.45rem 0 0;
   padding: 0.45rem 0.6rem;

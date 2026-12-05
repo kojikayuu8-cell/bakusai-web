@@ -154,7 +154,7 @@ function makeCastButton(person, opts = {}) {
       <button type="button" class="cast-main">
         ${castPhotoHtml(person)}
         <span class="cast-body">
-          <span class="nm">${markSearchText(person.name)} <span class="age">${age}</span></span>
+          <span class="nm">${markQueryText(person.name)} <span class="age">${age}</span></span>
           ${size}
           ${today}
         </span>
@@ -544,7 +544,42 @@ function appendCommentForest(box, list, { showCast = false } = {}) {
   box.appendChild(wrap);
 }
 
-function markSearchText(text) {
+function highlightTermsForComment(text, castName) {
+  if (!window.MitechoSearch || !MitechoSearch.highlightHtml) {
+    return escapeHtml(text || "");
+  }
+  const terms = [];
+  const q = (state.query || "").trim();
+  if (q) terms.push({ q, className: "search-hit" });
+
+  const name = String(
+    castName != null && castName !== ""
+      ? castName
+      : state.selected || ""
+  ).trim();
+  if (name && state.data) {
+    const aliases =
+      (state.data.aliases && state.data.aliases[name]) || [name];
+    const seen = new Set();
+    for (const a of [name, ...aliases]) {
+      const s = String(a || "").trim();
+      if (!s || seen.has(s)) continue;
+      seen.add(s);
+      // 1文字略は誤爆しやすいので本文ハイライト対象外
+      if ([...s].length < 2) continue;
+      terms.push({ q: s, className: "cast-hit" });
+    }
+  }
+
+  if (!terms.length) return escapeHtml(text || "");
+  return MitechoSearch.highlightHtml(text, terms, escapeHtml);
+}
+
+function markSearchText(text, castName) {
+  return highlightTermsForComment(text, castName);
+}
+
+function markQueryText(text) {
   const q = (state.query || "").trim();
   if (q && window.MitechoSearch && MitechoSearch.highlightHtml) {
     return MitechoSearch.highlightHtml(text, q, escapeHtml);
@@ -593,17 +628,19 @@ function appendCommentArticle(
     const person = staffList().find((p) => p.name === c.cast_name);
     return (person && person.official_href) || "";
   })();
+  const castForHighlight = c.cast_name || state.selected || "";
+  const castNameHtml = castForHighlight
+    ? markSearchText(c.cast_name || castForHighlight, castForHighlight)
+    : "";
   const castBit =
     showCast && c.cast_name && !c._synthetic
       ? profileHref
         ? `<a class="comment-cast" href="${escapeAttr(
             profileHref
-          )}" target="_blank" rel="noopener" title="公式プロフィール">${escapeHtml(
-            c.cast_name
-          )}</a>`
+          )}" target="_blank" rel="noopener" title="公式プロフィール">${castNameHtml}</a>`
         : `<button type="button" class="comment-cast" data-name="${escapeAttr(
             c.cast_name
-          )}">${escapeHtml(c.cast_name)}</button>`
+          )}">${castNameHtml}</button>`
       : "";
   const openBit = url
     ? `<a class="comment-open" href="${escapeAttr(url)}" target="_blank" rel="noopener">爆サイで開く</a>`
@@ -633,14 +670,18 @@ function appendCommentArticle(
         <span>${escapeHtml(c.datetime || "")}</span>
         ${
           depth === 0 && c.thread_title
-            ? `<span>${markSearchText(c.thread_title || "")}</span>`
+            ? `<span>${markSearchText(c.thread_title || "", castForHighlight)}</span>`
             : ""
         }
         ${scoreBit}
         ${openBit}
       </div>
-      <p class="body">${markSearchText(bodyText || "")}</p>
-      ${showQuote ? `<p class="quote">引用: ${markSearchText(c.quote)}</p>` : ""}
+      <p class="body">${markSearchText(bodyText || "", castForHighlight)}</p>
+      ${
+        showQuote
+          ? `<p class="quote">引用: ${markSearchText(c.quote, castForHighlight)}</p>`
+          : ""
+      }
     `;
   const castBtn = el.querySelector("button.comment-cast");
   if (castBtn) {
