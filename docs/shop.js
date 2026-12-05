@@ -167,7 +167,7 @@
     ayame: {
       left: "assets/hero/ayame-l.jpg",
       right: "assets/hero/ayame-r.jpg",
-      style: "pose",
+      style: "mspread",
     },
   };
 

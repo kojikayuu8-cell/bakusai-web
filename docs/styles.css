@@ -84,6 +84,11 @@ body {
 .hero[data-hero-style="pose"] .hero-shot-r {
   object-position: 18% 48%;
 }
+/* M字開脚 — 脚の形が分かる位置 */
+.hero[data-hero-style="mspread"] .hero-shot-l,
+.hero[data-hero-style="mspread"] .hero-shot-r {
+  object-position: center 42%;
+}
 @media (max-width: 720px) {
   .hero-media {
     grid-template-columns: 1fr;
@@ -98,6 +103,10 @@ body {
   }
   .hero[data-hero-style="pose"] .hero-shot-r {
     object-position: 22% 45%;
+  }
+  .hero[data-hero-style="mspread"] .hero-shot-l,
+  .hero[data-hero-style="mspread"] .hero-shot-r {
+    object-position: center 38%;
   }
 }
 .hero-scrim {
