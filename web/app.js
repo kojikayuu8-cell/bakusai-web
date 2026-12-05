@@ -52,10 +52,16 @@ function renderRoster() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "cast" + (state.selected === g.name ? " active" : "");
+    const photo = g.photo
+      ? `<img class="cast-photo" src="${escapeAttr(g.photo)}" alt="${escapeAttr(g.name)}" loading="lazy" referrerpolicy="no-referrer" />`
+      : `<span class="cast-photo placeholder" aria-hidden="true">${escapeHtml((g.name || "?").slice(0, 1))}</span>`;
     btn.innerHTML = `
-      <span class="nm">${escapeHtml(g.name)} <span class="age">${g.age ? `(${escapeHtml(g.age)})` : ""}</span></span>
-      <span class="today">${escapeHtml(todayTime(g))}</span>
-      ${hits ? `<span class="hits">コメント ${hits}</span>` : ""}
+      ${photo}
+      <span class="cast-body">
+        <span class="nm">${escapeHtml(g.name)} <span class="age">${g.age ? `(${escapeHtml(g.age)})` : ""}</span></span>
+        <span class="today">${escapeHtml(todayTime(g))}</span>
+        <span class="hits ${hits ? "has" : "zero"}">コメント ${hits}</span>
+      </span>
     `;
     btn.addEventListener("click", () => selectName(g.name));
     root.appendChild(btn);

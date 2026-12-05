@@ -166,10 +166,14 @@ main {
 }
 .cast {
   appearance: none;
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 0.75rem;
+  align-items: center;
   border: 1px solid var(--line);
   background: #fffaf4;
   border-radius: 16px;
-  padding: 0.85rem 1rem;
+  padding: 0.55rem 0.75rem 0.55rem 0.55rem;
   text-align: left;
   cursor: pointer;
   transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
@@ -179,6 +183,23 @@ main {
   border-color: var(--accent);
   background: #e7f4f2;
 }
+.cast-photo {
+  width: 64px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #ddd4c8;
+  display: block;
+}
+.cast-photo.placeholder {
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: rgba(26, 20, 16, 0.45);
+}
+.cast-body { min-width: 0; }
 .cast .nm {
   display: block;
   font-family: var(--display);
@@ -188,19 +209,25 @@ main {
 .cast .age { color: rgba(26, 20, 16, 0.55); font-size: 0.85rem; }
 .cast .today {
   display: block;
-  margin-top: 0.35rem;
+  margin-top: 0.25rem;
   font-size: 0.88rem;
   color: var(--accent-deep);
 }
 .cast .hits {
   display: inline-block;
-  margin-top: 0.4rem;
+  margin-top: 0.35rem;
   font-size: 0.78rem;
   font-weight: 700;
-  color: #fff;
-  background: var(--accent);
   border-radius: 999px;
   padding: 0.15rem 0.55rem;
+}
+.cast .hits.has {
+  color: #fff;
+  background: var(--accent);
+}
+.cast .hits.zero {
+  color: rgba(26, 20, 16, 0.55);
+  background: rgba(26, 20, 16, 0.06);
 }
 
 .detail {

@@ -40,6 +40,12 @@ def fetch_weekly() -> list[dict]:
         m = re.match(r"(.+?)\s*\((\d+)\)", raw)
         name = m.group(1).strip() if m else raw
         age = m.group(2) if m else ""
+        img = block.select_one("img.shop_info_weekly_girlshift_picture") or block.select_one(
+            "img"
+        )
+        photo = img.get("src") if img else ""
+        if photo and photo.startswith("//"):
+            photo = "https:" + photo
         table = block.find("table")
         days: list[dict] = []
         if table:
@@ -52,7 +58,7 @@ def fetch_weekly() -> list[dict]:
                     t = tcells[i].get_text(" ", strip=True) if i < len(tcells) else ""
                     if re.search(r"\d{1,2}/\d{1,2}", d):
                         days.append({"date": d, "time": t or "—"})
-        girls.append({"name": name, "age": age, "week": days})
+        girls.append({"name": name, "age": age, "photo": photo, "week": days})
     return girls
 
 

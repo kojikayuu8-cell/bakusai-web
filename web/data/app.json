@@ -7,7 +7,7 @@
     "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON",
     "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/"
   },
-  "updated_at": "2026-12-05 09:33 JST",
+  "updated_at": "2026-12-05 09:40 JST",
   "note": "出勤は公開週間表の抜粋。写真は掲載せず、公式へ誘導します。爆サイは公開レスのキーワード一致のみ。",
   "aliases": {
     "みれ": [
@@ -37,6 +37,7 @@
     {
       "name": "ぶぶ",
       "age": "19",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_691fe3cf501470.58982092_240x320.jpg",
       "week": [
         {
           "date": "12/05(土)",
@@ -71,6 +72,7 @@
     {
       "name": "みれ",
       "age": "19",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_6a0d522fc6d578.83462763_240x320.jpg",
       "week": [
         {
           "date": "12/05(土)",
@@ -105,6 +107,7 @@
     {
       "name": "ももえ",
       "age": "18",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_6b0fda475306a4.88439034_240x320.jpg",
       "week": [
         {
           "date": "12/05(土)",
@@ -139,6 +142,7 @@
     {
       "name": "ゆいピー",
       "age": "20",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_6b0257ab2baa34.33565065_240x320.jpg",
       "week": [
         {
           "date": "12/05(土)",
@@ -173,6 +177,7 @@
     {
       "name": "あっぷ",
       "age": "20",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_6b0fc60ae4cda7.16647529_240x320.jpg",
       "week": [
         {
           "date": "12/05(土)",
@@ -207,6 +212,7 @@
     {
       "name": "らむ",
       "age": "19",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_6b0bc7a42d7429.59343240_240x320.jpg",
       "week": [
         {
           "date": "12/05(土)",
@@ -239,8 +245,44 @@
       ]
     },
     {
+      "name": "スヌー",
+      "age": "19",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_6b0ba4f78c5a20.93334471_240x320.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "12:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "12:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "12:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "12:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "12:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "12:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
       "name": "ひめか",
       "age": "19",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_6a9808e386fc22.28403010_240x320.jpg",
       "week": [
         {
           "date": "12/05(土)",
@@ -275,6 +317,7 @@
     {
       "name": "さな",
       "age": "21",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_690c91f8e85127.75599858_240x320.jpg",
       "week": [
         {
           "date": "12/05(土)",
@@ -299,40 +342,6 @@
         {
           "date": "12/10(木)",
           "time": "13:00 ~ 23:00"
-        },
-        {
-          "date": "12/11(金)",
-          "time": "—"
-        }
-      ]
-    },
-    {
-      "name": "りおん",
-      "age": "20",
-      "week": [
-        {
-          "date": "12/05(土)",
-          "time": "—"
-        },
-        {
-          "date": "12/06(日)",
-          "time": "—"
-        },
-        {
-          "date": "12/07(月)",
-          "time": "13:00 ~ 22:00"
-        },
-        {
-          "date": "12/08(火)",
-          "time": "13:00 ~ 22:00"
-        },
-        {
-          "date": "12/09(水)",
-          "time": "13:00 ~ 22:00"
-        },
-        {
-          "date": "12/10(木)",
-          "time": "13:00 ~ 22:00"
         },
         {
           "date": "12/11(金)",
@@ -343,6 +352,7 @@
     {
       "name": "ゆゆ",
       "age": "21",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_69965b3c95d195.46492942_240x320.jpg",
       "week": [
         {
           "date": "12/05(土)",
@@ -377,6 +387,7 @@
     {
       "name": "まひな",
       "age": "18",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_6a6056960a7067.25391569_240x320.jpg",
       "week": [
         {
           "date": "12/05(土)",
@@ -411,6 +422,7 @@
     {
       "name": "ここな",
       "age": "18",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_6a38f1d02318b0.60370936_240x320.jpg",
       "week": [
         {
           "date": "12/05(土)",
@@ -445,6 +457,7 @@
     {
       "name": "はな",
       "age": "18",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_69bcb35129cd72.70666243_240x320.jpg",
       "week": [
         {
           "date": "12/05(土)",
@@ -479,6 +492,7 @@
     {
       "name": "れいね",
       "age": "18",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_6968f7535132a2.10703475_240x320.jpg",
       "week": [
         {
           "date": "12/05(土)",
@@ -511,32 +525,33 @@
       ]
     },
     {
-      "name": "スヌー",
-      "age": "19",
+      "name": "りおん",
+      "age": "20",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_6af406035f5f17.34975310_240x320.jpg",
       "week": [
         {
           "date": "12/05(土)",
-          "time": "12:00 ~ 翌0:00"
+          "time": "—"
         },
         {
           "date": "12/06(日)",
-          "time": "12:00 ~ 翌0:00"
+          "time": "—"
         },
         {
           "date": "12/07(月)",
-          "time": "12:00 ~ 翌0:00"
+          "time": "13:00 ~ 22:00"
         },
         {
           "date": "12/08(火)",
-          "time": "12:00 ~ 翌0:00"
+          "time": "13:00 ~ 22:00"
         },
         {
           "date": "12/09(水)",
-          "time": "12:00 ~ 翌0:00"
+          "time": "13:00 ~ 22:00"
         },
         {
           "date": "12/10(木)",
-          "time": "12:00 ~ 翌0:00"
+          "time": "13:00 ~ 22:00"
         },
         {
           "date": "12/11(金)",
@@ -547,6 +562,7 @@
     {
       "name": "むむ",
       "age": "18",
+      "photo": "https://img.fujoho.jp/public/img_girl/girl_6a4518f4b23f87.95661798_240x320.jpg",
       "week": [
         {
           "date": "12/05(土)",
