@@ -363,10 +363,128 @@ main {
   white-space: pre-wrap;
 }
 .comment a { color: var(--accent-deep); }
+.score-pill {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(26, 20, 16, 0.06);
+}
+.score-pill.pos { background: #e7f4f2; color: var(--accent-deep); }
+.score-pill.neg { background: #f6ebe4; color: var(--warn); }
+.score-pill.neu { color: rgba(26, 20, 16, 0.55); }
 .empty {
   margin: 1rem 0;
   color: rgba(26, 20, 16, 0.55);
   line-height: 1.6;
+}
+
+.rank-section { margin-top: 0.25rem; }
+.rank-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fffaf4;
+}
+.rank-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px;
+}
+.rank-table th,
+.rank-table td {
+  padding: 0.85rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.rank-table th {
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: rgba(26, 20, 16, 0.65);
+  background: rgba(15, 106, 98, 0.06);
+}
+.rank-table tbody tr {
+  animation: fade 0.35s ease both;
+}
+.rank-table tbody tr:hover {
+  background: rgba(15, 106, 98, 0.05);
+}
+.rank-table tbody tr:last-child td { border-bottom: 0; }
+.rank-no {
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  width: 2.5rem;
+  color: var(--accent-deep);
+}
+.rank-cast {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  color: inherit;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.rank-photo {
+  width: 48px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #ddd4c8;
+  display: block;
+}
+.rank-photo.placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  color: rgba(26, 20, 16, 0.45);
+}
+.rank-name .age {
+  color: rgba(26, 20, 16, 0.5);
+  font-size: 0.85rem;
+  font-family: var(--sans);
+  font-weight: 500;
+}
+.vote-bits {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: rgba(26, 20, 16, 0.5);
+}
+.rank-table td.num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: right;
+  width: 5.5rem;
+}
+.rank-table td.net.pos { color: var(--accent-deep); }
+.rank-table td.net.neg { color: var(--warn); }
+.rank-table td.net.neu { color: rgba(26, 20, 16, 0.45); }
+.sort-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.15rem 0.35rem;
+  border-radius: 8px;
+}
+.sort-btn:hover,
+.sort-btn.active {
+  background: rgba(15, 106, 98, 0.12);
+  color: var(--accent-deep);
+}
+.rank-footnote {
+  margin: 0.85rem 0 0;
+  font-size: 0.85rem;
+  color: rgba(26, 20, 16, 0.6);
+  line-height: 1.55;
 }
 
 .foot {

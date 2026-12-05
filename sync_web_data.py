@@ -17,6 +17,7 @@ WEB_DATA = ROOT / "web" / "data" / "app.json"
 PHOTOS_DIR = ROOT / "web" / "assets" / "photos"
 WEEKLY_URL = "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON"
 STAFF_URL = "https://www.mybra-dh.com/staff.html"
+RATING_LIST_URL = "https://bakusai.com/rating_list/"
 UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -29,6 +30,69 @@ ALIASES = {
     "らむ": ["らむ", "ラム"],
 }
 JST = timezone(timedelta(hours=9))
+
+# 風俗レビュー寄り・粗めの極性辞書（説明可能なキーワード一致）
+POS_KEYWORDS = [
+    "また行きたい",
+    "また行く",
+    "最高すぎ",
+    "神対応",
+    "おすすめ",
+    "オススメ",
+    "癒された",
+    "癒される",
+    "悪くない",
+    "よかった",
+    "良かった",
+    "可愛い",
+    "かわいい",
+    "きれい",
+    "綺麗",
+    "美人",
+    "素敵",
+    "満足",
+    "最高",
+    "神嬢",
+    "神",
+    "天使",
+    "リピ",
+    "好き",
+    "良い",
+    "いい子",
+    "上手",
+    "うまい",
+]
+NEG_KEYWORDS = [
+    "二度と行かない",
+    "二度と",
+    "態度悪い",
+    "地雷嬢",
+    "最悪",
+    "ひどい",
+    "酷い",
+    "微妙",
+    "残念",
+    "地雷",
+    "ダメ",
+    "だめ",
+    "無理",
+    "嫌い",
+    "詐欺",
+    "ぼったくり",
+    "冷たい",
+    "無視",
+    "逃げ",
+    "カス",
+    "くそ",
+    "クソ",
+    "臭い",
+    "きもい",
+    "キモい",
+    "ブス",
+    "雑",
+    "荒い",
+    "苦戦",
+]
 
 
 def safe_filename(index: int, name: str, url: str, prefix: str = "") -> str:
@@ -231,6 +295,16 @@ def enrich_staff_from_schedule(staff: list[dict], schedule: list[dict]) -> list[
     return out
 
 
+def parse_optional_int(block: str, label: str) -> int | None:
+    m = re.search(rf"{label}:\s*(\d+|\?)", block)
+    if not m:
+        return None
+    raw = m.group(1)
+    if raw == "?":
+        return None
+    return int(raw)
+
+
 def parse_results() -> list[dict]:
     comments: list[dict] = []
     for path in sorted(ROOT.glob("result_*.txt")):
@@ -252,28 +326,348 @@ def parse_results() -> list[dict]:
                 for canon, aliases in ALIASES.items()
                 if any(a in blob for a in aliases)
             ]
-            if not matched:
-                for g in re.findall(r"[ぁ-んァ-ン一-龥A-Za-z]{1,12}", blob):
-                    pass
+            good = parse_optional_int(block, "高評価")
+            if good is None:
+                good = parse_optional_int(block, "Good")
+            bad = parse_optional_int(block, "悪評")
+            if bad is None:
+                bad = parse_optional_int(block, "Bad")
+            tid_m = re.search(r"tid=(\d+)", url.group(1) if url else "")
             comments.append(
                 {
                     "res": int(num.group(1)) if num else None,
                     "datetime": dt.group(1).strip() if dt else "",
                     "thread_title": title.group(1).strip() if title else "",
                     "thread_url": url.group(1).strip() if url else "",
+                    "tid": tid_m.group(1) if tid_m else "",
                     "body": body,
                     "quote": quote,
                     "names": matched,
+                    "good": good,
+                    "bad": bad,
                     "source_file": path.name,
                 }
             )
     return comments
 
 
+def heuristic_polarity(text: str) -> dict:
+    """粗めの日本語キーワード極性。長い語を先に見て部分一致の二重計上を減らす。"""
+    blob = text or ""
+    pos_hits: list[str] = []
+    neg_hits: list[str] = []
+    remaining = blob
+    for word in sorted(POS_KEYWORDS, key=len, reverse=True):
+        if word in remaining:
+            pos_hits.append(word)
+            remaining = remaining.replace(word, " " * len(word))
+    remaining = blob
+    for word in sorted(NEG_KEYWORDS, key=len, reverse=True):
+        if word in remaining:
+            neg_hits.append(word)
+            remaining = remaining.replace(word, " " * len(word))
+    polarity = len(pos_hits) - len(neg_hits)
+    if polarity > 0:
+        label = "pos"
+    elif polarity < 0:
+        label = "neg"
+    else:
+        label = "neu"
+    return {
+        "polarity": polarity,
+        "label": label,
+        "pos_hits": pos_hits,
+        "neg_hits": neg_hits,
+    }
+
+
+def _parse_rating_rows(rows: object) -> dict[tuple[str, int], tuple[int, int]]:
+    out: dict[tuple[str, int], tuple[int, int]] = {}
+    if not isinstance(rows, list):
+        return out
+    for row in rows:
+        try:
+            tid = str(row.get("tid") or "")
+            rrid = int(row.get("rrid"))
+            good = int(row.get("1", {}).get("count") or 0)
+            bad = int(row.get("2", {}).get("count") or 0)
+        except (TypeError, ValueError, AttributeError):
+            continue
+        out[(tid, rrid)] = (good, bad)
+    return out
+
+
+def fetch_ratings_via_chrome(
+    pairs: list[tuple[str, int]],
+) -> dict[tuple[str, int], tuple[int, int]]:
+    """requests が CF で 403 のとき、収集と同じ Chrome 経由で /rating_list/ を取る。"""
+    out: dict[tuple[str, int], tuple[int, int]] = {}
+    if not pairs:
+        return out
+    try:
+        import collect as bakusai_collect
+    except Exception as exc:  # noqa: BLE001
+        print(f"chrome rating import failed: {exc}")
+        return out
+    try:
+        chrome = bakusai_collect.find_chrome(None)
+    except SystemExit as exc:
+        print(f"chrome not found for ratings: {exc}")
+        return out
+    chunk = 40
+    try:
+        with bakusai_collect.Browser(chrome) as browser:
+            browser.get_html(
+                "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/p=1/"
+            )
+            for start in range(0, len(pairs), chunk):
+                batch = pairs[start : start + chunk]
+                expr = f"""
+                (async () => {{
+                  const pairs = {json.dumps(batch)};
+                  const form = new URLSearchParams();
+                  pairs.forEach((p, i) => {{
+                    form.append('list['+i+'][tid]', p[0]);
+                    form.append('list['+i+'][rrid]', String(p[1]));
+                  }});
+                  const r = await fetch('/rating_list/', {{
+                    method: 'POST',
+                    headers: {{
+                      'X-Requested-With': 'XMLHttpRequest',
+                      'Content-Type': 'application/x-www-form-urlencoded'
+                    }},
+                    body: form.toString(),
+                    credentials: 'same-origin'
+                  }});
+                  const t = await r.text();
+                  return JSON.stringify({{status: r.status, body: t}});
+                }})()
+                """
+                try:
+                    result = browser._call(
+                        "Runtime.evaluate",
+                        {
+                            "expression": expr,
+                            "awaitPromise": True,
+                            "returnByValue": True,
+                        },
+                        timeout=60,
+                    )
+                    if result.get("exceptionDetails"):
+                        raise RuntimeError(str(result["exceptionDetails"])[:300])
+                    payload = json.loads(result.get("result", {}).get("value") or "{}")
+                    if int(payload.get("status") or 0) != 200:
+                        raise RuntimeError(f"status={payload.get('status')}")
+                    out.update(_parse_rating_rows(json.loads(payload.get("body") or "[]")))
+                except Exception as exc:  # noqa: BLE001
+                    print(f"chrome rating_list failed batch@{start}: {exc}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"chrome rating session failed: {exc}")
+    return out
+
+
+def fetch_ratings(
+    pairs: list[tuple[str, int]],
+    session: requests.Session | None = None,
+) -> dict[tuple[str, int], tuple[int, int]]:
+    """POST /rating_list/ で Good(1)/Bad(2) を取る。未ログインでも数値が返る。"""
+    out: dict[tuple[str, int], tuple[int, int]] = {}
+    if not pairs:
+        return out
+    sess = session or requests.Session()
+    sess.headers.setdefault("User-Agent", UA)
+    # Cloudflare 対策: 先に一覧を踏んで cookie を取ってから rating_list を叩く
+    try:
+        warm = sess.get(
+            "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/p=1/",
+            timeout=40,
+        )
+        referer = warm.url
+    except Exception as exc:  # noqa: BLE001
+        print(f"rating_list warm-up failed: {exc}")
+        referer = "https://bakusai.com/"
+    chunk = 40
+    for start in range(0, len(pairs), chunk):
+        batch = pairs[start : start + chunk]
+        form: list[tuple[str, str]] = []
+        for i, (tid, rrid) in enumerate(batch):
+            form.append((f"list[{i}][tid]", str(tid)))
+            form.append((f"list[{i}][rrid]", str(rrid)))
+        try:
+            resp = sess.post(
+                RATING_LIST_URL,
+                data=form,
+                headers={
+                    "Origin": "https://bakusai.com",
+                    "Referer": referer,
+                    "X-Requested-With": "XMLHttpRequest",
+                },
+                timeout=40,
+            )
+            resp.raise_for_status()
+            out.update(_parse_rating_rows(resp.json()))
+        except Exception as exc:  # noqa: BLE001
+            print(f"rating_list failed batch@{start}: {exc}")
+            continue
+    if len(out) < len(pairs):
+        missing = [p for p in pairs if p not in out]
+        print(f"rating_list fallback to chrome for {len(missing)} posts")
+        out.update(fetch_ratings_via_chrome(missing))
+    return out
+
+
+def enrich_comment_scores(comments: list[dict]) -> list[dict]:
+    """高評価/悪評を API で補完し、無ければ本文キーワード極性で score を付ける。"""
+    need: list[tuple[str, int]] = []
+    seen: set[tuple[str, int]] = set()
+    for c in comments:
+        tid = c.get("tid") or ""
+        res = c.get("res")
+        if not tid or res is None:
+            continue
+        if c.get("good") is not None and c.get("bad") is not None:
+            continue
+        key = (tid, int(res))
+        if key not in seen:
+            seen.add(key)
+            need.append(key)
+    ratings = fetch_ratings(need) if need else {}
+    print(f"rating_list requested={len(need)} got={len(ratings)}")
+
+    out: list[dict] = []
+    for c in comments:
+        row = dict(c)
+        tid = row.get("tid") or ""
+        res = row.get("res")
+        if (
+            (row.get("good") is None or row.get("bad") is None)
+            and tid
+            and res is not None
+            and (tid, int(res)) in ratings
+        ):
+            g, b = ratings[(tid, int(res))]
+            row["good"] = g
+            row["bad"] = b
+            row["rating_source"] = "rating_list"
+        elif row.get("good") is not None and row.get("bad") is not None:
+            row.setdefault("rating_source", "result_file")
+
+        body_only = row.get("body") or ""
+        heur = heuristic_polarity(body_only)
+        row["heuristic"] = heur
+
+        good = row.get("good")
+        bad = row.get("bad")
+        if isinstance(good, int) and isinstance(bad, int) and (good > 0 or bad > 0):
+            row["score"] = good - bad
+            row["score_method"] = "votes"
+            row["pos"] = 1 if (good - bad) > 0 else 0
+            row["neg"] = 1 if (good - bad) < 0 else 0
+            if good - bad == 0:
+                row["pos"] = 0
+                row["neg"] = 0
+        else:
+            pol = int(heur["polarity"])
+            row["score"] = pol
+            row["score_method"] = "heuristic"
+            row["pos"] = 1 if pol > 0 else 0
+            row["neg"] = 1 if pol < 0 else 0
+        out.append(row)
+    return out
+
+
+def build_ranking(
+    comments: list[dict],
+    staff: list[dict],
+    schedule: list[dict],
+) -> list[dict]:
+    """キャスト別にコメント件数・高評価・悪評・ネットスコアを集計する。"""
+    photo_by_name = {}
+    age_by_name = {}
+    for src in (staff, schedule):
+        for g in src:
+            name = g.get("name") or ""
+            if not name:
+                continue
+            if g.get("photo") and name not in photo_by_name:
+                photo_by_name[name] = g["photo"]
+            if g.get("age") and name not in age_by_name:
+                age_by_name[name] = g["age"]
+
+    buckets: dict[str, dict] = {}
+    for canon in ALIASES:
+        buckets[canon] = {
+            "name": canon,
+            "comment_count": 0,
+            "pos": 0,
+            "neg": 0,
+            "neu": 0,
+            "net_score": 0,
+            "good_votes": 0,
+            "bad_votes": 0,
+            "vote_scored": 0,
+            "heuristic_scored": 0,
+            "photo": photo_by_name.get(canon, ""),
+            "age": age_by_name.get(canon, ""),
+        }
+
+    for c in comments:
+        names = list(c.get("names") or [])
+        if not names:
+            continue
+        for name in names:
+            if name not in buckets:
+                buckets[name] = {
+                    "name": name,
+                    "comment_count": 0,
+                    "pos": 0,
+                    "neg": 0,
+                    "neu": 0,
+                    "net_score": 0,
+                    "good_votes": 0,
+                    "bad_votes": 0,
+                    "vote_scored": 0,
+                    "heuristic_scored": 0,
+                    "photo": photo_by_name.get(name, ""),
+                    "age": age_by_name.get(name, ""),
+                }
+            b = buckets[name]
+            b["comment_count"] += 1
+            b["net_score"] += int(c.get("score") or 0)
+            b["pos"] += int(c.get("pos") or 0)
+            b["neg"] += int(c.get("neg") or 0)
+            if not c.get("pos") and not c.get("neg"):
+                b["neu"] += 1
+            if isinstance(c.get("good"), int):
+                b["good_votes"] += c["good"]
+            if isinstance(c.get("bad"), int):
+                b["bad_votes"] += c["bad"]
+            if c.get("score_method") == "votes":
+                b["vote_scored"] += 1
+            else:
+                b["heuristic_scored"] += 1
+
+    ranking = [b for b in buckets.values() if b["comment_count"] > 0]
+    ranking.sort(
+        key=lambda r: (
+            r["net_score"],
+            r["pos"],
+            -r["neg"],
+            r["comment_count"],
+            r["name"],
+        ),
+        reverse=True,
+    )
+    for i, row in enumerate(ranking, start=1):
+        row["rank"] = i
+    return ranking
+
+
 def main() -> None:
     girls = fetch_weekly()
     staff = enrich_staff_from_schedule(fetch_staff(), girls)
-    comments = parse_results()
+    comments = enrich_comment_scores(parse_results())
+    ranking = build_ranking(comments, staff, girls)
     now = datetime.now(JST)
     payload = {
         "shop": {
@@ -292,15 +686,26 @@ def main() -> None:
             "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。"
             "写真は公開サムネをリポジトリに同梱。"
             "爆サイは公開レスのキーワード一致のみ。"
+            "ランキングは高評価−悪評（/rating_list/）があればそれを、"
+            "無ければ本文の粗めキーワード極性で集計。"
         ),
         "aliases": ALIASES,
+        "ranking_method": {
+            "votes": "score = good - bad（POST /rating_list/。HTML の ? は未ログイン表示で、API は数値が返る）",
+            "heuristic": "本文に対する日本語キーワード極性（よかった/神/また行きたい 対 最悪/ダメ/地雷 など）",
+            "prefer": "good または bad が 1 以上なら votes、それ以外は heuristic",
+        },
         "schedule": girls,
         "staff": staff,
         "comments": comments,
+        "ranking": ranking,
     }
     WEB_DATA.parent.mkdir(parents=True, exist_ok=True)
     WEB_DATA.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"wrote {WEB_DATA} girls={len(girls)} staff={len(staff)} comments={len(comments)}")
+    print(
+        f"wrote {WEB_DATA} girls={len(girls)} staff={len(staff)} "
+        f"comments={len(comments)} ranking={len(ranking)}"
+    )
 
 
 if __name__ == "__main__":
