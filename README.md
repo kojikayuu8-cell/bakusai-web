@@ -4,7 +4,7 @@
 
 ## Web（照合帳）— 公開ページの見方
 
-`web/` は週間出勤と爆サイコメントを名前で突き合わせる静的サイトです。対照表（`index.html`）、在籍一覧（`staff.html`）、キャストランキング（`rank.html`）があります。
+`docs/` は週間出勤と爆サイコメントを名前で突き合わせる静的サイトです。対照表（`index.html`）、在籍一覧（`staff.html`）、キャストランキング（`rank.html`）があります。GitHub Pages が選べるフォルダは `/`（ルート）と `/docs` だけなので、公開用サイトはここに置きます。
 
 **公開 URL（GitHub Pages）:** [https://kojikayuu8-cell.github.io/bakusai-web/](https://kojikayuu8-cell.github.io/bakusai-web/)  
 在籍一覧: [https://kojikayuu8-cell.github.io/bakusai-web/staff.html](https://kojikayuu8-cell.github.io/bakusai-web/staff.html)  
@@ -16,18 +16,18 @@ GitHub のリポジトリ画面はソースコードだけです。ブラウザ�
 
 1. リポジトリの **Settings** → 左メニュー **Pages** を開く  
 2. **Build and deployment** → **Source** で **Deploy from a branch** を選ぶ  
-3. **Branch** を `main`、フォルダを `/web` にして **Save**
+3. **Branch** を `main`、フォルダを `/docs` にして **Save**
 
 数分後に上記 github.io の URL が使えるようになります。
 
 ### ローカルで見る
 
 ```bash
-python3 sync_web_data.py   # 出勤表・公式在籍・写真・result_*.txt・評価を web/data/app.json へ反映
-cd web && python3 -m http.server 8000 --bind 127.0.0.1
+python3 sync_web_data.py   # 出勤表・公式在籍・写真・result_*.txt・評価を docs/data/app.json へ反映
+cd docs && python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-ブラウザで `http://127.0.0.1:8000`（在籍は `/staff.html`、ランキングは `/rank.html`）を開きます。写真は公開サムネを `web/assets/photos/` に同梱し、詳細は公式サイトへ誘導します。
+ブラウザで `http://127.0.0.1:8000`（在籍は `/staff.html`、ランキングは `/rank.html`）を開きます。写真は公開サムネを `docs/assets/photos/` に同梱し、詳細は公式サイトへ誘導します。
 
 ### ランキングの集計
 

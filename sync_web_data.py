@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""週間出勤・公式在籍・result_*.txt から web/data/app.json を作る。"""
+"""週間出勤・公式在籍・result_*.txt から docs/data/app.json を作る。"""
 
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ import requests
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent
-WEB_DATA = ROOT / "web" / "data" / "app.json"
-PHOTOS_DIR = ROOT / "web" / "assets" / "photos"
+WEB_DATA = ROOT / "docs" / "data" / "app.json"
+PHOTOS_DIR = ROOT / "docs" / "assets" / "photos"
 WEEKLY_URL = "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON"
 STAFF_URL = "https://www.mybra-dh.com/staff.html"
 RATING_LIST_URL = "https://bakusai.com/rating_list/"
@@ -157,14 +157,14 @@ def localize_photos(
     prefix: str = "",
     referer: str = WEEKLY_URL,
 ) -> list[dict]:
-    """Download remote photos into web/assets/photos/ and rewrite paths."""
+    """Download remote photos into docs/assets/photos/ and rewrite paths."""
     out: list[dict] = []
     for i, girl in enumerate(girls, start=1):
         g = dict(girl)
         remote = g.get("photo") or ""
         # Already a local relative path from a previous sync
         if remote and not remote.startswith("http"):
-            local_path = ROOT / "web" / remote
+            local_path = ROOT / "docs" / remote
             if local_path.is_file():
                 out.append(g)
                 continue
