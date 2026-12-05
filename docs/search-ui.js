@@ -18,6 +18,41 @@
     return s;
   }
 
+  /** 半角/全角スペース区切りの検索語（空は除く） */
+  function queryTerms(q) {
+    let s = String(q || "").trim();
+    if (!s) return [];
+    try {
+      s = s.normalize("NFKC");
+    } catch (_) {
+      /* ignore */
+    }
+    // NFKC 後も残る空白・全角スペースで分割
+    return s
+      .split(/[\s\u3000]+/)
+      .map((part) => normalize(part))
+      .filter(Boolean);
+  }
+
+  function termInNormalizedBlob(term, rawBlob) {
+    const t = String(term || "");
+    if (!t) return true;
+    const hay = normalize(rawBlob);
+    if ([...t].length <= 2) {
+      // 短い語は「ではない」「わからない」への誤爆を抑える
+      const esc = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(
+        `(?<![ぁ-んァ-ヶーa-z0-9])${esc}(?![ぁ-んァ-ヶーa-z0-9])`
+      ).test(hay);
+    }
+    return hay.includes(t);
+  }
+
+  function blobMatchesTerms(blob, terms) {
+    if (!terms.length) return true;
+    return terms.every((t) => termInNormalizedBlob(t, blob));
+  }
+
   function buildNormMap(text) {
     const orig = String(text || "");
     let norm = "";
@@ -163,42 +198,80 @@
   }
 
   function nameMatches(data, name, q) {
-    if (!q) return true;
-    const needle = normalize(q);
-    if (!needle) return true;
-    if (normalize(name).includes(needle)) return true;
-    return aliasesFor(data, name).some((a) => normalize(a).includes(needle));
+    const terms = queryTerms(q);
+    if (!terms.length) return true;
+    const hay = [
+      normalize(name),
+      ...aliasesFor(data, name).map((a) => normalize(a)),
+    ].join("\n");
+    // 複数語は名前側も AND（「はな みずき」など）
+    return terms.every((t) => hay.includes(t));
   }
 
   function commentTextMatches(c, q) {
-    const needle = normalize(q);
-    if (!needle) return true;
+    const terms = queryTerms(q);
+    if (!terms.length) return true;
     const blob = `${c.body || ""}\n${c.quote || ""}\n${c.thread_title || ""}`;
-    return normalize(blob).includes(needle);
+    return blobMatchesTerms(blob, terms);
   }
 
   function castHasCommentHit(data, name, q) {
-    const needle = normalize(q);
-    if (!needle) return false;
+    const terms = queryTerms(q);
+    if (!terms.length) return false;
     const aliases = aliasesFor(data, name);
+    const nameTerms = terms.filter((t) => {
+      const hay = [
+        normalize(name),
+        ...aliases.map((a) => normalize(a)),
+      ].join("\n");
+      return hay.includes(t);
+    });
+    const contentTerms = terms.filter((t) => !nameTerms.includes(t));
     return (data.comments || []).some((c) => {
       const blob = `${c.body || ""}\n${c.quote || ""}`;
       const named =
         (c.names || []).includes(name) ||
         aliases.some((a) => aliasInText(a, blob));
       if (!named) return false;
-      return commentTextMatches(c, q);
+      // キャスト名に当たる語は本文必須にしない（「ハナ サービス」→ ハナミズキのサービス言及）
+      const need = contentTerms.length ? contentTerms : terms;
+      return blobMatchesTerms(
+        `${blob}\n${c.thread_title || ""}`,
+        need
+      );
     });
   }
 
   function castMatches(data, name, q) {
-    if (!normalize(q)) return true;
+    const terms = queryTerms(q);
+    if (!terms.length) return true;
     return nameMatches(data, name, q) || castHasCommentHit(data, name, q);
   }
 
-  function filterComments(list, q) {
-    if (!normalize(q)) return list;
-    return list.filter((c) => commentTextMatches(c, q));
+  function contentTermsForCast(data, castName, q) {
+    const terms = queryTerms(q);
+    if (!terms.length || !castName) return terms;
+    const aliases = aliasesFor(data, castName);
+    const hay = [
+      normalize(castName),
+      ...aliases.map((a) => normalize(a)),
+    ].join("\n");
+    const nameTerms = terms.filter((t) => hay.includes(t));
+    const contentTerms = terms.filter((t) => !nameTerms.includes(t));
+    return contentTerms.length ? contentTerms : terms;
+  }
+
+  function filterComments(list, q, castName, data) {
+    const terms = queryTerms(q);
+    if (!terms.length) return list;
+    const need =
+      castName && data ? contentTermsForCast(data, castName, q) : terms;
+    return list.filter((c) =>
+      blobMatchesTerms(
+        `${c.body || ""}\n${c.quote || ""}\n${c.thread_title || ""}`,
+        need
+      )
+    );
   }
 
   function primaryCastName(data, c) {
@@ -223,8 +296,8 @@
 
   /** 店舗全体からコメント本文ヒットを集める */
   function searchComments(data, q, limit = 80) {
-    const needle = normalize(q);
-    if (!needle) return [];
+    const terms = queryTerms(q);
+    if (!terms.length) return [];
     const out = [];
     for (const c of data.comments || []) {
       if (!commentTextMatches(c, q)) continue;
@@ -238,8 +311,8 @@
   }
 
   function countCommentHits(data, name, q) {
-    if (!normalize(q)) return commentsForCompat(data, name).length;
-    return filterComments(commentsForCompat(data, name), q).length;
+    if (!queryTerms(q).length) return commentsForCompat(data, name).length;
+    return filterComments(commentsForCompat(data, name), q, name, data).length;
   }
 
   function commentsForCompat(data, name) {
@@ -254,9 +327,11 @@
   function placeholderFor(shop) {
     const samples = (shop && shop.search_placeholders) || [];
     if (samples.length) {
-      return `コメント検索（例: ${samples.slice(0, 3).join("、")}）`;
+      const a = samples[0];
+      const b = samples[1] || "サービス";
+      return `コメント検索（例: ${a}　${b} ※スペースでAND）`;
     }
-    return "コメント本文をキーワード検索";
+    return "コメント検索（スペース区切りでAND）";
   }
 
   function bindSearchBox(input, onChange) {
@@ -307,6 +382,7 @@
 
   global.MitechoSearch = {
     normalize,
+    queryTerms,
     nameMatches,
     castMatches,
     filterComments,

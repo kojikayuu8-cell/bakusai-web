@@ -253,7 +253,13 @@
                   : "";
                 const highlightTerms = [];
                 if (q.trim()) {
-                  highlightTerms.push({ q: q.trim(), className: "search-hit" });
+                  const parts =
+                    window.MitechoSearch && MitechoSearch.queryTerms
+                      ? MitechoSearch.queryTerms(q)
+                      : [q.trim()];
+                  for (const part of parts) {
+                    highlightTerms.push({ q: part, className: "search-hit" });
+                  }
                 }
                 if (n.cast_name && data.aliases) {
                   const aliases =

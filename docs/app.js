@@ -544,7 +544,7 @@ function renderDetail(name) {
   }
   const shown =
     window.MitechoSearch && (state.query || "").trim()
-      ? MitechoSearch.filterComments(list, state.query)
+      ? MitechoSearch.filterComments(list, state.query, name, state.data)
       : list;
   if ((state.query || "").trim() && shown.length !== list.length) {
     const note = document.createElement("p");
@@ -599,7 +599,15 @@ function highlightTermsForComment(text, castName) {
   }
   const terms = [];
   const q = (state.query || "").trim();
-  if (q) terms.push({ q, className: "search-hit" });
+  const parts =
+    q && MitechoSearch.queryTerms
+      ? MitechoSearch.queryTerms(q)
+      : q
+        ? [q]
+        : [];
+  for (const part of parts) {
+    terms.push({ q: part, className: "search-hit" });
+  }
 
   const name = String(
     castName != null && castName !== ""
