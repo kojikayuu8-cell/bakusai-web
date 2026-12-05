@@ -21,7 +21,8 @@
       </div>
       <div class="site-nav-row site-nav-views" aria-label="表示切替">
         <span class="site-nav-label">表示</span>
-        <a class="view-link" href="index.html#board">出勤表</a>
+        <a class="view-link" data-view="today" href="index.html#today">当日出勤</a>
+        <a class="view-link" data-view="week" href="index.html#week">週間出勤</a>
         <a class="view-link" href="staff.html">在籍一覧</a>
         <a class="view-link active" href="rank.html">ランキング</a>
       </div>
@@ -148,7 +149,7 @@
         tr.innerHTML = `
           <td class="rank-no">${i + 1}</td>
           <td>
-            <a class="rank-cast" href="index.html?shop=${encodeURIComponent((window.MitechoShop && MitechoShop.currentShop()) || "bra")}&name=${encodeURIComponent(row.name)}#board">
+            <a class="rank-cast" href="index.html?shop=${encodeURIComponent((window.MitechoShop && MitechoShop.currentShop()) || "bra")}&name=${encodeURIComponent(row.name)}#today">
               ${photoHtml(row)}
               <span class="rank-name">${escapeHtml(row.name)} ${age}</span>
             </a>

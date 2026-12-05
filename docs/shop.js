@@ -139,7 +139,9 @@
         href.startsWith("index.html") ||
         href.startsWith("staff.html") ||
         href.startsWith("rank.html") ||
-        href === "#board";
+        href === "#board" ||
+        href === "#today" ||
+        href === "#week";
       if (!isInternal) return;
       a.setAttribute("href", withShop(href));
     });

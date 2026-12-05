@@ -2,6 +2,7 @@ const state = {
   data: null,
   selected: null,
   query: "",
+  boardMode: "today", // today | week
 };
 
 const $ = (id) => document.getElementById(id);
@@ -13,20 +14,70 @@ function todayKey() {
   return `${m}/${String(day).padStart(2, "0")}`;
 }
 
-function todayTime(girl) {
+function todayMd() {
+  const d = new Date();
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+
+function todayWeekRow(girl) {
   const key = todayKey();
-  const hit = (girl.week || []).find((w) => w.date.startsWith(key) || w.date.includes(`/${String(new Date().getDate()).padStart(2, "0")}`));
-  // softer match: compare month/day numbers
-  const md = `${new Date().getMonth() + 1}/${new Date().getDate()}`;
-  const hit2 = (girl.week || []).find((w) => {
+  const md = todayMd();
+  const week = girl.week || [];
+  const hit = week.find(
+    (w) => w.date.startsWith(key) || w.date.includes(`/${String(new Date().getDate()).padStart(2, "0")}`)
+  );
+  const hit2 = week.find((w) => {
     const m = w.date.match(/(\d{1,2})\/(\d{1,2})/);
     if (!m) return false;
     return `${Number(m[1])}/${Number(m[2])}` === md;
   });
-  const row = hit2 || hit;
+  return hit2 || hit || null;
+}
+
+function todayTime(girl) {
+  const row = todayWeekRow(girl);
   if (!row) return "今週の枠を確認";
   if (!row.time || row.time === "—") return "本日休み / 未掲載";
   return `本日 ${row.time}`;
+}
+
+function isWorkingToday(girl) {
+  const row = todayWeekRow(girl);
+  return !!(row && row.time && row.time !== "—");
+}
+
+function todayLabelFor(girl, staff) {
+  const row = todayWeekRow(girl);
+  if (row && row.time && row.time !== "—") return `本日 ${row.time}`;
+  const st = (staff && staff.schedule_today) || "";
+  // 「出勤」だけの曖昧ラベルは週次の本日枠を優先。時刻付きだけ採用する
+  if (st && /\d/.test(st) && !/休|未掲載|なし|休み/.test(st)) {
+    return st.startsWith("本日") ? st : `本日 ${st}`;
+  }
+  return todayTime(girl);
+}
+
+function boardModeFromHash() {
+  const h = (location.hash || "").replace(/^#/, "");
+  if (h === "week" || h === "board") return "week";
+  return "today";
+}
+
+function syncBoardChrome() {
+  const title = $("boardTitle");
+  const lead = $("boardLead");
+  if (!title || !lead) return;
+  if (state.boardMode === "week") {
+    title.textContent = "週間出勤";
+    lead.innerHTML =
+      "今週掲載のキャストです。名前を押すと、右に爆サイコメントが出ます。全キャストは <a href=\"staff.html\">在籍一覧</a> から選べます。";
+  } else {
+    title.textContent = "当日出勤";
+    lead.textContent =
+      "本日シフトがあるキャストです。名前を押すと、右に爆サイコメントが出ます。";
+  }
+  const board = $("board");
+  if (board) board.dataset.mode = state.boardMode;
 }
 
 function commentsFor(name) {
@@ -73,11 +124,36 @@ function makeCastButton(person, opts = {}) {
   return btn;
 }
 
+function rosterPeople() {
+  const staffByName = new Map(staffList().map((s) => [s.name, s]));
+  const weekly = state.data.schedule || [];
+  const byName = new Map();
+
+  for (const g of weekly) {
+    byName.set(g.name, {
+      name: g.name,
+      age: g.age,
+      size: (staffByName.get(g.name) || {}).size || "",
+      photo: g.photo || (staffByName.get(g.name) || {}).photo || "",
+      week: g.week || [],
+      staff: staffByName.get(g.name) || null,
+    });
+  }
+
+  let people = [...byName.values()];
+  if (state.boardMode === "today") {
+    people = people.filter((p) => isWorkingToday(p));
+  }
+  return people;
+}
+
 function renderRoster() {
   const root = $("roster");
+  if (!root || !state.data) return;
   root.innerHTML = "";
+  syncBoardChrome();
   const q = state.query || "";
-  const girls = [...(state.data.schedule || [])]
+  const girls = rosterPeople()
     .filter((g) =>
       window.MitechoSearch
         ? MitechoSearch.castMatches(state.data, g.name, q)
@@ -109,7 +185,9 @@ function renderRoster() {
     empty.className = "empty";
     empty.textContent = q.trim()
       ? "一致するキャストがありません。検索語を変えてみてください。"
-      : "出勤データがありません。";
+      : state.boardMode === "today"
+        ? "本日の出勤データがありません。"
+        : "週間出勤データがありません。";
     root.appendChild(empty);
     return;
   }
@@ -117,7 +195,7 @@ function renderRoster() {
   for (const g of girls) {
     root.appendChild(
       makeCastButton(g, {
-        todayLabel: todayTime(g),
+        todayLabel: todayLabelFor(g, g.staff),
         scrollToDetail: true,
       })
     );
@@ -349,10 +427,49 @@ function renderMeta() {
 }
 
 function syncViewNav() {
+  const mode = state.boardMode;
   document.querySelectorAll(".view-link").forEach((a) => {
-    const target = a.getAttribute("href") || "";
-    const isBoard = target === "#board" || target.endsWith("index.html#board");
-    a.classList.toggle("active", isBoard);
+    const view = a.getAttribute("data-view");
+    if (!view) return;
+    a.classList.toggle("active", view === mode);
+  });
+}
+
+function applyBoardMode(mode, { scroll } = {}) {
+  state.boardMode = mode === "week" ? "week" : "today";
+  const wantHash = state.boardMode === "week" ? "#week" : "#today";
+  if (location.hash !== wantHash && location.hash !== "#board") {
+    history.replaceState(null, "", `${location.pathname}${location.search}${wantHash}`);
+  } else if (location.hash === "#board") {
+    history.replaceState(null, "", `${location.pathname}${location.search}${wantHash}`);
+  }
+  syncBoardChrome();
+  syncViewNav();
+  renderRoster();
+  if (scroll) {
+    const board = $("board");
+    if (board) board.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function setupBoardMode() {
+  state.boardMode = boardModeFromHash();
+  const wantHash = state.boardMode === "week" ? "#week" : "#today";
+  if (!location.hash || location.hash === "#board") {
+    history.replaceState(
+      null,
+      "",
+      `${location.pathname}${location.search}${wantHash}`
+    );
+  }
+  syncBoardChrome();
+  window.addEventListener("hashchange", () => {
+    const next = boardModeFromHash();
+    if (next === state.boardMode) {
+      syncViewNav();
+      return;
+    }
+    applyBoardMode(next, { scroll: true });
   });
 }
 
@@ -422,6 +539,7 @@ async function boot() {
     );
   }
   renderMeta();
+  setupBoardMode();
   setupSearch();
   renderRoster();
   syncViewNav();
@@ -440,8 +558,10 @@ async function boot() {
     return;
   }
 
+  const pool =
+    state.boardMode === "today" ? rosterPeople() : state.data.schedule || [];
   const preferred =
-    (state.data.schedule || []).find((g) => commentsFor(g.name).length) ||
+    pool.find((g) => commentsFor(g.name).length) ||
     staffList().find((g) => commentsFor(g.name).length);
   if (preferred) selectName(preferred.name, false);
 }

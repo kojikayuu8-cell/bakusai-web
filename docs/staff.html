@@ -21,7 +21,8 @@
       </div>
       <div class="site-nav-row site-nav-views" aria-label="表示切替">
         <span class="site-nav-label">表示</span>
-        <a class="view-link" href="index.html#board">出勤表</a>
+        <a class="view-link" data-view="today" href="index.html#today">当日出勤</a>
+        <a class="view-link" data-view="week" href="index.html#week">週間出勤</a>
         <a class="view-link active" href="staff.html">在籍一覧</a>
         <a class="view-link" href="rank.html">ランキング</a>
       </div>
@@ -184,7 +185,7 @@
         a.className = "cast";
         const shopId = (window.MitechoShop && MitechoShop.currentShop()) || "bra";
         const qParam = q.trim() ? `&q=${encodeURIComponent(q.trim())}` : "";
-        a.href = `index.html?shop=${encodeURIComponent(shopId)}&name=${encodeURIComponent(p.name)}${qParam}#board`;
+        a.href = `index.html?shop=${encodeURIComponent(shopId)}&name=${encodeURIComponent(p.name)}${qParam}#today`;
         a.innerHTML = `
           ${castPhotoHtml(p)}
           <span class="cast-body">
