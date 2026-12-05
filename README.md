@@ -4,7 +4,7 @@
 
 ## Web（みて帳）— 公開ページの見方
 
-`docs/` は週間出勤と爆サイコメントを名前で突き合わせる静的サイトです。対照表（`index.html`）、在籍一覧（`staff.html`）、キャストランキング（`rank.html`）があります。GitHub Pages が選べるフォルダは `/`（ルート）と `/docs` だけなので、公開用サイトはここに置きます。
+`docs/` は週間出勤と爆サイコメントを名前で突き合わせる静的サイトです。出勤表（`index.html`）、在籍一覧（`staff.html`）、キャストランキング（`rank.html`）があります。GitHub Pages が選べるフォルダは `/`（ルート）と `/docs` だけなので、公開用サイトはここに置きます。
 
 **公開 URL（GitHub Pages）:** [https://kojikayuu8-cell.github.io/bakusai-web/](https://kojikayuu8-cell.github.io/bakusai-web/)  
 在籍一覧: [https://kojikayuu8-cell.github.io/bakusai-web/staff.html](https://kojikayuu8-cell.github.io/bakusai-web/staff.html)  
