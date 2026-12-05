@@ -1,0 +1,2645 @@
+{
+  "shop": {
+    "name": "私のブラジャーどこいった？",
+    "area": "日暮里",
+    "official": "https://www.mybra-dh.com/top.html",
+    "staff": "https://www.mybra-dh.com/staff.html",
+    "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON",
+    "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/"
+  },
+  "updated_at": "2026-12-05 10:24 JST",
+  "note": "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。写真は公開サムネをリポジトリに同梱。爆サイは公開レスのキーワード一致のみ。ランキングは高評価−悪評（/rating_list/）があればそれを、無ければ本文の粗めキーワード極性で集計。",
+  "aliases": {
+    "みれ": [
+      "みれ",
+      "ミレ",
+      "みれちゃん",
+      "ミレちゃん"
+    ],
+    "さな": [
+      "さな",
+      "サナ"
+    ],
+    "ゆゆ": [
+      "ゆゆ",
+      "ユユ"
+    ],
+    "ろい": [
+      "ろい",
+      "ロイ"
+    ],
+    "らむ": [
+      "らむ",
+      "ラム"
+    ]
+  },
+  "ranking_method": {
+    "votes": "score = good - bad（POST /rating_list/。HTML の ? は未ログイン表示で、API は数値が返る）",
+    "heuristic": "本文に対する日本語キーワード極性（よかった/神/また行きたい 対 最悪/ダメ/地雷 など）",
+    "prefer": "good または bad が 1 以上なら votes、それ以外は heuristic"
+  },
+  "schedule": [
+    {
+      "name": "ぶぶ",
+      "age": "19",
+      "photo": "assets/photos/01_ぶぶ.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "13:00 ~ 21:00"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "13:00 ~ 21:00"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "—"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "—"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "—"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "—"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
+      "name": "みれ",
+      "age": "19",
+      "photo": "assets/photos/02_みれ.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "11:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "11:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "11:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "11:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "11:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "11:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
+      "name": "ももえ",
+      "age": "18",
+      "photo": "assets/photos/03_ももえ.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
+      "name": "ゆいピー",
+      "age": "20",
+      "photo": "assets/photos/04_ゆいピー.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "—"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "—"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "—"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "—"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "—"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
+      "name": "あっぷ",
+      "age": "20",
+      "photo": "assets/photos/05_あっぷ.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
+      "name": "らむ",
+      "age": "19",
+      "photo": "assets/photos/06_らむ.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "10:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
+      "name": "スヌー",
+      "age": "19",
+      "photo": "assets/photos/07_スヌー.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "12:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "12:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "12:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "12:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "12:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "12:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
+      "name": "ひめか",
+      "age": "19",
+      "photo": "assets/photos/08_ひめか.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "12:00 ~ 23:00"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "12:00 ~ 23:00"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "12:00 ~ 23:00"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "12:00 ~ 23:00"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "12:00 ~ 23:00"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "12:00 ~ 23:00"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
+      "name": "さな",
+      "age": "21",
+      "photo": "assets/photos/09_さな.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "13:00 ~ 23:00"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "13:00 ~ 23:00"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "13:00 ~ 23:00"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "13:00 ~ 23:00"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "13:00 ~ 23:00"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "13:00 ~ 23:00"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
+      "name": "ゆゆ",
+      "age": "21",
+      "photo": "assets/photos/10_ゆゆ.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "16:00 ~ 翌0:00"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "—"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "—"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "—"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "—"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "—"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
+      "name": "まひな",
+      "age": "18",
+      "photo": "assets/photos/11_まひな.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "18:00 ~ 23:30"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "18:00 ~ 23:30"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "—"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "—"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "—"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "—"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
+      "name": "ここな",
+      "age": "18",
+      "photo": "assets/photos/12_ここな.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "—"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "13:00 ~ 23:00"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "—"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "—"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "—"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "—"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
+      "name": "はな",
+      "age": "18",
+      "photo": "assets/photos/13_はな.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "—"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "10:00 ~ 15:00"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "—"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "—"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "—"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "—"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
+      "name": "れいね",
+      "age": "18",
+      "photo": "assets/photos/14_れいね.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "—"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "—"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "18:30 ~ 22:30"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "—"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "19:30 ~ 23:30"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "—"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
+      "name": "りおん",
+      "age": "20",
+      "photo": "assets/photos/15_りおん.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "—"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "—"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "13:00 ~ 22:00"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "13:00 ~ 22:00"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "13:00 ~ 22:00"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "13:00 ~ 22:00"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    },
+    {
+      "name": "むむ",
+      "age": "18",
+      "photo": "assets/photos/16_むむ.jpg",
+      "week": [
+        {
+          "date": "12/05(土)",
+          "time": "—"
+        },
+        {
+          "date": "12/06(日)",
+          "time": "—"
+        },
+        {
+          "date": "12/07(月)",
+          "time": "13:00 ~ 20:00"
+        },
+        {
+          "date": "12/08(火)",
+          "time": "—"
+        },
+        {
+          "date": "12/09(水)",
+          "time": "13:00 ~ 20:00"
+        },
+        {
+          "date": "12/10(木)",
+          "time": "13:00 ~ 20:00"
+        },
+        {
+          "date": "12/11(金)",
+          "time": "—"
+        }
+      ]
+    }
+  ],
+  "staff": [
+    {
+      "name": "ももえ",
+      "age": "18",
+      "size": "T166 B86(C) W54 H85",
+      "photo": "assets/photos/03_ももえ.jpg",
+      "schedule_today": "10:00 ~ 00:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5899396"
+    },
+    {
+      "name": "あっぷ",
+      "age": "20",
+      "size": "T160 B88(D) W54 H85",
+      "photo": "assets/photos/05_あっぷ.jpg",
+      "schedule_today": "10:00 ~ 00:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5897976"
+    },
+    {
+      "name": "スヌー",
+      "age": "19",
+      "size": "T150 B85(C) W54 H85",
+      "photo": "assets/photos/07_スヌー.jpg",
+      "schedule_today": "12:00 ~ 00:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5895203"
+    },
+    {
+      "name": "らむ",
+      "age": "19",
+      "size": "T155 B85(C) W55 H85",
+      "photo": "assets/photos/06_らむ.jpg",
+      "schedule_today": "10:00 ~ 00:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5334180"
+    },
+    {
+      "name": "ひめか",
+      "age": "19",
+      "size": "T160 B86(D) W53 H84",
+      "photo": "assets/photos/08_ひめか.jpg",
+      "schedule_today": "12:00 ~ 23:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5783509"
+    },
+    {
+      "name": "みれ",
+      "age": "19",
+      "size": "T165 B87(D) W53 H85",
+      "photo": "assets/photos/02_みれ.jpg",
+      "schedule_today": "11:00 ~ 00:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5292929"
+    },
+    {
+      "name": "ゆいピー",
+      "age": "20",
+      "size": "T163 B88(E) W54 H86",
+      "photo": "assets/photos/04_ゆいピー.jpg",
+      "schedule_today": "10:00 ~ 00:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5887266"
+    },
+    {
+      "name": "Ru tan",
+      "age": "19",
+      "size": "T168 B87(D) W53 H85",
+      "photo": "assets/photos/s08_Ru_tan.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5883719"
+    },
+    {
+      "name": "くらら",
+      "age": "19",
+      "size": "T160 B87(E) W53 H84",
+      "photo": "assets/photos/s09_くらら.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5294130"
+    },
+    {
+      "name": "れむ",
+      "age": "18",
+      "size": "T163 B88(G) W53 H84",
+      "photo": "assets/photos/s10_れむ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5840683"
+    },
+    {
+      "name": "ろい",
+      "age": "19",
+      "size": "T164 B86(D) W54 H85",
+      "photo": "assets/photos/s11_ろい.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5282394"
+    },
+    {
+      "name": "くらん",
+      "age": "18",
+      "size": "T162 B88(E) W53 H85",
+      "photo": "assets/photos/s12_くらん.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5822667"
+    },
+    {
+      "name": "くるみ",
+      "age": "19",
+      "size": "T168 B86(C) W53 H85",
+      "photo": "assets/photos/s13_くるみ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5846943"
+    },
+    {
+      "name": "りおん",
+      "age": "20",
+      "size": "T158 B86(D) W53 H84",
+      "photo": "assets/photos/15_りおん.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5813771"
+    },
+    {
+      "name": "こい",
+      "age": "18",
+      "size": "T165 B83(C) W52 H83",
+      "photo": "assets/photos/s15_こい.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5642231"
+    },
+    {
+      "name": "ここな",
+      "age": "18",
+      "size": "T154 B84(B) W54 H85",
+      "photo": "assets/photos/12_ここな.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5647623"
+    },
+    {
+      "name": "ともみ",
+      "age": "20",
+      "size": "T154 B86(D) W54 H85",
+      "photo": "assets/photos/s17_ともみ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5744293"
+    },
+    {
+      "name": "ビンビン",
+      "age": "19",
+      "size": "T159 B88(F) W54 H87",
+      "photo": "assets/photos/s18_ビンビン.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5294131"
+    },
+    {
+      "name": "まひな",
+      "age": "18",
+      "size": "T169 B85(C) W52 H84",
+      "photo": "assets/photos/11_まひな.jpg",
+      "schedule_today": "18:00 ~ 23:30",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5645541"
+    },
+    {
+      "name": "れいね",
+      "age": "18",
+      "size": "T159 B87(E) W54 H87",
+      "photo": "assets/photos/14_れいね.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5282402"
+    },
+    {
+      "name": "ゆゆ",
+      "age": "21",
+      "size": "T155 B90(G) W54 H88",
+      "photo": "assets/photos/10_ゆゆ.jpg",
+      "schedule_today": "16:00 ~ 00:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5282410"
+    },
+    {
+      "name": "さな",
+      "age": "21",
+      "size": "T161 B86(D) W53 H86",
+      "photo": "assets/photos/09_さな.jpg",
+      "schedule_today": "13:00 ~ 23:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5294140"
+    },
+    {
+      "name": "むむ",
+      "age": "18",
+      "size": "T167 B87(D) W53 H85",
+      "photo": "assets/photos/16_むむ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5360463"
+    },
+    {
+      "name": "あの",
+      "age": "18",
+      "size": "T158 B86(C) W54 H87",
+      "photo": "assets/photos/s24_あの.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5444931"
+    },
+    {
+      "name": "えの",
+      "age": "18",
+      "size": "T149 B85(C) W54 H86",
+      "photo": "assets/photos/s25_えの.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5607050"
+    },
+    {
+      "name": "ミツキ",
+      "age": "19",
+      "size": "T161 B87(E) W53 H85",
+      "photo": "assets/photos/s26_ミツキ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5294124"
+    },
+    {
+      "name": "ひかり",
+      "age": "18",
+      "size": "T168 B84(C) W53 H85",
+      "photo": "assets/photos/s27_ひかり.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5586836"
+    },
+    {
+      "name": "はな",
+      "age": "18",
+      "size": "T153 B85(C) W54 H86",
+      "photo": "assets/photos/13_はな.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5586838"
+    },
+    {
+      "name": "ルシ",
+      "age": "19",
+      "size": "T159 B89(F) W54 H87",
+      "photo": "assets/photos/s29_ルシ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5294137"
+    },
+    {
+      "name": "ぶぶ",
+      "age": "19",
+      "size": "T160 B85(C) W53 H84",
+      "photo": "assets/photos/01_ぶぶ.jpg",
+      "schedule_today": "13:00 ~ 21:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5341880"
+    },
+    {
+      "name": "あい",
+      "age": "18",
+      "size": "T149 B86(C) W54 H86",
+      "photo": "assets/photos/s31_あい.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5812644"
+    },
+    {
+      "name": "こよね",
+      "age": "19",
+      "size": "T168 B88(E) W54 H86",
+      "photo": "assets/photos/s32_こよね.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5844503"
+    },
+    {
+      "name": "そあ",
+      "age": "19",
+      "size": "T154 B87(D) W54 H86",
+      "photo": "assets/photos/s33_そあ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5412924"
+    },
+    {
+      "name": "ジャスミン",
+      "age": "19",
+      "size": "T165 B86(C) W53 H85",
+      "photo": "assets/photos/s34_ジャスミン.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5702683"
+    },
+    {
+      "name": "れれあ",
+      "age": "20",
+      "size": "T165 B87(D) W55 H87",
+      "photo": "assets/photos/s35_れれあ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5826036"
+    },
+    {
+      "name": "にゅっぱ",
+      "age": "18",
+      "size": "T160 B89(F) W54 H87",
+      "photo": "assets/photos/s36_にゅっぱ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5674054"
+    },
+    {
+      "name": "チョコミン",
+      "age": "19",
+      "size": "T157 B87(E) W53 H85",
+      "photo": "assets/photos/s37_チョコミン.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5758507"
+    },
+    {
+      "name": "ポニョ",
+      "age": "18",
+      "size": "T155 B84(C) W53 H84",
+      "photo": "assets/photos/s38_ポニョ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5791546"
+    },
+    {
+      "name": "みね",
+      "age": "18",
+      "size": "T165 B87(D) W53 H85",
+      "photo": "assets/photos/s39_みね.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5338232"
+    },
+    {
+      "name": "ローズ",
+      "age": "18",
+      "size": "T158 B85(C) W54 H86",
+      "photo": "assets/photos/s40_ローズ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5292933"
+    },
+    {
+      "name": "ぬあ",
+      "age": "20",
+      "size": "T167 B88(E) W54 H89",
+      "photo": "assets/photos/s41_ぬあ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5489530"
+    },
+    {
+      "name": "ふわ",
+      "age": "20",
+      "size": "T160 B89(G) W54 H86",
+      "photo": "assets/photos/s42_ふわ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5814291"
+    },
+    {
+      "name": "みょっか",
+      "age": "20",
+      "size": "T160 B88(F) W55 H86",
+      "photo": "assets/photos/s43_みょっか.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5791547"
+    },
+    {
+      "name": "りな",
+      "age": "20",
+      "size": "T153 B89(F) W53 H87",
+      "photo": "assets/photos/s44_りな.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5294138"
+    },
+    {
+      "name": "べびん",
+      "age": "20",
+      "size": "T162 B88(E) W53 H85",
+      "photo": "assets/photos/s45_べびん.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5782003"
+    },
+    {
+      "name": "キャラメ",
+      "age": "18",
+      "size": "T155 B86(D) W53 H85",
+      "photo": "assets/photos/s46_キャラメ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5756689"
+    },
+    {
+      "name": "シャロン",
+      "age": "20",
+      "size": "T157 B86(D) W54 H85",
+      "photo": "assets/photos/s47_シャロン.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5760237"
+    },
+    {
+      "name": "うるる",
+      "age": "19",
+      "size": "T164 B86(C) W54 H85",
+      "photo": "assets/photos/s48_うるる.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5400880"
+    },
+    {
+      "name": "RuRu",
+      "age": "18",
+      "size": "T155 B87(E) W54 H85",
+      "photo": "assets/photos/s49_RuRu.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5872706"
+    },
+    {
+      "name": "キャロル",
+      "age": "18",
+      "size": "T160 B86(D) W53 H85",
+      "photo": "assets/photos/s50_キャロル.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5756589"
+    },
+    {
+      "name": "みなな",
+      "age": "18",
+      "size": "T166 B85(B) W54 H84",
+      "photo": "assets/photos/s51_みなな.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5861031"
+    },
+    {
+      "name": "みいお",
+      "age": "18",
+      "size": "T160 B86(C) W54 H85",
+      "photo": "assets/photos/s52_みいお.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5794666"
+    },
+    {
+      "name": "まゆ",
+      "age": "20",
+      "size": "T157 B89(F) W54 H86",
+      "photo": "assets/photos/s53_まゆ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5295352"
+    },
+    {
+      "name": "ロロ",
+      "age": "19",
+      "size": "T166 B86(C) W54 H85",
+      "photo": "assets/photos/s54_ロロ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5864570"
+    },
+    {
+      "name": "ペな",
+      "age": "19",
+      "size": "T158 B88(E) W54 H87",
+      "photo": "assets/photos/s55_ペな.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5499833"
+    },
+    {
+      "name": "セシル",
+      "age": "19",
+      "size": "T168 B87(E) W53 H85",
+      "photo": "assets/photos/s56_セシル.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5863770"
+    },
+    {
+      "name": "みや",
+      "age": "20",
+      "size": "T160 B87(E) W54 H86",
+      "photo": "assets/photos/s57_みや.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5865930"
+    },
+    {
+      "name": "アニョ",
+      "age": "18",
+      "size": "T170 B87(D) W54 H86",
+      "photo": "assets/photos/s58_アニョ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5876543"
+    },
+    {
+      "name": "なみみ",
+      "age": "18",
+      "size": "T164 B86(D) W54 H85",
+      "photo": "assets/photos/s59_なみみ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5898696"
+    },
+    {
+      "name": "きゅの",
+      "age": "18",
+      "size": "T158 B86(C) W54 H84",
+      "photo": "assets/photos/s60_きゅの.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5898694"
+    },
+    {
+      "name": "にゅ",
+      "age": "19",
+      "size": "T150 B85(C) W52 H84",
+      "photo": "assets/photos/s61_にゅ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5396212"
+    },
+    {
+      "name": "つや",
+      "age": "19",
+      "size": "T157 B85(C) W52 H84",
+      "photo": "assets/photos/s62_つや.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5898217"
+    },
+    {
+      "name": "ベる",
+      "age": "19",
+      "size": "T165 B89(F) W56 H87",
+      "photo": "assets/photos/s63_ベる.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5620278"
+    },
+    {
+      "name": "かるね",
+      "age": "20",
+      "size": "T160 B86(D) W54 H86",
+      "photo": "assets/photos/s64_かるね.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5883634"
+    }
+  ],
+  "comments": [
+    {
+      "res": 594,
+      "datetime": "2026/12/04 18:25",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑱",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/",
+      "tid": "13622254",
+      "body": "ミレちゃん苦戦してるね",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": -1,
+        "label": "neg",
+        "pos_hits": [],
+        "neg_hits": [
+          "苦戦"
+        ]
+      },
+      "score": -1,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 1
+    },
+    {
+      "res": 600,
+      "datetime": "2026/12/04 23:19",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑱",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/",
+      "tid": "13622254",
+      "body": ">>594\n悪くないのに",
+      "quote": "ミレちゃん苦戦してるね",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "悪くない"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 271,
+      "datetime": "2026/08/06 11:29",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑮",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13397736/",
+      "tid": "13397736",
+      "body": "ミレどうした？",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 963,
+      "datetime": "2026/07/25 11:49",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑭",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13328375/",
+      "tid": "13328375",
+      "body": "ミレは何で客を先に退出させるの？\n何か意味あんの？",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 967,
+      "datetime": "2026/07/25 18:17",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑭",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13328375/",
+      "tid": "13328375",
+      "body": ">>963\nおしっこがしたいんだよ",
+      "quote": "ミレは何で客を先に退出させるの？\n何か意味あんの？",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 706,
+      "datetime": "2026/05/30 06:56",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": "ミレはいまでもファックファック言うのか",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 707,
+      "datetime": "2026/05/30 09:53",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": ">>702\nミレは生なんかやらないでしょー\n理由はとても書けないが。",
+      "quote": "みれに5回入ってやっと無課金NN、最高すぎた",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 502,
+      "datetime": "2026/05/20 10:03",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": "ミレを見れ",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 536,
+      "datetime": "2026/03/20 20:06",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑫",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13135686/",
+      "tid": "13135686",
+      "body": ">>534\nということはミレちゃんとはまったく別人？",
+      "quote": "コヨリのタトゥーに撃沈　おっ◯ちませーん😭",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 453,
+      "datetime": "2026/03/15 01:07",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑫",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13135686/",
+      "tid": "13135686",
+      "body": "コヨリってミレちゃん？",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 760,
+      "datetime": "2026/02/03 18:37",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑪",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13013628/",
+      "tid": "13013628",
+      "body": "ミレちゃんは何で来てくれないの？\n誰か何かしたの？",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "rating_list",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 887,
+      "datetime": "2024/05/17 19:18",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": "久しぶりだな管理人www\nゴッツがお前と同一人物かまだ確認できていないが相変わらずバカなんだなWWW←お前の真似だ\n前々から日本語が不自由なのは知っていたがシュミレーションじゃなくてシミュレーションなwww\nお前は日本語が比較的達者な外国人か？\n風俗放浪記が嫌いな層で実際に通報している奴は極少数だろう\n数が集まれば通報だけでも有効だが手っ取り早いのは刑事告発だな\n万一永住者だけでスタッフ構成する店が存在する可能性は否定できないが外国人を使っている店が違法なのは明らか\nだが警察は外国人犯罪に対して腰がとても重い\nそこで入館大使館へのリークも大事になってくる\n店は簡単に潰せるが管理人を逮捕させるためにはあらゆるレポの魚拓を取っておくこと\n放浪記は三流弁護士の助言で善意の第三者を決めこめると信じているようだが残念ながらお前らは悪意だ\n風俗ポータルと体験ブログの決定的な違いがここだ",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire.txt",
+      "rating_source": "rating_list",
+      "heuristic": {
+        "polarity": -2,
+        "label": "neg",
+        "pos_hits": [],
+        "neg_hits": [
+          "残念",
+          "嫌い"
+        ]
+      },
+      "score": -2,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 1
+    },
+    {
+      "res": 464,
+      "datetime": "2026/11/29 16:50",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑱",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/",
+      "tid": "13622254",
+      "body": ">>452\n経産の３０後半",
+      "quote": "みれはかなり可愛い？",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 465,
+      "datetime": "2026/11/29 16:51",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑱",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/",
+      "tid": "13622254",
+      "body": ">>452\n綺麗な方だよ",
+      "quote": "みれはかなり可愛い？",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "綺麗"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 452,
+      "datetime": "2026/11/29 11:21",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑱",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/",
+      "tid": "13622254",
+      "body": "みれはかなり可愛い？",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "可愛い"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 455,
+      "datetime": "2026/11/29 13:13",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑱",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/",
+      "tid": "13622254",
+      "body": ">>452\nマイケル！\n30代\n土台\n常識人",
+      "quote": "みれはかなり可愛い？",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 972,
+      "datetime": "2026/10/05 14:03",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑯",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13448597/",
+      "tid": "13448597",
+      "body": ">>971\n在籍一覧を見てみれば",
+      "quote": ">>968\n本気とはどういうことですか？\n仕事の関係で約2年ぶりに日暮里戻ってきたので、前に所属していた子しかわからなくて。",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 976,
+      "datetime": "2026/10/05 16:22",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑯",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13448597/",
+      "tid": "13448597",
+      "body": ">>972\n見たのですが、ほとんど誰が誰だかわからず、名前だけ変わったのかと。\nみんな移籍してしまいましたか？",
+      "quote": ">>971\n在籍一覧を見てみれば",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 851,
+      "datetime": "2026/09/29 23:23",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑯",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13448597/",
+      "tid": "13448597",
+      "body": ">>843\nファッキュージャップと言われました\n本気で感じると言うみたいです",
+      "quote": "みれは今でもイエース、ファックと言いますか",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 852,
+      "datetime": "2026/09/29 23:32",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑯",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13448597/",
+      "tid": "13448597",
+      "body": ">>843\n課金Ｎも習得してます",
+      "quote": "みれは今でもイエース、ファックと言いますか",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 861,
+      "datetime": "2026/09/30 09:33",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑯",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13448597/",
+      "tid": "13448597",
+      "body": ">>860\nなに！？\nみれは子供いるのか！\nびっくり",
+      "quote": ">>854\n子持ちのおばさんで良ければどうぞ",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 862,
+      "datetime": "2026/09/30 10:18",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑯",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13448597/",
+      "tid": "13448597",
+      "body": ">>861\n2.3年前に30は過ぎてた",
+      "quote": ">>860\nなに！？\nみれは子供いるのか！\nびっくり",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 843,
+      "datetime": "2026/09/29 15:26",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑯",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13448597/",
+      "tid": "13448597",
+      "body": "みれは今でもイエース、ファックと言いますか",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 317,
+      "datetime": "2026/06/28 20:56",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑭",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13328375/",
+      "tid": "13328375",
+      "body": "みれちゃん、だれか入った人いますかね？",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 318,
+      "datetime": "2026/06/28 21:05",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑭",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13328375/",
+      "tid": "13328375",
+      "body": ">>317\n普通かなぁ\n誰はいったことあります？",
+      "quote": "みれちゃん、だれか入った人いますかね？",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 319,
+      "datetime": "2026/06/28 22:01",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑭",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13328375/",
+      "tid": "13328375",
+      "body": ">>317\nどプロだよ\n詳しくは書けないけど。\nそういうの好きなら楽しめるとおもう。",
+      "quote": "みれちゃん、だれか入った人いますかね？",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "好き"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 702,
+      "datetime": "2026/05/29 23:56",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": "みれに5回入ってやっと無課金NN、最高すぎた",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "最高すぎ"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 703,
+      "datetime": "2026/05/30 00:19",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": ">>702\nはいはい、良かったですねー",
+      "quote": "みれに5回入ってやっと無課金NN、最高すぎた",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "良かった"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 704,
+      "datetime": "2026/05/30 06:19",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": ">>702\n俺も別の嬢だけど３回目で「今日はご褒美にNで良いよ」って言われたけど「俺失敗した事あるから」って言って断った\nやっぱり怖い",
+      "quote": "みれに5回入ってやっと無課金NN、最高すぎた",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "良い"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 705,
+      "datetime": "2026/05/30 06:24",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": "みれ今日がラストじゃん",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 707,
+      "datetime": "2026/05/30 09:53",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": ">>702\nミレは生なんかやらないでしょー\n理由はとても書けないが。",
+      "quote": "みれに5回入ってやっと無課金NN、最高すぎた",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 515,
+      "datetime": "2026/05/20 22:08",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": "みれは髪下ろした方が可愛い、写真で損してるな",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "可愛い"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 531,
+      "datetime": "2026/05/21 20:12",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": ">>515\nマイケル・ジャクソンじゃなかったっけ",
+      "quote": "みれは髪下ろした方が可愛い、写真で損してるな",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": -1,
+        "label": "neg",
+        "pos_hits": [],
+        "neg_hits": [
+          "クソ"
+        ]
+      },
+      "score": -1,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 1
+    },
+    {
+      "res": 455,
+      "datetime": "2026/05/18 08:48",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": "インスタグラムでイチゴとかナミエみれなくなってしまったんだけどなぜだ。",
+      "quote": "",
+      "names": [
+        "みれ",
+        "らむ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 463,
+      "datetime": "2026/05/18 16:46",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": ">>455\n次のオマンコ屋を探せって",
+      "quote": "インスタグラムでイチゴとかナミエみれなくなってしまったんだけどなぜだ。",
+      "names": [
+        "みれ",
+        "らむ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 480,
+      "datetime": "2026/05/19 09:36",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": ">>455\nインスタがあるって知らなかった。検索方法教えてください。",
+      "quote": "インスタグラムでイチゴとかナミエみれなくなってしまったんだけどなぜだ。",
+      "names": [
+        "みれ",
+        "らむ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 334,
+      "datetime": "2026/05/10 21:51",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": "みれちゃんは何で来ないの？\n来ても途中休場が多くね？\n横綱だから？",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 778,
+      "datetime": "2026/04/05 13:23",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑫",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13135686/",
+      "tid": "13135686",
+      "body": "おじさんさんの傷付いた心を癒してくれたのはあのちゃんでした。\nあれ？レポとちがくね？DKどころかキスもできないよ？シャワーもセルフなの？イチャイチャって？濃厚？サービスが良い？は？\nレポ書いてるヤツって20代とか30代前半くらいの若いイケメンなの？\nって疑念を抱くほどレポと乖離した体験をしてるわたしですが、あのちゃんは違います。\nこんなに若いコとのDKとイチャイチャ。アヘアヘのイキっぷりをみれるなんて最&高でした。久しぶりに楽しかった",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "良い"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 779,
+      "datetime": "2026/04/05 14:30",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑫",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13135686/",
+      "tid": "13135686",
+      "body": ">>778\n何を言いたいのかわかんない\nあのなんかブスだ\n毎日売れ残り",
+      "quote": "おじさんさんの傷付いた心を癒してくれたのはあのちゃんでした。\nあれ？レポとちがくね？DKどころかキスもできないよ？シャワーもセルフなの？イチャイチャって？濃厚？サービスが良い？は？\nレポ書いてるヤツって20代とか30代前半くらいの若いイケメンなの？\nって疑念を抱くほどレポと乖離した体験をしてるわたしですが、あのちゃんは違います。\nこんなに若いコとのDKとイチャイチャ。アヘアヘのイキっぷりをみれるなんて最&高でした。久しぶりに楽しかった",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": -1,
+        "label": "neg",
+        "pos_hits": [],
+        "neg_hits": [
+          "ブス"
+        ]
+      },
+      "score": -1,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 1
+    },
+    {
+      "res": 785,
+      "datetime": "2026/04/05 17:35",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑫",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13135686/",
+      "tid": "13135686",
+      "body": ">>778\nお前はジジイで不細工ってことだな",
+      "quote": "おじさんさんの傷付いた心を癒してくれたのはあのちゃんでした。\nあれ？レポとちがくね？DKどころかキスもできないよ？シャワーもセルフなの？イチャイチャって？濃厚？サービスが良い？は？\nレポ書いてるヤツって20代とか30代前半くらいの若いイケメンなの？\nって疑念を抱くほどレポと乖離した体験をしてるわたしですが、あのちゃんは違います。\nこんなに若いコとのDKとイチャイチャ。アヘアヘのイキっぷりをみれるなんて最&高でした。久しぶりに楽しかった",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 638,
+      "datetime": "2026/01/24 13:19",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑪",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13013628/",
+      "tid": "13013628",
+      "body": ">>633\n636さんの言う通り、入ってみればわかるよ。言葉にできない良さもあるし。\n自分はカタコトの英語が通じて話せるともっと楽しめる。\nあと635さんの言うベロンベロンチューが正義すぎます。",
+      "quote": ">>628\n未経験です。\n外国人の良さ教えてください。",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 690,
+      "datetime": "2025/11/13 13:24",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑩",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=12885672/",
+      "tid": "12885672",
+      "body": "みれちゃん、スゴい美人だった！\n写真よりも実物の方が全然いい！",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "美人"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 692,
+      "datetime": "2025/11/13 13:27",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑩",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=12885672/",
+      "tid": "12885672",
+      "body": ">>690\n後ろからみるとエロい\nスタイルがいい\n乳がカタメなのが残念",
+      "quote": "みれちゃん、スゴい美人だった！\n写真よりも実物の方が全然いい！",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": -1,
+        "label": "neg",
+        "pos_hits": [],
+        "neg_hits": [
+          "残念"
+        ]
+      },
+      "score": -1,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 1
+    },
+    {
+      "res": 694,
+      "datetime": "2025/11/13 15:20",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑩",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=12885672/",
+      "tid": "12885672",
+      "body": ">>690\nマイケル",
+      "quote": "みれちゃん、スゴい美人だった！\n写真よりも実物の方が全然いい！",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 754,
+      "datetime": "2025/09/14 07:36",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑨",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=12251734/",
+      "tid": "12251734",
+      "body": ">>752\nそれはあるとおもいます！\nみれちゃん・D表記だけどF！\nミツキちゃん・C表記→爆乳　　ちょっと前に表記かわってたかも。",
+      "quote": ">>751\n知らないけど偽乳の子は入れる前の表記にしてるような気がしなくもない",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 918,
+      "datetime": "2024/10/21 06:41",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑧",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=12125887/",
+      "tid": "12125887",
+      "body": ">>917\nさすがにHPみればわかるやろ",
+      "quote": ">>913\n何て名前でいるの？",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 695,
+      "datetime": "2024/06/25 19:16",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑥",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11929773/",
+      "tid": "11929773",
+      "body": "ウララ居ないの 指名した事あるなら\nお店に聞いてみれば 他の店の子聞いた時ある",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 813,
+      "datetime": "2024/05/12 18:23",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": "当欠してるかどうかって、どこかのサイトの出勤みればすぐわかりますか？",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 814,
+      "datetime": "2024/05/12 20:41",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": ">>813\n電話して聞いたらいいですよ！",
+      "quote": "当欠してるかどうかって、どこかのサイトの出勤みればすぐわかりますか？",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 763,
+      "datetime": "2024/05/08 02:49",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": "エライサ顔はちょいブサ　おっぱいGくらいかな？下に土台があるっぽい\nスタイルは身長が割とデカくてむっちりデブでは無い\n正直最初部屋に入って来た時はちょっと残念感があったけどプレイは一生懸命やってくれたよ　貪るようにDKしてくれるし指入れも大丈夫だった\n一回終わったあとも向こうから積極的に来てくれて時間一杯サービスしてくれたし終わってみればそんなに悪くなかったかな\nでもビジュアル重視の人はやめたほうがいいと思う",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": -1,
+        "label": "neg",
+        "pos_hits": [],
+        "neg_hits": [
+          "残念"
+        ]
+      },
+      "score": -1,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 1
+    },
+    {
+      "res": 746,
+      "datetime": "2024/05/06 11:45",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": "もまいらみれ隠してんの？もう満員御礼なってるやん。",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 697,
+      "datetime": "2024/05/02 22:06",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": "なんかみれあたりっぽいな",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 411,
+      "datetime": "2024/04/13 19:21",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": ">>410\n治ってないよ\n満もお口も大衆まみれです",
+      "quote": "れむは満州治ったのか",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 447,
+      "datetime": "2024/04/18 10:30",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑤",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11736115/",
+      "tid": "11736115",
+      "body": ">>430\n別にお前らが心配する必要なくね？\n自分の会社と自分の将来の方を最優先に心配すれば？\nあ\n給料安いなら自社の社長に経営傾いてるんですか？\nと同じようなこと言ってみれば？",
+      "quote": "なんでこんなに嬢が減った？\n経営に失敗しとるのか",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 549,
+      "datetime": "2024/02/15 21:07",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ④",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11613287/",
+      "tid": "11613287",
+      "body": "あってみればわかると思いますよ\n本当にいい子です",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "いい子"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 418,
+      "datetime": "2024/02/09 15:08",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ④",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=11613287/",
+      "tid": "11613287",
+      "body": ">>414\n言われてみれば正確でイイ意見だと思う\n私にとって良嬢だけどハマるほどのものがなかったのは\nソレが理由だったのかも",
+      "quote": ">>402\n確かに雰囲気がやや黒いブリー・ラーソンだ。うまいこというね。つけまバチバチだけどね。\nまぁ放浪記なんかではホスピ最高みたいに書かれてるけど、そこまでではないよ。完プロで商売としてやってる冷静さがある。",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    }
+  ],
+  "ranking": [
+    {
+      "name": "みれ",
+      "comment_count": 56,
+      "pos": 11,
+      "neg": 6,
+      "neu": 39,
+      "net_score": 4,
+      "good_votes": 0,
+      "bad_votes": 0,
+      "vote_scored": 0,
+      "heuristic_scored": 56,
+      "photo": "assets/photos/02_みれ.jpg",
+      "age": "19",
+      "rank": 1
+    },
+    {
+      "name": "らむ",
+      "comment_count": 3,
+      "pos": 0,
+      "neg": 0,
+      "neu": 3,
+      "net_score": 0,
+      "good_votes": 0,
+      "bad_votes": 0,
+      "vote_scored": 0,
+      "heuristic_scored": 3,
+      "photo": "assets/photos/06_らむ.jpg",
+      "age": "19",
+      "rank": 2
+    }
+  ]
+}

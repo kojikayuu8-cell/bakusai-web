@@ -1,0 +1,27 @@
+{
+  "note": "Requested /agent/mire_work/* and /agent/bakusai-web/data/* were MISSING on this VM. Packaged available equivalents.",
+  "missing": [
+    "/agent/mire_work/cache/",
+    "/agent/mire_work/cache_kazarimado/",
+    "/agent/result_*.txt",
+    "/agent/mire_comments.txt",
+    "/agent/bakusai-web/data/"
+  ],
+  "hit_counts": {
+    "result_mire.txt": 12,
+    "result_mire_hira.txt": 44
+  },
+  "app_json_comments": 56,
+  "latest_threads": {
+    "bra": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/",
+    "kazarimado": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5919/tid=13629023/"
+  },
+  "files": [
+    "handoff/result_mire.txt",
+    "handoff/result_mire_hira.txt",
+    "handoff/state_mire.json",
+    "handoff/state_mire_hira.json",
+    "handoff/data/app.json",
+    "handoff/MANIFEST.json"
+  ]
+}
