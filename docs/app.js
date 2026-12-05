@@ -234,11 +234,19 @@ async function boot() {
   if (window.MitechoShop) {
     await MitechoShop.renderShopSwitch("shopSwitch");
   }
+  const wanted =
+    (window.MitechoShop && MitechoShop.currentShop()) || "bra";
   const dataUrl =
-    (window.MitechoShop && MitechoShop.dataUrl()) || "./data/bra.json";
+    (window.MitechoShop && MitechoShop.dataUrl(wanted)) ||
+    `./data/${wanted}.json`;
   const res = await fetch(dataUrl, { cache: "no-store" });
   if (!res.ok) throw new Error(`${res.status} ${dataUrl}`);
   state.data = await res.json();
+  if (state.data.shop_id && state.data.shop_id !== wanted) {
+    throw new Error(
+      `店舗データの不一致: 要求=${wanted} 実際=${state.data.shop_id}`
+    );
+  }
   renderMeta();
   renderRoster();
   syncViewNav();

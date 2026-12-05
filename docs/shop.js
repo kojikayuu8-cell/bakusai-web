@@ -3,6 +3,22 @@
   const DEFAULT_SHOP = "bra";
   const KEY = "mitecho_shop";
 
+  /** GitHub Pages の /repo/ 配下でも壊れないベースパス（末尾スラッシュ付き） */
+  function siteBase() {
+    const path = location.pathname || "/";
+    if (/\.html?$/i.test(path)) {
+      return path.replace(/[^/]+$/, "");
+    }
+    return path.endsWith("/") ? path : `${path}/`;
+  }
+
+  function pageUrl(file, shop, hash) {
+    const url = new URL(siteBase() + (file || "index.html"), location.origin);
+    if (shop) url.searchParams.set("shop", shop);
+    if (hash) url.hash = hash.startsWith("#") ? hash : `#${hash}`;
+    return url.pathname + url.search + url.hash;
+  }
+
   function currentShop() {
     const q = new URLSearchParams(location.search).get("shop");
     if (q) {
@@ -22,21 +38,31 @@
 
   function dataUrl(shop) {
     const id = shop || currentShop();
-    // bra は後方互換で app.json も可だが、shops と揃えて {id}.json を優先
-    return `./data/${id}.json`;
+    // siteBase 付きのルート相対にして、/bakusai-web（スラッシュ無し）でも
+    // /data/... に飛ばないようにする
+    return `${siteBase()}data/${id}.json`;
   }
 
   function withShop(href) {
     const shop = currentShop();
-    const url = new URL(href, location.href);
-    url.searchParams.set("shop", shop);
-    // keep relative path + search + hash
-    return url.pathname.split("/").pop() + url.search + url.hash;
+    const raw = href || "index.html";
+    if (raw.startsWith("#")) {
+      return pageUrl("index.html", shop, raw);
+    }
+    const url = new URL(raw, location.origin + siteBase());
+    const file = (url.pathname.split("/").pop() || "index.html").replace(
+      /^\s*$/,
+      "index.html"
+    );
+    const known = /^(index|staff|rank)\.html$/i.test(file) ? file : "index.html";
+    return pageUrl(known, shop, url.hash || "");
   }
 
   async function loadShops() {
     try {
-      const res = await fetch("./data/shops.json", { cache: "no-store" });
+      const res = await fetch(`${siteBase()}data/shops.json`, {
+        cache: "no-store",
+      });
       if (!res.ok) return [];
       return await res.json();
     } catch (_) {
@@ -55,12 +81,18 @@
       }
       el.className = "shop-switch";
       el.setAttribute("aria-label", "店舗切替");
+      // いまのページ種を保ったまま shop だけ差し替え
+      const file =
+        (location.pathname.split("/").pop() || "index.html").match(
+          /^(index|staff|rank)\.html$/i
+        )?.[0] || "index.html";
       el.innerHTML = shops
         .map((s) => {
-          const href = new URL(location.href);
-          href.searchParams.set("shop", s.id);
+          const href = pageUrl(file, s.id, location.hash || "");
           const cls = s.id === active ? "shop-chip active" : "shop-chip";
-          return `<a class="${cls}" href="${href.pathname.split("/").pop()}${href.search}${href.hash}">${escape(s.short_name || s.name)}</a>`;
+          return `<a class="${cls}" href="${href}">${escape(
+            s.short_name || s.name
+          )}</a>`;
         })
         .join("");
     });
@@ -77,24 +109,26 @@
   function rewriteInternalLinks() {
     document.querySelectorAll("a[href]").forEach((a) => {
       const href = a.getAttribute("href") || "";
-      if (!/^(index|staff|rank)\.html|^#/.test(href) && href !== "index.html" && !href.startsWith("staff") && !href.startsWith("rank") && href !== "#board") {
-        return;
-      }
-      if (href.startsWith("http") || href.startsWith("mailto:")) return;
       if (a.classList.contains("shop-chip")) return;
-      // preserve hash-only
-      if (href.startsWith("#")) {
-        a.setAttribute("href", withShop("index.html" + href));
-        return;
-      }
+      if (href.startsWith("http") || href.startsWith("mailto:")) return;
+      const isInternal =
+        href.startsWith("#") ||
+        href === "index.html" ||
+        href.startsWith("index.html") ||
+        href.startsWith("staff.html") ||
+        href.startsWith("rank.html") ||
+        href === "#board";
+      if (!isInternal) return;
       a.setAttribute("href", withShop(href));
     });
   }
 
   global.MitechoShop = {
+    siteBase,
     currentShop,
     dataUrl,
     withShop,
+    pageUrl,
     renderShopSwitch,
     rewriteInternalLinks,
   };
