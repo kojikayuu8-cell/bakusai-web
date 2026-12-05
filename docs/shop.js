@@ -12,8 +12,14 @@
     return path.endsWith("/") ? path : `${path}/`;
   }
 
-  function pageUrl(file, shop, hash) {
+  function pageUrl(file, shop, hash, params) {
     const url = new URL(siteBase() + (file || "index.html"), location.origin);
+    if (params) {
+      Object.entries(params).forEach(([key, value]) => {
+        if (value == null || value === "") return;
+        url.searchParams.set(key, String(value));
+      });
+    }
     if (shop) url.searchParams.set("shop", shop);
     if (hash) url.hash = hash.startsWith("#") ? hash : `#${hash}`;
     return url.pathname + url.search + url.hash;
@@ -55,7 +61,13 @@
       "index.html"
     );
     const known = /^(index|staff|rank)\.html$/i.test(file) ? file : "index.html";
-    return pageUrl(known, shop, url.hash || "");
+    // name など既存クエリを残し、shop だけ現在店舗で上書きする
+    const params = {};
+    url.searchParams.forEach((value, key) => {
+      if (key === "shop") return;
+      params[key] = value;
+    });
+    return pageUrl(known, shop, url.hash || "", params);
   }
 
   async function loadShops() {
