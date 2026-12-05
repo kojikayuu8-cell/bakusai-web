@@ -123,6 +123,7 @@ def docs_shops_index(shops: list[dict] | None = None) -> list[dict]:
             "short_name": s["short_name"],
             "area": s["area"],
             "data_file": f"{s['id']}.json",
+            "search_placeholders": list(s.get("search_placeholders") or []),
         }
         for s in rows
     ]

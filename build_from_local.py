@@ -368,6 +368,7 @@ def build_shop(shop_id: str, meta: dict | None = None) -> dict:
             "staff": meta["staff_url"],
             "weekly": meta["weekly_url"],
             "bakusai": meta["bakusai_start_url"],
+            "search_placeholders": list(meta.get("search_placeholders") or []),
         },
         "updated_at": now.strftime("%Y-%m-%d %H:%M JST"),
         "source_fetched_at": fetched,

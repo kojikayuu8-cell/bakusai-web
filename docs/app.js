@@ -1,6 +1,7 @@
 const state = {
   data: null,
   selected: null,
+  query: "",
 };
 
 const $ = (id) => document.getElementById(id);
@@ -44,7 +45,11 @@ function castPhotoHtml(person) {
 }
 
 function makeCastButton(person, opts = {}) {
-  const hits = commentsFor(person.name).length;
+  const q = (state.query || "").trim();
+  const hits = q && window.MitechoSearch
+    ? MitechoSearch.countCommentHits(state.data, person.name, q)
+    : commentsFor(person.name).length;
+  const hitLabel = q ? `一致 ${hits}` : `コメント ${hits}`;
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "cast" + (state.selected === person.name ? " active" : "");
@@ -61,7 +66,7 @@ function makeCastButton(person, opts = {}) {
         <span class="nm">${escapeHtml(person.name)} <span class="age">${age}</span></span>
         ${size}
         ${today}
-        <span class="hits ${hits ? "has" : "zero"}">コメント ${hits}</span>
+        <span class="hits ${hits ? "has" : "zero"}">${escapeHtml(hitLabel)}</span>
       </span>
     `;
   btn.addEventListener("click", () => selectName(person.name, opts.scrollToDetail !== false));
@@ -71,12 +76,43 @@ function makeCastButton(person, opts = {}) {
 function renderRoster() {
   const root = $("roster");
   root.innerHTML = "";
-  const girls = [...(state.data.schedule || [])].sort((a, b) => {
-    const ca = commentsFor(a.name).length;
-    const cb = commentsFor(b.name).length;
-    if (cb !== ca) return cb - ca;
-    return a.name.localeCompare(b.name, "ja");
-  });
+  const q = state.query || "";
+  const girls = [...(state.data.schedule || [])]
+    .filter((g) =>
+      window.MitechoSearch
+        ? MitechoSearch.castMatches(state.data, g.name, q)
+        : true
+    )
+    .sort((a, b) => {
+      const ca = commentsFor(a.name).length;
+      const cb = commentsFor(b.name).length;
+      if (cb !== ca) return cb - ca;
+      return a.name.localeCompare(b.name, "ja");
+    });
+
+  const hint = $("searchHint");
+  if (hint) {
+    if (q.trim()) {
+      const totalHits = window.MitechoSearch
+        ? MitechoSearch.searchComments(state.data, q, 5000).length
+        : 0;
+      hint.hidden = false;
+      hint.textContent = `「${q.trim()}」コメント ${totalHits} 件 · 出勤一致 ${girls.length} 名`;
+    } else {
+      hint.hidden = true;
+      hint.textContent = "";
+    }
+  }
+
+  if (!girls.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = q.trim()
+      ? "一致するキャストがありません。検索語を変えてみてください。"
+      : "出勤データがありません。";
+    root.appendChild(empty);
+    return;
+  }
 
   for (const g of girls) {
     root.appendChild(
@@ -200,27 +236,52 @@ function renderDetail(name) {
   const summary =
     (state.data.summaries && state.data.summaries[name]) ||
     null;
-  if (summary) {
+  if (summary && !(state.query || "").trim()) {
     box.appendChild(renderCastSummary(summary, name));
   }
-  for (const c of list) {
-    const el = document.createElement("article");
-    el.className = "comment";
-    const link = c.thread_url
-      ? `<a href="${escapeAttr(c.thread_url)}" target="_blank" rel="noopener">スレを開く</a>`
+  const shown =
+    window.MitechoSearch && (state.query || "").trim()
+      ? MitechoSearch.filterComments(list, state.query)
+      : list;
+  if ((state.query || "").trim() && shown.length !== list.length) {
+    const note = document.createElement("p");
+    note.className = "search-filter-note";
+    note.textContent = `コメント ${list.length} 件中、キーワード一致 ${shown.length} 件を表示`;
+    box.appendChild(note);
+  }
+  if (!shown.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = `「${state.query.trim()}」に一致するコメントはありません。`;
+    box.appendChild(empty);
+    return;
+  }
+  for (const c of shown) appendCommentArticle(box, c);
+}
+
+function appendCommentArticle(box, c, { showCast = false } = {}) {
+  const el = document.createElement("article");
+  el.className = "comment";
+  const link = c.thread_url
+    ? `<a href="${escapeAttr(c.thread_url)}" target="_blank" rel="noopener">スレを開く</a>`
+    : "";
+  const score = Number(c.score ?? 0);
+  const scoreLabel =
+    c.score_method === "votes"
+      ? `投票 ${c.good ?? 0}-${c.bad ?? 0}`
+      : score > 0
+        ? "極性 +"
+        : score < 0
+          ? "極性 −"
+          : "極性 0";
+  const scoreClass = score > 0 ? "pos" : score < 0 ? "neg" : "neu";
+  const castBit =
+    showCast && c.cast_name
+      ? `<button type="button" class="comment-cast" data-name="${escapeAttr(c.cast_name)}">${escapeHtml(c.cast_name)}</button>`
       : "";
-    const score = Number(c.score ?? 0);
-    const scoreLabel =
-      c.score_method === "votes"
-        ? `投票 ${c.good ?? 0}-${c.bad ?? 0}`
-        : score > 0
-          ? "極性 +"
-          : score < 0
-            ? "極性 −"
-            : "極性 0";
-    const scoreClass = score > 0 ? "pos" : score < 0 ? "neg" : "neu";
-    el.innerHTML = `
+  el.innerHTML = `
       <div class="meta">
+        ${castBit}
         <span>#${c.res ?? "?"}</span>
         <span>${escapeHtml(c.datetime || "")}</span>
         <span>${escapeHtml(c.thread_title || "")}</span>
@@ -230,8 +291,34 @@ function renderDetail(name) {
       <p class="body">${escapeHtml(c.body || "")}</p>
       ${c.quote ? `<p class="quote">引用: ${escapeHtml(c.quote)}</p>` : ""}
     `;
-    box.appendChild(el);
+  const castBtn = el.querySelector(".comment-cast");
+  if (castBtn) {
+    castBtn.addEventListener("click", () => selectName(castBtn.dataset.name, true));
   }
+  box.appendChild(el);
+}
+
+function renderCommentSearchResults() {
+  const q = (state.query || "").trim();
+  const box = $("comments");
+  if (!q || !window.MitechoSearch) return false;
+  const hits = MitechoSearch.searchComments(state.data, q, 80);
+  $("selectedName").textContent = `コメント検索「${q}」`;
+  if ($("selectedMeta")) {
+    $("selectedMeta").textContent = `${hits.length} 件表示（多い場合は先頭のみ）`;
+  }
+  if ($("selectedWeek")) $("selectedWeek").innerHTML = "";
+  box.innerHTML = "";
+  if (!hits.length) {
+    box.innerHTML = `<p class="empty">「${escapeHtml(q)}」に一致するコメントはありません。</p>`;
+    return true;
+  }
+  const note = document.createElement("p");
+  note.className = "search-filter-note";
+  note.textContent = "ヒットしたコメントです。名前を押すとそのキャストに移動します。";
+  box.appendChild(note);
+  for (const c of hits) appendCommentArticle(box, c, { showCast: true });
+  return true;
 }
 
 function selectName(name, scroll = true) {
@@ -280,6 +367,40 @@ function escapeAttr(s) {
   return escapeHtml(s).replaceAll("'", "&#39;");
 }
 
+function applySearch(q) {
+  state.query = q || "";
+  if (window.MitechoSearch) MitechoSearch.syncQueryParam(state.query);
+  const needle = (state.query || "").trim();
+  renderRoster();
+  if (needle) {
+    // コメント検索を優先表示。キャスト選択中ならその人の一致コメントも見られる
+    if (state.selected && window.MitechoSearch &&
+        MitechoSearch.castMatches(state.data, state.selected, state.query) &&
+        MitechoSearch.countCommentHits(state.data, state.selected, state.query) > 0) {
+      renderDetail(state.selected);
+      return;
+    }
+    state.selected = null;
+    renderRoster();
+    renderCommentSearchResults();
+    return;
+  }
+  if (state.selected) {
+    renderDetail(state.selected);
+  }
+}
+
+function setupSearch() {
+  const input = $("castSearch");
+  if (!input || !window.MitechoSearch) return;
+  const shop = state.data.shop || {};
+  input.placeholder = MitechoSearch.placeholderFor(shop);
+  const initial = new URLSearchParams(location.search).get("q") || "";
+  if (initial) input.value = initial;
+  state.query = initial;
+  MitechoSearch.bindSearchBox(input, (q) => applySearch(q));
+}
+
 async function boot() {
   if (window.MitechoShop) {
     await MitechoShop.renderShopSwitch("shopSwitch");
@@ -298,13 +419,21 @@ async function boot() {
     );
   }
   renderMeta();
+  setupSearch();
   renderRoster();
   syncViewNav();
   if (window.MitechoShop) MitechoShop.rewriteInternalLinks();
 
-  const fromQuery = new URLSearchParams(location.search).get("name");
+  const params = new URLSearchParams(location.search);
+  const fromQuery = params.get("name");
   if (fromQuery) {
     selectName(fromQuery, true);
+    if ((state.query || "").trim()) renderDetail(fromQuery);
+    return;
+  }
+
+  if ((state.query || "").trim()) {
+    applySearch(state.query);
     return;
   }
 

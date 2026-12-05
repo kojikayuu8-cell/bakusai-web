@@ -42,6 +42,18 @@
       <div class="board-head">
         <h2>在籍キャスト</h2>
         <p id="rosterAllLead">読み込み中…</p>
+        <label class="search-box">
+          <span class="search-label">コメント検索</span>
+          <input
+            id="castSearch"
+            type="search"
+            enterkeyhint="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="コメント本文をキーワード検索"
+          />
+        </label>
+        <p class="search-hint" id="searchHint" hidden></p>
       </div>
       <div class="roster-all" id="rosterAll" aria-label="在籍キャスト一覧"></div>
     </section>
@@ -52,6 +64,7 @@
   </footer>
 
   <script src="shop.js"></script>
+  <script src="search-ui.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
 
@@ -106,40 +119,73 @@
         : `<span class="cast-photo placeholder" aria-hidden="true">${escapeHtml((person.name || "?").slice(0, 1))}</span>`;
     }
 
+    const pageState = { data: null, query: "" };
+
     function render(data) {
+      pageState.data = data;
       const shop = data.shop || {};
       $("shopName").textContent = `${shop.name || ""}（${shop.area || ""}）`;
       $("updated").textContent = `データ更新: ${data.updated_at || "—"}`;
       $("note").textContent = data.note || "";
       $("officialLink").href = shop.official || shop.staff || "#";
 
-      const people = [...staffList(data)].sort((a, b) => {
-        const ca = commentsFor(data, a.name).length;
-        const cb = commentsFor(data, b.name).length;
-        if (cb !== ca) return cb - ca;
-        return a.name.localeCompare(b.name, "ja");
-      });
+      const q = pageState.query || "";
+      const people = [...staffList(data)]
+        .filter((p) =>
+          window.MitechoSearch
+            ? MitechoSearch.castMatches(data, p.name, q)
+            : true
+        )
+        .sort((a, b) => {
+          const ca = q && window.MitechoSearch
+            ? MitechoSearch.countCommentHits(data, a.name, q)
+            : commentsFor(data, a.name).length;
+          const cb = q && window.MitechoSearch
+            ? MitechoSearch.countCommentHits(data, b.name, q)
+            : commentsFor(data, b.name).length;
+          if (cb !== ca) return cb - ca;
+          return a.name.localeCompare(b.name, "ja");
+        });
 
-      $("rosterAllLead").textContent =
-        `${people.length} 名。カードを押すと出勤表でコメントが開きます。`;
+      const totalHits =
+        q && window.MitechoSearch
+          ? MitechoSearch.searchComments(data, q, 5000).length
+          : 0;
+      $("rosterAllLead").textContent = q.trim()
+        ? `「${q.trim()}」コメント ${totalHits} 件 · 在籍一致 ${people.length} 名`
+        : `${people.length} 名。カードを押すと出勤表でコメントが開きます。`;
+      const hint = $("searchHint");
+      if (hint) {
+        hint.hidden = !q.trim();
+        hint.textContent = q.trim()
+          ? "一致したキャストを押すと、出勤表でヒットコメントが見られます。"
+          : "";
+      }
 
       const root = $("rosterAll");
       root.innerHTML = "";
+      if (!people.length) {
+        root.innerHTML = `<p class="empty">一致するキャストがありません。</p>`;
+        return;
+      }
       for (const p of people) {
-        const hits = commentsFor(data, p.name).length;
+        const hits = q && window.MitechoSearch
+          ? MitechoSearch.countCommentHits(data, p.name, q)
+          : commentsFor(data, p.name).length;
         const age = p.age ? `(${escapeHtml(p.age)})` : "";
         const size = p.size ? `<span class="size">${escapeHtml(p.size)}</span>` : "";
         const a = document.createElement("a");
         a.className = "cast";
-        const shop = (window.MitechoShop && MitechoShop.currentShop()) || "bra";
-        a.href = `index.html?shop=${encodeURIComponent(shop)}&name=${encodeURIComponent(p.name)}#board`;
+        const shopId = (window.MitechoShop && MitechoShop.currentShop()) || "bra";
+        const qParam = q.trim() ? `&q=${encodeURIComponent(q.trim())}` : "";
+        a.href = `index.html?shop=${encodeURIComponent(shopId)}&name=${encodeURIComponent(p.name)}${qParam}#board`;
         a.innerHTML = `
           ${castPhotoHtml(p)}
           <span class="cast-body">
             <span class="nm">${escapeHtml(p.name)} <span class="age">${age}</span></span>
             ${size}
             <span class="today">${escapeHtml(todayLabel(data, p))}</span>
-            <span class="hits ${hits ? "has" : "zero"}">コメント ${hits}</span>
+            <span class="hits ${hits ? "has" : "zero"}">${q.trim() ? `一致 ${hits}` : `コメント ${hits}`}</span>
           </span>
         `;
         root.appendChild(a);
@@ -151,6 +197,19 @@
       .then(() => fetch(dataUrl, { cache: "no-store" }))
       .then((r) => r.json())
       .then((data) => {
+        const input = $("castSearch");
+        if (input && window.MitechoSearch) {
+          input.placeholder = MitechoSearch.placeholderFor(data.shop || {});
+          const initial = new URLSearchParams(location.search).get("q") || "";
+          if (initial) input.value = initial;
+          pageState.query = initial;
+          MitechoSearch.bindSearchBox(input, (q) => {
+            pageState.query = q;
+            MitechoSearch.syncQueryParam(q);
+            render(data);
+            if (window.MitechoShop) MitechoShop.rewriteInternalLinks();
+          });
+        }
         render(data);
         if (window.MitechoShop) MitechoShop.rewriteInternalLinks();
       })

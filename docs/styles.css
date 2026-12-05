@@ -207,6 +207,58 @@ main {
   margin: 0.35rem 0 1.2rem;
   color: rgba(26, 20, 16, 0.7);
 }
+.search-box {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.55rem;
+  align-items: center;
+  margin: 0 0 0.75rem;
+  max-width: 32rem;
+}
+.search-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: rgba(26, 20, 16, 0.7);
+}
+.search-box input[type="search"] {
+  width: 100%;
+  min-height: 2.6rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.45rem 0.8rem;
+  font: inherit;
+  background: #fffaf4;
+  color: var(--ink);
+}
+.search-box input[type="search"]:focus {
+  outline: 2px solid rgba(15, 106, 98, 0.35);
+  border-color: rgba(15, 106, 98, 0.45);
+}
+.search-hint {
+  margin: -0.35rem 0 0.9rem;
+  font-size: 0.88rem;
+  color: var(--accent-deep);
+}
+.search-filter-note {
+  margin: 0;
+  font-size: 0.88rem;
+  color: rgba(26, 20, 16, 0.65);
+}
+.comment-cast {
+  appearance: none;
+  border: 1px solid rgba(15, 106, 98, 0.35);
+  background: rgba(15, 106, 98, 0.1);
+  color: var(--accent-deep);
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.comment-cast:hover {
+  background: rgba(15, 106, 98, 0.18);
+}
 
 .staff-hero {
   min-height: auto;

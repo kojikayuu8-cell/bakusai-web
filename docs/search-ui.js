@@ -1,0 +1,140 @@
+/** キャスト名・別名・コメント本文のキーワード検索 */
+(function (global) {
+  function normalize(q) {
+    return String(q || "").trim().toLowerCase();
+  }
+
+  function aliasesFor(data, name) {
+    const raw = (data.aliases && data.aliases[name]) || [name];
+    return raw.map((a) => String(a));
+  }
+
+  function nameMatches(data, name, q) {
+    if (!q) return true;
+    const needle = normalize(q);
+    if (!needle) return true;
+    if (normalize(name).includes(needle)) return true;
+    return aliasesFor(data, name).some((a) => normalize(a).includes(needle));
+  }
+
+  function commentTextMatches(c, q) {
+    const needle = normalize(q);
+    if (!needle) return true;
+    const blob = `${c.body || ""}\n${c.quote || ""}\n${c.thread_title || ""}`;
+    return normalize(blob).includes(needle);
+  }
+
+  function castHasCommentHit(data, name, q) {
+    const needle = normalize(q);
+    if (!needle) return false;
+    const aliases = aliasesFor(data, name);
+    return (data.comments || []).some((c) => {
+      const named =
+        (c.names || []).includes(name) ||
+        aliases.some((a) => `${c.body || ""}\n${c.quote || ""}`.includes(a));
+      if (!named) return false;
+      return commentTextMatches(c, q);
+    });
+  }
+
+  function castMatches(data, name, q) {
+    if (!normalize(q)) return true;
+    return nameMatches(data, name, q) || castHasCommentHit(data, name, q);
+  }
+
+  function filterComments(list, q) {
+    if (!normalize(q)) return list;
+    return list.filter((c) => commentTextMatches(c, q));
+  }
+
+  function primaryCastName(data, c) {
+    const names = c.names || [];
+    if (names.length) return names[0];
+    // fallback: first alias key found in body
+    const blob = `${c.body || ""}\n${c.quote || ""}`;
+    for (const [canon, aliases] of Object.entries(data.aliases || {})) {
+      if ((aliases || []).some((a) => a && blob.includes(a))) return canon;
+    }
+    return "";
+  }
+
+  /** 店舗全体からコメント本文ヒットを集める */
+  function searchComments(data, q, limit = 80) {
+    const needle = normalize(q);
+    if (!needle) return [];
+    const out = [];
+    for (const c of data.comments || []) {
+      if (!commentTextMatches(c, q)) continue;
+      out.push({
+        ...c,
+        cast_name: primaryCastName(data, c),
+      });
+      if (out.length >= limit) break;
+    }
+    return out;
+  }
+
+  function countCommentHits(data, name, q) {
+    if (!normalize(q)) return commentsForCompat(data, name).length;
+    return filterComments(commentsForCompat(data, name), q).length;
+  }
+
+  function commentsForCompat(data, name) {
+    const aliases = aliasesFor(data, name);
+    return (data.comments || []).filter((c) => {
+      if ((c.names || []).includes(name)) return true;
+      const blob = `${c.body || ""}\n${c.quote || ""}`;
+      return aliases.some((a) => blob.includes(a));
+    });
+  }
+
+  function placeholderFor(shop) {
+    const samples = (shop && shop.search_placeholders) || [];
+    if (samples.length) {
+      return `コメント検索（例: ${samples.slice(0, 3).join("、")}）`;
+    }
+    return "コメント本文をキーワード検索";
+  }
+
+  function bindSearchBox(input, onChange) {
+    if (!input) return;
+    let timer = null;
+    const fire = () => onChange(input.value || "");
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(fire, 120);
+    });
+    input.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        clearTimeout(timer);
+        fire();
+      }
+      if (ev.key === "Escape") {
+        input.value = "";
+        clearTimeout(timer);
+        fire();
+      }
+    });
+  }
+
+  function syncQueryParam(q) {
+    const url = new URL(location.href);
+    const needle = String(q || "").trim();
+    if (needle) url.searchParams.set("q", needle);
+    else url.searchParams.delete("q");
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
+
+  global.MitechoSearch = {
+    normalize,
+    nameMatches,
+    castMatches,
+    filterComments,
+    searchComments,
+    countCommentHits,
+    placeholderFor,
+    bindSearchBox,
+    syncQueryParam,
+  };
+})(window);

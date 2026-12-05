@@ -4,20 +4,35 @@
     "name": "私のブラジャーどこいった？",
     "short_name": "ブラジャー",
     "area": "日暮里",
-    "data_file": "bra.json"
+    "data_file": "bra.json",
+    "search_placeholders": [
+      "ミレ",
+      "コヨリ",
+      "ぱふぃ"
+    ]
   },
   {
     "id": "kazarimado",
     "name": "飾窓",
     "short_name": "飾り窓日暮里",
     "area": "日暮里",
-    "data_file": "kazarimado.json"
+    "data_file": "kazarimado.json",
+    "search_placeholders": [
+      "ハルジオン",
+      "サクラ",
+      "ザクロ"
+    ]
   },
   {
     "id": "ayame",
     "name": "菖蒲（あやめ）",
     "short_name": "あやめ",
     "area": "日暮里",
-    "data_file": "ayame.json"
+    "data_file": "ayame.json",
+    "search_placeholders": [
+      "キヨシ",
+      "さくらば",
+      "ここみ"
+    ]
   }
 ]

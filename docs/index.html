@@ -44,6 +44,18 @@
       <div class="board-head">
         <h2>週間出勤</h2>
         <p>名前を押すと、右に爆サイコメントが出ます。全キャストは <a href="staff.html">在籍一覧</a> から選べます。</p>
+        <label class="search-box">
+          <span class="search-label">コメント検索</span>
+          <input
+            id="castSearch"
+            type="search"
+            enterkeyhint="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="コメント本文をキーワード検索"
+          />
+        </label>
+        <p class="search-hint" id="searchHint" hidden></p>
       </div>
       <div class="layout">
         <aside class="roster" id="roster" aria-label="出勤一覧"></aside>
@@ -66,6 +78,7 @@
   </footer>
 
   <script src="shop.js"></script>
+  <script src="search-ui.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
