@@ -7,7 +7,7 @@
     "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON",
     "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/"
   },
-  "updated_at": "2026-12-05 10:12 JST",
+  "updated_at": "2026-12-05 10:14 JST",
   "note": "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。写真は公開サムネをリポジトリに同梱。爆サイは公開レスのキーワード一致のみ。ランキングは高評価−悪評（/rating_list/）があればそれを、無ければ本文の粗めキーワード極性で集計。",
   "aliases": {
     "みれ": [
@@ -2184,20 +2184,46 @@
       "score_method": "heuristic",
       "pos": 0,
       "neg": 0
+    },
+    {
+      "res": 638,
+      "datetime": "2026/01/24 13:19",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑪",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13013628/",
+      "tid": "13013628",
+      "body": ">>633\n636さんの言う通り、入ってみればわかるよ。言葉にできない良さもあるし。\n自分はカタコトの英語が通じて話せるともっと楽しめる。\nあと635さんの言うベロンベロンチューが正義すぎます。",
+      "quote": ">>628\n未経験です。\n外国人の良さ教えてください。",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
     }
   ],
   "ranking": [
     {
       "name": "みれ",
-      "comment_count": 40,
+      "comment_count": 41,
       "pos": 9,
       "neg": 4,
-      "neu": 27,
+      "neu": 28,
       "net_score": 4,
       "good_votes": 0,
       "bad_votes": 0,
       "vote_scored": 0,
-      "heuristic_scored": 40,
+      "heuristic_scored": 41,
       "photo": "assets/photos/02_みれ.jpg",
       "age": "19",
       "rank": 1
