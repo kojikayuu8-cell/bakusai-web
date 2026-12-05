@@ -63,25 +63,29 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 35%;
   display: block;
-  transform: scale(1.04);
+  transform: scale(1.06);
   animation: heroKen 18s ease-in-out infinite alternate;
 }
+/* 左: 白Tバック四つん這い — 腰〜お尻を中央に */
 .hero-shot-vn {
-  object-position: center 42%;
+  object-position: 50% 58%;
 }
+/* 右: ピンク下着四つん這い — 左寄りのお尻を大きく */
 .hero-shot-th {
   animation-delay: -6s;
-  object-position: center 55%;
+  object-position: 18% 48%;
 }
 @media (max-width: 720px) {
   .hero-media {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr 1fr;
   }
-  .hero-shot {
-    object-position: center 15%;
+  .hero-shot-vn {
+    object-position: 50% 55%;
+  }
+  .hero-shot-th {
+    object-position: 22% 45%;
   }
 }
 .hero-scrim {
