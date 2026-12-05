@@ -7,7 +7,7 @@
     "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON",
     "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/"
   },
-  "updated_at": "2026-12-05 10:10 JST",
+  "updated_at": "2026-12-05 10:12 JST",
   "note": "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。写真は公開サムネをリポジトリに同梱。爆サイは公開レスのキーワード一致のみ。ランキングは高評価−悪評（/rating_list/）があればそれを、無ければ本文の粗めキーワード極性で集計。",
   "aliases": {
     "みれ": [
@@ -1803,23 +1803,419 @@
       "score_method": "heuristic",
       "pos": 1,
       "neg": 0
+    },
+    {
+      "res": 702,
+      "datetime": "2026/05/29 23:56",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": "みれに5回入ってやっと無課金NN、最高すぎた",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "最高すぎ"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 703,
+      "datetime": "2026/05/30 00:19",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": ">>702\nはいはい、良かったですねー",
+      "quote": "みれに5回入ってやっと無課金NN、最高すぎた",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "良かった"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 704,
+      "datetime": "2026/05/30 06:19",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": ">>702\n俺も別の嬢だけど３回目で「今日はご褒美にNで良いよ」って言われたけど「俺失敗した事あるから」って言って断った\nやっぱり怖い",
+      "quote": "みれに5回入ってやっと無課金NN、最高すぎた",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "良い"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 705,
+      "datetime": "2026/05/30 06:24",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": "みれ今日がラストじゃん",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 707,
+      "datetime": "2026/05/30 09:53",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": ">>702\nミレは生なんかやらないでしょー\n理由はとても書けないが。",
+      "quote": "みれに5回入ってやっと無課金NN、最高すぎた",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 515,
+      "datetime": "2026/05/20 22:08",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": "みれは髪下ろした方が可愛い、写真で損してるな",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "可愛い"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 531,
+      "datetime": "2026/05/21 20:12",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": ">>515\nマイケル・ジャクソンじゃなかったっけ",
+      "quote": "みれは髪下ろした方が可愛い、写真で損してるな",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": -1,
+        "label": "neg",
+        "pos_hits": [],
+        "neg_hits": [
+          "クソ"
+        ]
+      },
+      "score": -1,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 1
+    },
+    {
+      "res": 455,
+      "datetime": "2026/05/18 08:48",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": "インスタグラムでイチゴとかナミエみれなくなってしまったんだけどなぜだ。",
+      "quote": "",
+      "names": [
+        "みれ",
+        "らむ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 463,
+      "datetime": "2026/05/18 16:46",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": ">>455\n次のオマンコ屋を探せって",
+      "quote": "インスタグラムでイチゴとかナミエみれなくなってしまったんだけどなぜだ。",
+      "names": [
+        "みれ",
+        "らむ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 480,
+      "datetime": "2026/05/19 09:36",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": ">>455\nインスタがあるって知らなかった。検索方法教えてください。",
+      "quote": "インスタグラムでイチゴとかナミエみれなくなってしまったんだけどなぜだ。",
+      "names": [
+        "みれ",
+        "らむ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 334,
+      "datetime": "2026/05/10 21:51",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑬",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13238438/",
+      "tid": "13238438",
+      "body": "みれちゃんは何で来ないの？\n来ても途中休場が多くね？\n横綱だから？",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
+    },
+    {
+      "res": 778,
+      "datetime": "2026/04/05 13:23",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑫",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13135686/",
+      "tid": "13135686",
+      "body": "おじさんさんの傷付いた心を癒してくれたのはあのちゃんでした。\nあれ？レポとちがくね？DKどころかキスもできないよ？シャワーもセルフなの？イチャイチャって？濃厚？サービスが良い？は？\nレポ書いてるヤツって20代とか30代前半くらいの若いイケメンなの？\nって疑念を抱くほどレポと乖離した体験をしてるわたしですが、あのちゃんは違います。\nこんなに若いコとのDKとイチャイチャ。アヘアヘのイキっぷりをみれるなんて最&高でした。久しぶりに楽しかった",
+      "quote": "",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 1,
+        "label": "pos",
+        "pos_hits": [
+          "良い"
+        ],
+        "neg_hits": []
+      },
+      "score": 1,
+      "score_method": "heuristic",
+      "pos": 1,
+      "neg": 0
+    },
+    {
+      "res": 779,
+      "datetime": "2026/04/05 14:30",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑫",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13135686/",
+      "tid": "13135686",
+      "body": ">>778\n何を言いたいのかわかんない\nあのなんかブスだ\n毎日売れ残り",
+      "quote": "おじさんさんの傷付いた心を癒してくれたのはあのちゃんでした。\nあれ？レポとちがくね？DKどころかキスもできないよ？シャワーもセルフなの？イチャイチャって？濃厚？サービスが良い？は？\nレポ書いてるヤツって20代とか30代前半くらいの若いイケメンなの？\nって疑念を抱くほどレポと乖離した体験をしてるわたしですが、あのちゃんは違います。\nこんなに若いコとのDKとイチャイチャ。アヘアヘのイキっぷりをみれるなんて最&高でした。久しぶりに楽しかった",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": -1,
+        "label": "neg",
+        "pos_hits": [],
+        "neg_hits": [
+          "ブス"
+        ]
+      },
+      "score": -1,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 1
+    },
+    {
+      "res": 785,
+      "datetime": "2026/04/05 17:35",
+      "thread_title": "日暮里 私のブラジャーどこいった？ ⑫",
+      "thread_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13135686/",
+      "tid": "13135686",
+      "body": ">>778\nお前はジジイで不細工ってことだな",
+      "quote": "おじさんさんの傷付いた心を癒してくれたのはあのちゃんでした。\nあれ？レポとちがくね？DKどころかキスもできないよ？シャワーもセルフなの？イチャイチャって？濃厚？サービスが良い？は？\nレポ書いてるヤツって20代とか30代前半くらいの若いイケメンなの？\nって疑念を抱くほどレポと乖離した体験をしてるわたしですが、あのちゃんは違います。\nこんなに若いコとのDKとイチャイチャ。アヘアヘのイキっぷりをみれるなんて最&高でした。久しぶりに楽しかった",
+      "names": [
+        "みれ"
+      ],
+      "good": 0,
+      "bad": 0,
+      "source_file": "result_mire_hira.txt",
+      "rating_source": "result_file",
+      "heuristic": {
+        "polarity": 0,
+        "label": "neu",
+        "pos_hits": [],
+        "neg_hits": []
+      },
+      "score": 0,
+      "score_method": "heuristic",
+      "pos": 0,
+      "neg": 0
     }
   ],
   "ranking": [
     {
       "name": "みれ",
-      "comment_count": 26,
-      "pos": 4,
-      "neg": 2,
-      "neu": 20,
-      "net_score": 1,
+      "comment_count": 40,
+      "pos": 9,
+      "neg": 4,
+      "neu": 27,
+      "net_score": 4,
       "good_votes": 0,
       "bad_votes": 0,
       "vote_scored": 0,
-      "heuristic_scored": 26,
+      "heuristic_scored": 40,
       "photo": "assets/photos/02_みれ.jpg",
       "age": "19",
       "rank": 1
+    },
+    {
+      "name": "らむ",
+      "comment_count": 3,
+      "pos": 0,
+      "neg": 0,
+      "neu": 3,
+      "net_score": 0,
+      "good_votes": 0,
+      "bad_votes": 0,
+      "vote_scored": 0,
+      "heuristic_scored": 3,
+      "photo": "assets/photos/06_らむ.jpg",
+      "age": "19",
+      "rank": 2
     }
   ]
 }
