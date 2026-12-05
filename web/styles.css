@@ -137,6 +137,38 @@ main {
   font-weight: 500;
 }
 
+.view-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0 0 1.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.view-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.4rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: #fffaf4;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+.view-link:hover {
+  transform: translateY(-1px);
+  border-color: rgba(15, 106, 98, 0.4);
+}
+.view-link.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #f7fffd;
+}
+
 .board-head h2 {
   margin: 0;
   font-family: var(--display);
@@ -145,6 +177,43 @@ main {
 .board-head p {
   margin: 0.35rem 0 1.2rem;
   color: rgba(26, 20, 16, 0.7);
+}
+
+.staff-hero {
+  min-height: auto;
+  padding-top: clamp(2.5rem, 8vh, 4.5rem);
+  padding-bottom: clamp(2rem, 5vh, 3.25rem);
+}
+.roster-all-section {
+  margin-top: 0.5rem;
+}
+.board + .roster-all-section {
+  margin-top: 2.75rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+.roster-all {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+.roster-all .cast {
+  width: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+.selected-meta {
+  margin: 0.35rem 0 0;
+  color: rgba(26, 20, 16, 0.65);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.cast .size {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  color: rgba(26, 20, 16, 0.55);
+  line-height: 1.35;
 }
 
 .layout {

@@ -7,8 +7,8 @@
     "weekly": "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON",
     "bakusai": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13622254/ttgid=208/p=1/"
   },
-  "updated_at": "2026-12-05 09:45 JST",
-  "note": "出勤は公開週間表の抜粋。写真は週間表の公開サムネをリポジトリに同梱。爆サイは公開レスのキーワード一致のみ。",
+  "updated_at": "2026-12-05 09:46 JST",
+  "note": "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。写真は公開サムネをリポジトリに同梱。爆サイは公開レスのキーワード一致のみ。",
   "aliases": {
     "みれ": [
       "みれ",
@@ -593,6 +593,520 @@
           "time": "—"
         }
       ]
+    }
+  ],
+  "staff": [
+    {
+      "name": "ももえ",
+      "age": "18",
+      "size": "T166 B86(C) W54 H85",
+      "photo": "assets/photos/03_ももえ.jpg",
+      "schedule_today": "10:00 ~ 00:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5899396"
+    },
+    {
+      "name": "あっぷ",
+      "age": "20",
+      "size": "T160 B88(D) W54 H85",
+      "photo": "assets/photos/05_あっぷ.jpg",
+      "schedule_today": "10:00 ~ 00:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5897976"
+    },
+    {
+      "name": "スヌー",
+      "age": "19",
+      "size": "T150 B85(C) W54 H85",
+      "photo": "assets/photos/07_スヌー.jpg",
+      "schedule_today": "12:00 ~ 00:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5895203"
+    },
+    {
+      "name": "らむ",
+      "age": "19",
+      "size": "T155 B85(C) W55 H85",
+      "photo": "assets/photos/06_らむ.jpg",
+      "schedule_today": "10:00 ~ 00:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5334180"
+    },
+    {
+      "name": "ひめか",
+      "age": "19",
+      "size": "T160 B86(D) W53 H84",
+      "photo": "assets/photos/08_ひめか.jpg",
+      "schedule_today": "12:00 ~ 23:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5783509"
+    },
+    {
+      "name": "みれ",
+      "age": "19",
+      "size": "T165 B87(D) W53 H85",
+      "photo": "assets/photos/02_みれ.jpg",
+      "schedule_today": "11:00 ~ 00:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5292929"
+    },
+    {
+      "name": "ゆいピー",
+      "age": "20",
+      "size": "T163 B88(E) W54 H86",
+      "photo": "assets/photos/04_ゆいピー.jpg",
+      "schedule_today": "10:00 ~ 00:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5887266"
+    },
+    {
+      "name": "Ru tan",
+      "age": "19",
+      "size": "T168 B87(D) W53 H85",
+      "photo": "assets/photos/s08_Ru_tan.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5883719"
+    },
+    {
+      "name": "くらら",
+      "age": "19",
+      "size": "T160 B87(E) W53 H84",
+      "photo": "assets/photos/s09_くらら.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5294130"
+    },
+    {
+      "name": "れむ",
+      "age": "18",
+      "size": "T163 B88(G) W53 H84",
+      "photo": "assets/photos/s10_れむ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5840683"
+    },
+    {
+      "name": "ろい",
+      "age": "19",
+      "size": "T164 B86(D) W54 H85",
+      "photo": "assets/photos/s11_ろい.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5282394"
+    },
+    {
+      "name": "くらん",
+      "age": "18",
+      "size": "T162 B88(E) W53 H85",
+      "photo": "assets/photos/s12_くらん.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5822667"
+    },
+    {
+      "name": "くるみ",
+      "age": "19",
+      "size": "T168 B86(C) W53 H85",
+      "photo": "assets/photos/s13_くるみ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5846943"
+    },
+    {
+      "name": "りおん",
+      "age": "20",
+      "size": "T158 B86(D) W53 H84",
+      "photo": "assets/photos/15_りおん.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5813771"
+    },
+    {
+      "name": "こい",
+      "age": "18",
+      "size": "T165 B83(C) W52 H83",
+      "photo": "assets/photos/s15_こい.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5642231"
+    },
+    {
+      "name": "ここな",
+      "age": "18",
+      "size": "T154 B84(B) W54 H85",
+      "photo": "assets/photos/12_ここな.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5647623"
+    },
+    {
+      "name": "ともみ",
+      "age": "20",
+      "size": "T154 B86(D) W54 H85",
+      "photo": "assets/photos/s17_ともみ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5744293"
+    },
+    {
+      "name": "ビンビン",
+      "age": "19",
+      "size": "T159 B88(F) W54 H87",
+      "photo": "assets/photos/s18_ビンビン.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5294131"
+    },
+    {
+      "name": "まひな",
+      "age": "18",
+      "size": "T169 B85(C) W52 H84",
+      "photo": "assets/photos/11_まひな.jpg",
+      "schedule_today": "18:00 ~ 23:30",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5645541"
+    },
+    {
+      "name": "れいね",
+      "age": "18",
+      "size": "T159 B87(E) W54 H87",
+      "photo": "assets/photos/14_れいね.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5282402"
+    },
+    {
+      "name": "ゆゆ",
+      "age": "21",
+      "size": "T155 B90(G) W54 H88",
+      "photo": "assets/photos/10_ゆゆ.jpg",
+      "schedule_today": "16:00 ~ 00:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5282410"
+    },
+    {
+      "name": "さな",
+      "age": "21",
+      "size": "T161 B86(D) W53 H86",
+      "photo": "assets/photos/09_さな.jpg",
+      "schedule_today": "13:00 ~ 23:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5294140"
+    },
+    {
+      "name": "むむ",
+      "age": "18",
+      "size": "T167 B87(D) W53 H85",
+      "photo": "assets/photos/16_むむ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5360463"
+    },
+    {
+      "name": "あの",
+      "age": "18",
+      "size": "T158 B86(C) W54 H87",
+      "photo": "assets/photos/s24_あの.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5444931"
+    },
+    {
+      "name": "えの",
+      "age": "18",
+      "size": "T149 B85(C) W54 H86",
+      "photo": "assets/photos/s25_えの.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5607050"
+    },
+    {
+      "name": "ミツキ",
+      "age": "19",
+      "size": "T161 B87(E) W53 H85",
+      "photo": "assets/photos/s26_ミツキ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5294124"
+    },
+    {
+      "name": "ひかり",
+      "age": "18",
+      "size": "T168 B84(C) W53 H85",
+      "photo": "assets/photos/s27_ひかり.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5586836"
+    },
+    {
+      "name": "はな",
+      "age": "18",
+      "size": "T153 B85(C) W54 H86",
+      "photo": "assets/photos/13_はな.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5586838"
+    },
+    {
+      "name": "ルシ",
+      "age": "19",
+      "size": "T159 B89(F) W54 H87",
+      "photo": "assets/photos/s29_ルシ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5294137"
+    },
+    {
+      "name": "ぶぶ",
+      "age": "19",
+      "size": "T160 B85(C) W53 H84",
+      "photo": "assets/photos/01_ぶぶ.jpg",
+      "schedule_today": "13:00 ~ 21:00",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5341880"
+    },
+    {
+      "name": "あい",
+      "age": "18",
+      "size": "T149 B86(C) W54 H86",
+      "photo": "assets/photos/s31_あい.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5812644"
+    },
+    {
+      "name": "こよね",
+      "age": "19",
+      "size": "T168 B88(E) W54 H86",
+      "photo": "assets/photos/s32_こよね.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5844503"
+    },
+    {
+      "name": "そあ",
+      "age": "19",
+      "size": "T154 B87(D) W54 H86",
+      "photo": "assets/photos/s33_そあ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5412924"
+    },
+    {
+      "name": "ジャスミン",
+      "age": "19",
+      "size": "T165 B86(C) W53 H85",
+      "photo": "assets/photos/s34_ジャスミン.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5702683"
+    },
+    {
+      "name": "れれあ",
+      "age": "20",
+      "size": "T165 B87(D) W55 H87",
+      "photo": "assets/photos/s35_れれあ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5826036"
+    },
+    {
+      "name": "にゅっぱ",
+      "age": "18",
+      "size": "T160 B89(F) W54 H87",
+      "photo": "assets/photos/s36_にゅっぱ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5674054"
+    },
+    {
+      "name": "チョコミン",
+      "age": "19",
+      "size": "T157 B87(E) W53 H85",
+      "photo": "assets/photos/s37_チョコミン.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5758507"
+    },
+    {
+      "name": "ポニョ",
+      "age": "18",
+      "size": "T155 B84(C) W53 H84",
+      "photo": "assets/photos/s38_ポニョ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5791546"
+    },
+    {
+      "name": "みね",
+      "age": "18",
+      "size": "T165 B87(D) W53 H85",
+      "photo": "assets/photos/s39_みね.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5338232"
+    },
+    {
+      "name": "ローズ",
+      "age": "18",
+      "size": "T158 B85(C) W54 H86",
+      "photo": "assets/photos/s40_ローズ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5292933"
+    },
+    {
+      "name": "ぬあ",
+      "age": "20",
+      "size": "T167 B88(E) W54 H89",
+      "photo": "assets/photos/s41_ぬあ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5489530"
+    },
+    {
+      "name": "ふわ",
+      "age": "20",
+      "size": "T160 B89(G) W54 H86",
+      "photo": "assets/photos/s42_ふわ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5814291"
+    },
+    {
+      "name": "みょっか",
+      "age": "20",
+      "size": "T160 B88(F) W55 H86",
+      "photo": "assets/photos/s43_みょっか.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5791547"
+    },
+    {
+      "name": "りな",
+      "age": "20",
+      "size": "T153 B89(F) W53 H87",
+      "photo": "assets/photos/s44_りな.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5294138"
+    },
+    {
+      "name": "べびん",
+      "age": "20",
+      "size": "T162 B88(E) W53 H85",
+      "photo": "assets/photos/s45_べびん.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5782003"
+    },
+    {
+      "name": "キャラメ",
+      "age": "18",
+      "size": "T155 B86(D) W53 H85",
+      "photo": "assets/photos/s46_キャラメ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5756689"
+    },
+    {
+      "name": "シャロン",
+      "age": "20",
+      "size": "T157 B86(D) W54 H85",
+      "photo": "assets/photos/s47_シャロン.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5760237"
+    },
+    {
+      "name": "うるる",
+      "age": "19",
+      "size": "T164 B86(C) W54 H85",
+      "photo": "assets/photos/s48_うるる.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5400880"
+    },
+    {
+      "name": "RuRu",
+      "age": "18",
+      "size": "T155 B87(E) W54 H85",
+      "photo": "assets/photos/s49_RuRu.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5872706"
+    },
+    {
+      "name": "キャロル",
+      "age": "18",
+      "size": "T160 B86(D) W53 H85",
+      "photo": "assets/photos/s50_キャロル.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5756589"
+    },
+    {
+      "name": "みなな",
+      "age": "18",
+      "size": "T166 B85(B) W54 H84",
+      "photo": "assets/photos/s51_みなな.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5861031"
+    },
+    {
+      "name": "みいお",
+      "age": "18",
+      "size": "T160 B86(C) W54 H85",
+      "photo": "assets/photos/s52_みいお.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5794666"
+    },
+    {
+      "name": "まゆ",
+      "age": "20",
+      "size": "T157 B89(F) W54 H86",
+      "photo": "assets/photos/s53_まゆ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5295352"
+    },
+    {
+      "name": "ロロ",
+      "age": "19",
+      "size": "T166 B86(C) W54 H85",
+      "photo": "assets/photos/s54_ロロ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5864570"
+    },
+    {
+      "name": "ペな",
+      "age": "19",
+      "size": "T158 B88(E) W54 H87",
+      "photo": "assets/photos/s55_ペな.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5499833"
+    },
+    {
+      "name": "セシル",
+      "age": "19",
+      "size": "T168 B87(E) W53 H85",
+      "photo": "assets/photos/s56_セシル.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5863770"
+    },
+    {
+      "name": "みや",
+      "age": "20",
+      "size": "T160 B87(E) W54 H86",
+      "photo": "assets/photos/s57_みや.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5865930"
+    },
+    {
+      "name": "アニョ",
+      "age": "18",
+      "size": "T170 B87(D) W54 H86",
+      "photo": "assets/photos/s58_アニョ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5876543"
+    },
+    {
+      "name": "なみみ",
+      "age": "18",
+      "size": "T164 B86(D) W54 H85",
+      "photo": "assets/photos/s59_なみみ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5898696"
+    },
+    {
+      "name": "きゅの",
+      "age": "18",
+      "size": "T158 B86(C) W54 H84",
+      "photo": "assets/photos/s60_きゅの.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5898694"
+    },
+    {
+      "name": "にゅ",
+      "age": "19",
+      "size": "T150 B85(C) W52 H84",
+      "photo": "assets/photos/s61_にゅ.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5396212"
+    },
+    {
+      "name": "つや",
+      "age": "19",
+      "size": "T157 B85(C) W52 H84",
+      "photo": "assets/photos/s62_つや.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5898217"
+    },
+    {
+      "name": "ベる",
+      "age": "19",
+      "size": "T165 B89(F) W56 H87",
+      "photo": "assets/photos/s63_ベる.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5620278"
+    },
+    {
+      "name": "かるね",
+      "age": "20",
+      "size": "T160 B86(D) W54 H86",
+      "photo": "assets/photos/s64_かるね.jpg",
+      "schedule_today": "",
+      "official_href": "https://fujoho.jp/index.php?p=girl&id=5883634"
     }
   ],
   "comments": [

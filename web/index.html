@@ -16,9 +16,10 @@
   <header class="hero">
     <p class="brand">照合帳</p>
     <h1 class="hero-title">出勤を見て、コメントを確かめる</h1>
-    <p class="hero-lead">週間出勤表の名前を選ぶと、爆サイの公開レスから一致したコメントだけが並びます。</p>
+    <p class="hero-lead">週間出勤表の名前を選ぶと、爆サイの公開レスから一致したコメントだけが並びます。在籍一覧では店舗の全キャストを同じ照合で辿れます。</p>
     <div class="hero-actions">
       <a class="btn primary" href="#board">出勤から選ぶ</a>
+      <a class="btn ghost" href="staff.html">在籍一覧</a>
       <a class="btn ghost" id="officialLink" href="#" target="_blank" rel="noopener">公式サイト</a>
     </div>
   </header>
@@ -31,6 +32,11 @@
       <div class="ext-links" id="extLinks"></div>
     </section>
 
+    <nav class="view-nav" aria-label="表示切替">
+      <a class="view-link" href="#board">対照表</a>
+      <a class="view-link" href="staff.html">在籍一覧</a>
+    </nav>
+
     <section class="board" id="board">
       <div class="board-head">
         <h2>週間出勤</h2>
@@ -41,6 +47,7 @@
         <article class="detail" aria-live="polite">
           <div class="detail-head">
             <h2 id="selectedName">名前を選んでください</h2>
+            <p id="selectedMeta" class="selected-meta"></p>
             <p id="selectedWeek" class="week-line"></p>
           </div>
           <div class="comments" id="comments">
@@ -48,6 +55,14 @@
           </div>
         </article>
       </div>
+    </section>
+
+    <section class="roster-all-section" id="roster-all">
+      <div class="board-head">
+        <h2>在籍一覧</h2>
+        <p id="rosterAllLead">公式の在籍メンバーをすべて表示します。カードを押すと上の対照表でコメントが開きます。</p>
+      </div>
+      <div class="roster-all" id="rosterAll" aria-label="在籍キャスト一覧"></div>
     </section>
   </main>
 

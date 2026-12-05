@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>照合帳 — 在籍一覧</title>
+  <meta name="description" content="店舗の在籍キャスト一覧。名前を選ぶと対照表で爆サイコメントを確認できます。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <header class="hero staff-hero">
+    <p class="brand">照合帳</p>
+    <h1 class="hero-title">在籍一覧</h1>
+    <p class="hero-lead">店舗のキャストを写真・年齢・コメント件数で一覧します。名前を押すと対照表で照合できます。</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="index.html#board">対照表へ</a>
+      <a class="btn ghost" id="officialLink" href="#" target="_blank" rel="noopener">公式サイト</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel meta" id="meta">
+      <p class="shop-name" id="shopName">—</p>
+      <p class="updated" id="updated">—</p>
+      <p class="note" id="note">—</p>
+    </section>
+
+    <nav class="view-nav" aria-label="表示切替">
+      <a class="view-link" href="index.html#board">対照表</a>
+      <a class="view-link active" href="staff.html">在籍一覧</a>
+    </nav>
+
+    <section class="roster-all-section" id="roster-all">
+      <div class="board-head">
+        <h2>在籍キャスト</h2>
+        <p id="rosterAllLead">読み込み中…</p>
+      </div>
+      <div class="roster-all" id="rosterAll" aria-label="在籍キャスト一覧"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>公開情報の照合ビューアです。公式の写真・料金は店舗サイトで確認してください。</p>
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+    function escapeAttr(s) {
+      return escapeHtml(s).replaceAll("'", "&#39;");
+    }
+
+    function commentsFor(data, name) {
+      const aliases = (data.aliases && data.aliases[name]) || [name];
+      return (data.comments || []).filter((c) => {
+        if ((c.names || []).includes(name)) return true;
+        const blob = `${c.body || ""}\n${c.quote || ""}`;
+        return aliases.some((a) => blob.includes(a));
+      });
+    }
+
+    function staffList(data) {
+      if (Array.isArray(data.staff) && data.staff.length) return data.staff;
+      return (data.schedule || []).map((g) => ({
+        name: g.name,
+        age: g.age,
+        size: "",
+        photo: g.photo,
+        schedule_today: "",
+      }));
+    }
+
+    function todayLabel(data, person) {
+      if (person.schedule_today) return `本日 ${person.schedule_today}`;
+      const weekly = (data.schedule || []).find((g) => g.name === person.name);
+      if (!weekly) return "本日シフト未掲載";
+      const md = `${new Date().getMonth() + 1}/${new Date().getDate()}`;
+      const row = (weekly.week || []).find((w) => {
+        const m = w.date.match(/(\d{1,2})\/(\d{1,2})/);
+        return m && `${Number(m[1])}/${Number(m[2])}` === md;
+      });
+      if (!row) return "今週の枠を確認";
+      if (!row.time || row.time === "—") return "本日休み / 未掲載";
+      return `本日 ${row.time}`;
+    }
+
+    function castPhotoHtml(person) {
+      return person.photo
+        ? `<img class="cast-photo" src="${escapeAttr(person.photo)}" alt="${escapeAttr(person.name)}" loading="lazy" referrerpolicy="no-referrer" />`
+        : `<span class="cast-photo placeholder" aria-hidden="true">${escapeHtml((person.name || "?").slice(0, 1))}</span>`;
+    }
+
+    function render(data) {
+      const shop = data.shop || {};
+      $("shopName").textContent = `${shop.name || ""}（${shop.area || ""}）`;
+      $("updated").textContent = `データ更新: ${data.updated_at || "—"}`;
+      $("note").textContent = data.note || "";
+      $("officialLink").href = shop.official || shop.staff || "#";
+
+      const people = [...staffList(data)].sort((a, b) => {
+        const ca = commentsFor(data, a.name).length;
+        const cb = commentsFor(data, b.name).length;
+        if (cb !== ca) return cb - ca;
+        return a.name.localeCompare(b.name, "ja");
+      });
+
+      $("rosterAllLead").textContent =
+        `${people.length} 名。カードを押すと対照表でコメントが開きます。`;
+
+      const root = $("rosterAll");
+      root.innerHTML = "";
+      for (const p of people) {
+        const hits = commentsFor(data, p.name).length;
+        const age = p.age ? `(${escapeHtml(p.age)})` : "";
+        const size = p.size ? `<span class="size">${escapeHtml(p.size)}</span>` : "";
+        const a = document.createElement("a");
+        a.className = "cast";
+        a.href = `index.html?name=${encodeURIComponent(p.name)}#board`;
+        a.innerHTML = `
+          ${castPhotoHtml(p)}
+          <span class="cast-body">
+            <span class="nm">${escapeHtml(p.name)} <span class="age">${age}</span></span>
+            ${size}
+            <span class="today">${escapeHtml(todayLabel(data, p))}</span>
+            <span class="hits ${hits ? "has" : "zero"}">コメント ${hits}</span>
+          </span>
+        `;
+        root.appendChild(a);
+      }
+    }
+
+    fetch("./data/app.json", { cache: "no-store" })
+      .then((r) => r.json())
+      .then(render)
+      .catch((err) => {
+        $("rosterAllLead").textContent = `読み込み失敗: ${err.message}`;
+      });
+  </script>
+</body>
+</html>

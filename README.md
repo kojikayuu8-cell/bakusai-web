@@ -4,14 +4,14 @@
 
 ## Web（照合帳）
 
-`web/` は週間出勤と爆サイコメントを名前で突き合わせる静的サイトです。
+`web/` は週間出勤と爆サイコメントを名前で突き合わせる静的サイトです。対照表（`#board`）と在籍一覧（`#roster-all`）があります。
 
 ```bash
-python3 sync_web_data.py   # 出勤表を取得し result_*.txt を web/data/app.json へ反映
+python3 sync_web_data.py   # 出勤表・公式在籍・写真・result_*.txt を web/data/app.json へ反映
 cd web && python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-ブラウザで `http://127.0.0.1:8000` を開きます。店舗の写真は載せません。公式サイトへ誘導します。
+ブラウザで `http://127.0.0.1:8000`（在籍一覧は `http://127.0.0.1:8000/#roster-all`）を開きます。写真は公開サムネを `web/assets/photos/` に同梱し、詳細は公式サイトへ誘導します。
 
 ## セットアップ
 

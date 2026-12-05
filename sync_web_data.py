@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""週間出勤（風俗情報）と result_*.txt から web/data/app.json を作る。"""
+"""週間出勤・公式在籍・result_*.txt から web/data/app.json を作る。"""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import json
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup
@@ -15,6 +16,7 @@ ROOT = Path(__file__).resolve().parent
 WEB_DATA = ROOT / "web" / "data" / "app.json"
 PHOTOS_DIR = ROOT / "web" / "assets" / "photos"
 WEEKLY_URL = "https://fujoho.jp/index.php?p=shop_info_weekly&id=62918&h=ON"
+STAFF_URL = "https://www.mybra-dh.com/staff.html"
 UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -29,7 +31,7 @@ ALIASES = {
 JST = timezone(timedelta(hours=9))
 
 
-def safe_filename(index: int, name: str, url: str) -> str:
+def safe_filename(index: int, name: str, url: str, prefix: str = "") -> str:
     """Build a repo-safe relative photo filename like 02_みれ.jpg."""
     cleaned = re.sub(r"[^\w\u3040-\u30ff\u4e00-\u9fff\-]+", "_", name, flags=re.UNICODE)
     cleaned = cleaned.strip("_") or "cast"
@@ -39,10 +41,11 @@ def safe_filename(index: int, name: str, url: str) -> str:
         if lower.endswith(candidate):
             ext = ".jpg" if candidate == ".jpeg" else candidate
             break
-    return f"{index:02d}_{cleaned}{ext}"
+    head = f"{prefix}{index:02d}" if prefix else f"{index:02d}"
+    return f"{head}_{cleaned}{ext}"
 
 
-def download_photo(url: str, dest: Path) -> bool:
+def download_photo(url: str, dest: Path, referer: str = WEEKLY_URL) -> bool:
     """Download a cast thumbnail into dest. Returns True on success."""
     if not url or not url.startswith("http"):
         return False
@@ -50,7 +53,7 @@ def download_photo(url: str, dest: Path) -> bool:
     try:
         resp = requests.get(
             url,
-            headers={"User-Agent": UA, "Referer": WEEKLY_URL},
+            headers={"User-Agent": UA, "Referer": referer},
             timeout=40,
         )
         resp.raise_for_status()
@@ -66,7 +69,30 @@ def download_photo(url: str, dest: Path) -> bool:
         return False
 
 
-def localize_photos(girls: list[dict]) -> list[dict]:
+def existing_local_photo_by_name(name: str) -> str:
+    """Reuse an already-downloaded photo whose filename contains the cast name."""
+    if not PHOTOS_DIR.is_dir():
+        return ""
+    cleaned = re.sub(r"[^\w\u3040-\u30ff\u4e00-\u9fff\-]+", "_", name, flags=re.UNICODE)
+    cleaned = cleaned.strip("_")
+    if not cleaned:
+        return ""
+    for path in sorted(PHOTOS_DIR.iterdir()):
+        if not path.is_file():
+            continue
+        stem = path.stem
+        # filenames look like 02_みれ or s03_ももえ
+        if stem.endswith(f"_{cleaned}") or f"_{cleaned}." in path.name:
+            return f"assets/photos/{path.name}"
+    return ""
+
+
+def localize_photos(
+    girls: list[dict],
+    *,
+    prefix: str = "",
+    referer: str = WEEKLY_URL,
+) -> list[dict]:
     """Download remote photos into web/assets/photos/ and rewrite paths."""
     out: list[dict] = []
     for i, girl in enumerate(girls, start=1):
@@ -78,10 +104,15 @@ def localize_photos(girls: list[dict]) -> list[dict]:
             if local_path.is_file():
                 out.append(g)
                 continue
-        fname = safe_filename(i, g.get("name") or "cast", remote)
+        reused = existing_local_photo_by_name(g.get("name") or "")
+        if reused:
+            g["photo"] = reused
+            out.append(g)
+            continue
+        fname = safe_filename(i, g.get("name") or "cast", remote, prefix=prefix)
         dest = PHOTOS_DIR / fname
         rel = f"assets/photos/{fname}"
-        if remote.startswith("http") and download_photo(remote, dest):
+        if remote.startswith("http") and download_photo(remote, dest, referer=referer):
             g["photo"] = rel
         elif dest.is_file():
             g["photo"] = rel
@@ -125,6 +156,81 @@ def fetch_weekly() -> list[dict]:
     return localize_photos(girls)
 
 
+def absolute_shop_url(src: str) -> str:
+    if not src:
+        return ""
+    return urljoin("https://www.mybra-dh.com/", src)
+
+
+def fetch_staff() -> list[dict]:
+    """公式スタッフ一覧（在籍）を staff.html から取得する。"""
+    html = requests.get(STAFF_URL, headers={"User-Agent": UA}, timeout=40).text
+    soup = BeautifulSoup(html, "html.parser")
+    staff: list[dict] = []
+    for li in soup.select(".staff-set-box li"):
+        name_el = li.select_one(".name")
+        if not name_el:
+            continue
+        name = name_el.get_text(strip=True)
+        age_raw = li.select_one(".age")
+        age = (age_raw.get_text(strip=True) if age_raw else "").lstrip(".")
+        size_el = li.select_one(".size")
+        size = size_el.get_text(strip=True) if size_el else ""
+        sched_el = li.select_one(".schedule")
+        schedule_today = sched_el.get_text(strip=True) if sched_el else ""
+        a = li.find("a")
+        official_href = (a.get("href") if a else "") or ""
+        imgs = li.select(".staff-set-img img")
+        photo = ""
+        for img in imgs:
+            src = absolute_shop_url(img.get("src") or "")
+            if src:
+                photo = src
+                break
+        staff.append(
+            {
+                "name": name,
+                "age": age,
+                "size": size,
+                "photo": photo,
+                "schedule_today": schedule_today,
+                "official_href": official_href,
+            }
+        )
+    return localize_photos(staff, prefix="s", referer=STAFF_URL)
+
+
+def enrich_staff_from_schedule(staff: list[dict], schedule: list[dict]) -> list[dict]:
+    """週間出勤の写真・年齢で在籍を補強し、本日シフトを補完する。"""
+    by_name = {g["name"]: g for g in schedule}
+    out: list[dict] = []
+    for row in staff:
+        s = dict(row)
+        weekly = by_name.get(s["name"])
+        if weekly:
+            if weekly.get("photo") and (
+                not s.get("photo") or s["photo"].startswith("http")
+            ):
+                s["photo"] = weekly["photo"]
+            if not s.get("age") and weekly.get("age"):
+                s["age"] = weekly["age"]
+            # Prefer today's time from weekly table when official schedule_today is empty
+            if not s.get("schedule_today"):
+                md = datetime.now(JST)
+                key = f"{md.month}/{md.day}"
+                for day in weekly.get("week") or []:
+                    m = re.search(r"(\d{1,2})/(\d{1,2})", day.get("date") or "")
+                    if not m:
+                        continue
+                    if f"{int(m.group(1))}/{int(m.group(2))}" == key:
+                        t = day.get("time") or ""
+                        if t and t != "—":
+                            s["schedule_today"] = t
+                        break
+        out.append(s)
+    return out
+
+
 def parse_results() -> list[dict]:
     comments: list[dict] = []
     for path in sorted(ROOT.glob("result_*.txt")):
@@ -166,6 +272,7 @@ def parse_results() -> list[dict]:
 
 def main() -> None:
     girls = fetch_weekly()
+    staff = enrich_staff_from_schedule(fetch_staff(), girls)
     comments = parse_results()
     now = datetime.now(JST)
     payload = {
@@ -173,7 +280,7 @@ def main() -> None:
             "name": "私のブラジャーどこいった？",
             "area": "日暮里",
             "official": "https://www.mybra-dh.com/top.html",
-            "staff": "https://www.mybra-dh.com/staff.html",
+            "staff": STAFF_URL,
             "weekly": WEEKLY_URL,
             "bakusai": (
                 "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/"
@@ -182,16 +289,18 @@ def main() -> None:
         },
         "updated_at": now.strftime("%Y-%m-%d %H:%M JST"),
         "note": (
-            "出勤は公開週間表の抜粋。写真は週間表の公開サムネをリポジトリに同梱。"
+            "出勤は公開週間表の抜粋。在籍は公式スタッフ一覧。"
+            "写真は公開サムネをリポジトリに同梱。"
             "爆サイは公開レスのキーワード一致のみ。"
         ),
         "aliases": ALIASES,
         "schedule": girls,
+        "staff": staff,
         "comments": comments,
     }
     WEB_DATA.parent.mkdir(parents=True, exist_ok=True)
     WEB_DATA.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"wrote {WEB_DATA} girls={len(girls)} comments={len(comments)}")
+    print(f"wrote {WEB_DATA} girls={len(girls)} staff={len(staff)} comments={len(comments)}")
 
 
 if __name__ == "__main__":
