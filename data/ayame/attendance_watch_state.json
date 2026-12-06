@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-06T10:30:58Z",
+  "updated_at": "2026-12-06T11:00:44Z",
   "snapshot": {
     "shop_id": "ayame",
     "date_label": "",
     "count": 10,
-    "fingerprint": "77f264e8f23c394c",
+    "fingerprint": "9686fe9a5d79c29b",
     "girls": [
       {
         "name": "えみはら",
@@ -29,7 +29,7 @@
       {
         "name": "ももか",
         "working": "10:00～翌0:30",
-        "status": "すぐヒメ"
+        "status": "待機中"
       },
       {
         "name": "りんね",
@@ -54,26 +54,39 @@
       {
         "name": "リリア",
         "working": "12:30～翌0:30",
-        "status": "待機中"
+        "status": "すぐヒメ"
       }
     ],
-    "fetched_at": "2026-12-06T10:30:58Z"
+    "fetched_at": "2026-12-06T11:00:44Z"
   },
   "last_diff": {
     "added": [],
     "removed": [],
     "updated": [
       {
+        "name": "ももか",
+        "from": {
+          "name": "ももか",
+          "working": "10:00～翌0:30",
+          "status": "すぐヒメ"
+        },
+        "to": {
+          "name": "ももか",
+          "working": "10:00～翌0:30",
+          "status": "待機中"
+        }
+      },
+      {
         "name": "リリア",
         "from": {
           "name": "リリア",
           "working": "12:30～翌0:30",
-          "status": "すぐヒメ"
+          "status": "待機中"
         },
         "to": {
           "name": "リリア",
           "working": "12:30～翌0:30",
-          "status": "待機中"
+          "status": "すぐヒメ"
         }
       }
     ]
