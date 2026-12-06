@@ -146,6 +146,8 @@
     btn.setAttribute("aria-label", on ? meta.onLabel : meta.offLabel);
     const mark = btn.querySelector(".fav-mark");
     if (mark) mark.textContent = on ? meta.onMark : meta.offMark;
+    const text = btn.querySelector(".fav-text");
+    if (text) text.textContent = on ? "解除" : meta.label;
   }
 
   function makeButton(kind, name, { className = "", onChange } = {}) {

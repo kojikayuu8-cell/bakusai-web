@@ -125,12 +125,12 @@ function syncBoardChrome() {
     const n =
       (window.MitechoFavorites && MitechoFavorites.count("fav")) || 0;
     title.textContent = "お気に入り";
-    lead.textContent = `登録 ${n} 名。カードの ★ で追加・解除できます（この端末に保存）。`;
+    lead.textContent = `登録 ${n} 名。各カードの「★ 解除」で削除できます（この端末に保存）。`;
   } else if (state.boardMode === "visited") {
     const n =
       (window.MitechoFavorites && MitechoFavorites.count("visited")) || 0;
     title.textContent = "入った女の子";
-    lead.textContent = `登録 ${n} 名。カードの「入」で追加・解除できます（この端末に保存）。`;
+    lead.textContent = `登録 ${n} 名。各カードの「入 解除」で削除できます（この端末に保存）。`;
   } else {
     title.textContent = "当日出勤";
     lead.textContent =
@@ -235,6 +235,8 @@ function makeCastButton(person, opts = {}) {
       ? `<span class="today">${escapeHtml(opts.todayLabel)}</span>`
       : "");
   const bakHref = bakusaiUrlForName(person.name);
+  const marksOnTop =
+    state.boardMode === "fav" || state.boardMode === "visited";
   card.innerHTML = `
       <button type="button" class="cast-main">
         ${castPhotoHtml(person)}
@@ -244,13 +246,13 @@ function makeCastButton(person, opts = {}) {
           ${today}
         </span>
       </button>
-      <div class="cast-card-foot">
+      <div class="cast-card-foot${marksOnTop ? " is-marks-first" : ""}">
+        <div class="cast-marks-slot"></div>
         ${
           bakHref
             ? `<a class="hits ${hits ? "has" : "zero"} cast-bakusai" href="${escapeAttr(bakHref)}" target="_blank" rel="noopener">${escapeHtml(hitLabel)}</a>`
             : `<span class="hits ${hits ? "has" : "zero"}">${escapeHtml(hitLabel)}</span>`
         }
-        <div class="cast-marks-slot"></div>
       </div>
     `;
   card.querySelector(".cast-main").addEventListener("click", () =>
@@ -262,8 +264,23 @@ function makeCastButton(person, opts = {}) {
       MitechoFavorites.makeToolbar(person.name, {
         onChange: () => {
           if (state.boardMode === "fav" || state.boardMode === "visited") {
+            const still =
+              state.boardMode === "fav"
+                ? MitechoFavorites.isMarked("fav", person.name)
+                : MitechoFavorites.isMarked("visited", person.name);
             renderRoster();
-            if (state.selected) renderDetail(state.selected);
+            if (still && state.selected) renderDetail(state.selected);
+            else if (!still && state.selected === person.name) {
+              state.selected = null;
+              const dn = $("selectedName");
+              if (dn) dn.textContent = "キャストを選ぶと詳細が出ます";
+              const meta = $("selectedMeta");
+              if (meta) meta.innerHTML = "";
+              const week = $("selectedWeek");
+              if (week) week.innerHTML = "";
+              const box = $("comments");
+              if (box) box.innerHTML = "";
+            }
           } else {
             const onFav = MitechoFavorites.isMarked("fav", person.name);
             const onVis = MitechoFavorites.isMarked("visited", person.name);

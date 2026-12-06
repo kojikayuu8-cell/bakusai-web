@@ -477,6 +477,8 @@ a.comment-cast {
   color: inherit;
 }
 .cast-card {
+  display: flex;
+  flex-direction: column;
   grid-template-columns: 1fr;
   gap: 0.35rem;
   cursor: default;
@@ -536,6 +538,20 @@ a.cast-body:hover .nm {
   align-items: center;
   gap: 0.45rem 0.65rem;
   margin-left: calc(64px + 0.75rem);
+}
+.cast-card-foot.is-marks-first {
+  margin-left: 0;
+  padding: 0.15rem 0.1rem 0.05rem;
+  order: -1;
+}
+.board[data-mode="fav"] .cast-card-foot,
+.board[data-mode="visited"] .cast-card-foot {
+  margin-left: 0;
+}
+.board[data-mode="fav"] .fav-toggle,
+.board[data-mode="visited"] .fav-toggle {
+  min-height: 2rem;
+  font-size: 0.85rem;
 }
 .cast-card-foot .cast-bakusai,
 .cast-card-foot .hits {
