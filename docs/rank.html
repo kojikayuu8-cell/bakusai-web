@@ -23,6 +23,8 @@
         <span class="site-nav-label">表示</span>
         <a class="view-link" data-view="today" href="index.html#today">当日出勤</a>
         <a class="view-link" data-view="week" href="index.html#week">週間出勤</a>
+        <a class="view-link" data-view="fav" href="index.html#fav">お気に入り</a>
+        <a class="view-link" data-view="visited" href="index.html#visited">入った</a>
         <a class="view-link" href="staff.html">在籍一覧</a>
         <a class="view-link active" href="rank.html">ランキング</a>
         <a class="view-link bakusai-link" id="bakusaiNav" href="#" target="_blank" rel="noopener" hidden>爆サイ</a>
@@ -63,6 +65,7 @@
               <th scope="col"><button type="button" class="sort-btn" data-key="pos" data-dir="desc">高評価</button></th>
               <th scope="col"><button type="button" class="sort-btn" data-key="neg" data-dir="desc">悪評</button></th>
               <th scope="col"><button type="button" class="sort-btn" data-key="comment_count" data-dir="desc">コメント</button></th>
+              <th scope="col">登録</th>
             </tr>
           </thead>
           <tbody id="rankBody"></tbody>
@@ -77,6 +80,7 @@
   </footer>
 
   <script src="shop.js"></script>
+  <script src="favorites.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const state = { data: null, sortKey: "net_score", sortDir: "desc" };
@@ -258,7 +262,27 @@
           <td class="num">${row.pos ?? 0}</td>
           <td class="num">${row.neg ?? 0}</td>
           <td class="num">${countCell}</td>
+          <td class="rank-marks-cell"><div class="cast-marks-slot"></div></td>
         `;
+        const slot = tr.querySelector(".cast-marks-slot");
+        if (slot && window.MitechoFavorites) {
+          slot.appendChild(
+            MitechoFavorites.makeToolbar(row.name, {
+              onChange: () => {
+                tr.classList.toggle(
+                  "is-fav",
+                  MitechoFavorites.isMarked("fav", row.name)
+                );
+                tr.classList.toggle(
+                  "is-visited",
+                  MitechoFavorites.isMarked("visited", row.name)
+                );
+              },
+            })
+          );
+          if (MitechoFavorites.isMarked("fav", row.name)) tr.classList.add("is-fav");
+          if (MitechoFavorites.isMarked("visited", row.name)) tr.classList.add("is-visited");
+        }
         body.appendChild(tr);
       });
       syncSortButtons();

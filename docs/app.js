@@ -2,7 +2,7 @@ const state = {
   data: null,
   selected: null,
   query: "",
-  boardMode: "today", // today | week
+  boardMode: "today", // today | week | fav
 };
 
 const $ = (id) => document.getElementById(id);
@@ -101,7 +101,16 @@ function todayHtmlFor(girl, staff) {
 function boardModeFromHash() {
   const h = (location.hash || "").replace(/^#/, "");
   if (h === "week" || h === "board") return "week";
+  if (h === "fav" || h === "favorites") return "fav";
+  if (h === "visited" || h === "haitta") return "visited";
   return "today";
+}
+
+function hashForBoardMode(mode) {
+  if (mode === "week") return "#week";
+  if (mode === "fav") return "#fav";
+  if (mode === "visited") return "#visited";
+  return "#today";
 }
 
 function syncBoardChrome() {
@@ -112,6 +121,16 @@ function syncBoardChrome() {
     title.textContent = "週間出勤";
     lead.innerHTML =
       "今週掲載のキャストです。名前を押すと、右に爆サイコメントが出ます。全キャストは <a href=\"staff.html\">在籍一覧</a> から選べます。";
+  } else if (state.boardMode === "fav") {
+    const n =
+      (window.MitechoFavorites && MitechoFavorites.count("fav")) || 0;
+    title.textContent = "お気に入り";
+    lead.textContent = `登録 ${n} 名。カードの ★ で追加・解除できます（この端末に保存）。`;
+  } else if (state.boardMode === "visited") {
+    const n =
+      (window.MitechoFavorites && MitechoFavorites.count("visited")) || 0;
+    title.textContent = "入った女の子";
+    lead.textContent = `登録 ${n} 名。カードの「入」で追加・解除できます（この端末に保存）。`;
   } else {
     title.textContent = "当日出勤";
     lead.textContent =
@@ -174,6 +193,21 @@ function bakusaiUrlForName(name) {
   return (hit && hit.thread_url) || (state.data.shop && state.data.shop.bakusai) || "";
 }
 
+function personFromName(name) {
+  const staffByName = new Map(staffList().map((s) => [s.name, s]));
+  const weekly = (state.data.schedule || []).find((g) => g.name === name);
+  const staff = staffByName.get(name) || null;
+  return {
+    name,
+    age: (weekly && weekly.age) || (staff && staff.age) || "",
+    size: (staff && staff.size) || "",
+    photo:
+      (weekly && weekly.photo) || (staff && staff.photo) || "",
+    week: (weekly && weekly.week) || [],
+    staff,
+  };
+}
+
 function makeCastButton(person, opts = {}) {
   const q = (state.query || "").trim();
   const hits = q && window.MitechoSearch
@@ -181,8 +215,16 @@ function makeCastButton(person, opts = {}) {
     : commentsFor(person.name).length;
   const hitLabel = q ? `一致 ${hits}` : `コメント ${hits}`;
   const card = document.createElement("div");
+  const favOn =
+    window.MitechoFavorites && MitechoFavorites.isMarked("fav", person.name);
+  const visitedOn =
+    window.MitechoFavorites &&
+    MitechoFavorites.isMarked("visited", person.name);
   card.className =
-    "cast cast-card" + (state.selected === person.name ? " active" : "");
+    "cast cast-card" +
+    (state.selected === person.name ? " active" : "") +
+    (favOn ? " is-fav" : "") +
+    (visitedOn ? " is-visited" : "");
   const age = person.age ? `(${escapeHtml(person.age)})` : "";
   const size = person.size
     ? `<span class="size">${escapeHtml(person.size)}</span>`
@@ -202,15 +244,39 @@ function makeCastButton(person, opts = {}) {
           ${today}
         </span>
       </button>
-      ${
-        bakHref
-          ? `<a class="hits ${hits ? "has" : "zero"} cast-bakusai" href="${escapeAttr(bakHref)}" target="_blank" rel="noopener">${escapeHtml(hitLabel)}</a>`
-          : `<span class="hits ${hits ? "has" : "zero"}">${escapeHtml(hitLabel)}</span>`
-      }
+      <div class="cast-card-foot">
+        ${
+          bakHref
+            ? `<a class="hits ${hits ? "has" : "zero"} cast-bakusai" href="${escapeAttr(bakHref)}" target="_blank" rel="noopener">${escapeHtml(hitLabel)}</a>`
+            : `<span class="hits ${hits ? "has" : "zero"}">${escapeHtml(hitLabel)}</span>`
+        }
+        <div class="cast-marks-slot"></div>
+      </div>
     `;
   card.querySelector(".cast-main").addEventListener("click", () =>
     selectName(person.name, opts.scrollToDetail !== false)
   );
+  const slot = card.querySelector(".cast-marks-slot");
+  if (slot && window.MitechoFavorites) {
+    slot.appendChild(
+      MitechoFavorites.makeToolbar(person.name, {
+        onChange: () => {
+          if (state.boardMode === "fav" || state.boardMode === "visited") {
+            renderRoster();
+            if (state.selected) renderDetail(state.selected);
+          } else {
+            const onFav = MitechoFavorites.isMarked("fav", person.name);
+            const onVis = MitechoFavorites.isMarked("visited", person.name);
+            card.classList.toggle("is-fav", onFav);
+            card.classList.toggle("is-visited", onVis);
+            if (state.selected === person.name) renderDetail(person.name);
+          }
+          syncBoardChrome();
+          syncViewNav();
+        },
+      })
+    );
+  }
   return card;
 }
 
@@ -230,10 +296,29 @@ function rosterPeople() {
     });
   }
 
+  // お気に入り / 入った: 出勤表に無い登録名も在籍から拾う
+  if (
+    (state.boardMode === "fav" || state.boardMode === "visited") &&
+    window.MitechoFavorites
+  ) {
+    const kind = state.boardMode === "fav" ? "fav" : "visited";
+    for (const name of MitechoFavorites.list(kind)) {
+      if (!byName.has(name)) byName.set(name, personFromName(name));
+    }
+  }
+
   let people = [...byName.values()];
   // ワード検索中は当日出勤に限定するとヒットが一人（例: キヨシ）に見えるので全員対象
   if (state.boardMode === "today" && !(state.query || "").trim()) {
     people = people.filter((p) => isWorkingToday(p));
+  }
+  if (state.boardMode === "fav" && window.MitechoFavorites) {
+    const set = new Set(MitechoFavorites.list("fav"));
+    people = people.filter((p) => set.has(p.name));
+  }
+  if (state.boardMode === "visited" && window.MitechoFavorites) {
+    const set = new Set(MitechoFavorites.list("visited"));
+    people = people.filter((p) => set.has(p.name));
   }
   return people;
 }
@@ -251,6 +336,30 @@ function renderRoster() {
         : true
     )
     .sort((a, b) => {
+      if (state.boardMode !== "fav" && state.boardMode !== "visited") {
+        const favA =
+          window.MitechoFavorites &&
+          MitechoFavorites.isMarked("fav", a.name)
+            ? 1
+            : 0;
+        const favB =
+          window.MitechoFavorites &&
+          MitechoFavorites.isMarked("fav", b.name)
+            ? 1
+            : 0;
+        if (favB !== favA) return favB - favA;
+        const visA =
+          window.MitechoFavorites &&
+          MitechoFavorites.isMarked("visited", a.name)
+            ? 1
+            : 0;
+        const visB =
+          window.MitechoFavorites &&
+          MitechoFavorites.isMarked("visited", b.name)
+            ? 1
+            : 0;
+        if (visB !== visA) return visB - visA;
+      }
       const ca = commentsFor(a.name).length;
       const cb = commentsFor(b.name).length;
       if (cb !== ca) return cb - ca;
@@ -278,7 +387,11 @@ function renderRoster() {
       ? "一致するキャストがありません。検索語を変えてみてください。"
       : state.boardMode === "today"
         ? "本日の出勤データがありません。"
-        : "週間出勤データがありません。";
+        : state.boardMode === "fav"
+          ? "お気に入りはまだありません。キャストカードの ★ で登録できます。"
+          : state.boardMode === "visited"
+            ? "入った登録はまだありません。キャストカードの「入」で登録できます。"
+            : "週間出勤データがありません。";
     root.appendChild(empty);
     return;
   }
@@ -507,6 +620,20 @@ function renderDetail(name) {
       );
     }
     meta.innerHTML = bits.join(" · ");
+    if (window.MitechoFavorites && name) {
+      const tools = document.createElement("div");
+      tools.className = "detail-marks";
+      tools.appendChild(
+        MitechoFavorites.makeToolbar(name, {
+          onChange: () => {
+            renderRoster();
+            syncBoardChrome();
+            syncViewNav();
+          },
+        })
+      );
+      meta.appendChild(tools);
+    }
   }
 
   const week = $("selectedWeek");
@@ -839,8 +966,11 @@ function syncViewNav() {
 }
 
 function applyBoardMode(mode, { scroll } = {}) {
-  state.boardMode = mode === "week" ? "week" : "today";
-  const wantHash = state.boardMode === "week" ? "#week" : "#today";
+  if (mode === "week") state.boardMode = "week";
+  else if (mode === "fav") state.boardMode = "fav";
+  else if (mode === "visited") state.boardMode = "visited";
+  else state.boardMode = "today";
+  const wantHash = hashForBoardMode(state.boardMode);
   if (location.hash !== wantHash && location.hash !== "#board") {
     history.replaceState(null, "", `${location.pathname}${location.search}${wantHash}`);
   } else if (location.hash === "#board") {
@@ -857,7 +987,7 @@ function applyBoardMode(mode, { scroll } = {}) {
 
 function setupBoardMode() {
   state.boardMode = boardModeFromHash();
-  const wantHash = state.boardMode === "week" ? "#week" : "#today";
+  const wantHash = hashForBoardMode(state.boardMode);
   if (!location.hash || location.hash === "#board") {
     history.replaceState(
       null,
@@ -873,6 +1003,13 @@ function setupBoardMode() {
       return;
     }
     applyBoardMode(next, { scroll: true });
+  });
+  window.addEventListener("mitecho:marks-change", () => {
+    if (state.boardMode === "fav" || state.boardMode === "visited") {
+      renderRoster();
+    }
+    syncBoardChrome();
+    syncViewNav();
   });
 }
 
@@ -957,9 +1094,14 @@ async function boot() {
   }
 
   const pool =
-    state.boardMode === "today" ? rosterPeople() : state.data.schedule || [];
+    state.boardMode === "today" ||
+    state.boardMode === "fav" ||
+    state.boardMode === "visited"
+      ? rosterPeople()
+      : state.data.schedule || [];
   const preferred =
     pool.find((g) => commentsFor(g.name).length) ||
+    pool[0] ||
     staffList().find((g) => commentsFor(g.name).length);
   if (preferred) selectName(preferred.name, false);
 }

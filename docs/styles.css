@@ -530,8 +530,93 @@ a.cast-body:hover .nm {
   margin-left: calc(64px + 0.75rem);
   text-decoration: none;
 }
+.cast-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  margin-left: calc(64px + 0.75rem);
+}
+.cast-card-foot .cast-bakusai,
+.cast-card-foot .hits {
+  margin-left: 0;
+  margin-top: 0;
+}
 .cast-bakusai:hover {
   filter: brightness(1.08);
+}
+.cast-marks,
+.cast-marks-slot,
+.detail-marks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.detail-marks {
+  display: flex;
+  margin-top: 0.55rem;
+}
+.fav-toggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  min-height: 1.7rem;
+  padding: 0 0.55rem;
+  border: 1px solid rgba(26, 20, 16, 0.18);
+  border-radius: 4px;
+  background: rgba(255, 250, 244, 0.9);
+  color: rgba(26, 20, 16, 0.72);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.fav-toggle:hover {
+  border-color: rgba(15, 106, 98, 0.45);
+  color: var(--accent-deep);
+}
+.fav-toggle .fav-mark {
+  font-size: 0.92rem;
+  line-height: 1;
+}
+.fav-toggle.mark-visited .fav-mark {
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.fav-toggle.is-on.is-fav,
+.fav-toggle.mark-fav.is-on {
+  border-color: rgba(176, 96, 24, 0.55);
+  background: #ffe8cf;
+  color: #8a3a18;
+}
+.fav-toggle.is-on.is-visited,
+.fav-toggle.mark-visited.is-on {
+  border-color: rgba(15, 106, 98, 0.5);
+  background: #d8f0eb;
+  color: var(--accent-deep);
+}
+.cast-card.is-fav {
+  border-color: rgba(176, 96, 24, 0.35);
+}
+.cast-card.is-visited {
+  box-shadow: inset 3px 0 0 rgba(15, 106, 98, 0.55);
+}
+.rank-marks-cell {
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.rank-marks-cell .cast-marks {
+  flex-wrap: nowrap;
+}
+.rank-table tr.is-fav .rank-name {
+  color: #8a3a18;
+}
+.rank-table tr.is-visited {
+  box-shadow: inset 3px 0 0 rgba(15, 106, 98, 0.55);
 }
 .rank-bakusai {
   color: var(--accent-deep);
