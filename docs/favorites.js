@@ -193,7 +193,7 @@
     return toggle("fav", name, shopId);
   }
 
-  function exportWatchFavoritesPayload() {
+  function exportWatchFavoritesPayload(extra = {}) {
     const all = readAll();
     const shops = {};
     const shopIds = new Set([
@@ -214,7 +214,11 @@
     return {
       updated_at: new Date().toISOString(),
       note: "Slack / Issue 通知は、ここに載った名前の出勤変化だけ送ります。",
+      client: "bakusai-web",
+      event: "favorites_update",
+      shop_id: currentShopId(),
       shops,
+      ...extra,
     };
   }
 
@@ -265,10 +269,15 @@
     return syncConfPromise;
   }
 
-  async function pushWatchFavoritesRemote() {
-    const payload = exportWatchFavoritesPayload();
-    const sig = JSON.stringify(payload.shops);
-    if (sig === lastPushSig) return payload;
+  async function pushWatchFavoritesRemote(opts = {}) {
+    const force = !!opts.force;
+    const eventName = opts.event || (force ? "page_open" : "favorites_update");
+    const payload = exportWatchFavoritesPayload({
+      event: eventName,
+      opened_at: new Date().toISOString(),
+    });
+    const sig = `${eventName}|${JSON.stringify(payload.shops)}`;
+    if (!force && sig === lastPushSig) return payload;
     const conf = await loadSyncConf();
     const url = conf && conf.inbox_url;
     if (!url) return payload;
@@ -317,22 +326,22 @@
     return payload;
   }
 
-  function schedulePushWatchFavorites(delayMs = 200) {
+  function schedulePushWatchFavorites(delayMs = 200, opts = {}) {
     if (pushTimer) clearTimeout(pushTimer);
     pushTimer = setTimeout(() => {
       pushTimer = null;
-      pushWatchFavoritesRemote();
+      pushWatchFavoritesRemote(opts);
     }, delayMs);
   }
 
   global.addEventListener("mitecho:marks-change", (ev) => {
     if (ev && ev.detail && ev.detail.kind === "fav") {
-      schedulePushWatchFavorites(120);
+      schedulePushWatchFavorites(120, { event: "favorites_update" });
     }
   });
 
-  // ページを開いただけで端末のお気に入りを吸い上げる
-  schedulePushWatchFavorites(400);
+  // ページを開いたら必ず ping（エージェントが開封を検知して返事する）
+  schedulePushWatchFavorites(300, { force: true, event: "page_open" });
 
   global.MitechoFavorites = {
     STORAGE_KEY,
