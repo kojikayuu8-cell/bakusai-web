@@ -909,6 +909,7 @@ function appendCommentArticle(
 ) {
   const el = document.createElement("article");
   const url = c._synthetic ? "" : c.thread_url || "";
+  const isOsusumejou = c.source === "osusumejou" || c.source_file === "osusumejou.json";
   el.className =
     "comment" +
     (url ? " is-link" : "") +
@@ -918,7 +919,9 @@ function appendCommentArticle(
     el.dataset.href = url;
     el.setAttribute("role", "link");
     el.tabIndex = 0;
-    el.title = "クリックで爆サイの該当レスを開く";
+    el.title = isOsusumejou
+      ? "クリックでオススメ嬢の口コミを開く"
+      : "クリックで爆サイの該当レスを開く";
   }
   const score = Number(c.score ?? 0);
   const hasScore = c.score != null && c.score !== "";
@@ -957,11 +960,17 @@ function appendCommentArticle(
             c.cast_name
           )}">${castNameHtml}</button>`
       : "";
+  const openLabel = isOsusumejou ? "オススメ嬢で開く" : "爆サイで開く";
   const openBit = url
-    ? `<a class="comment-open" href="${escapeAttr(url)}" target="_blank" rel="noopener">爆サイで開く</a>`
+    ? `<a class="comment-open" href="${escapeAttr(url)}" target="_blank" rel="noopener">${openLabel}</a>`
     : "";
-  const resLabel =
-    c.res != null && c.res !== "" ? `#${escapeHtml(String(c.res))}` : c._synthetic ? "引用" : "#?";
+  const resLabel = c._synthetic
+    ? "引用"
+    : isOsusumejou
+      ? "口コミ"
+      : c.res != null && c.res !== ""
+        ? `#${escapeHtml(String(c.res))}`
+        : "#?";
   const resBit = url
     ? `<a class="comment-res" href="${escapeAttr(url)}" target="_blank" rel="noopener">${resLabel}</a>`
     : `<span>${resLabel}</span>`;

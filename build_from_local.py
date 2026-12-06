@@ -533,8 +533,88 @@ def match_comments(posts: list[dict], aliases: dict[str, list[str]]) -> list[dic
                 "pos": 1 if pol > 0 else 0,
                 "neg": 1 if pol < 0 else 0,
                 "source_file": "posts.json",
+                "source": "bakusai",
             }
         )
+    return out
+
+
+def _compact_name(text: str) -> str:
+    return re.sub(r"\s+", "", (text or "").strip())
+
+
+def resolve_osusumejou_name(raw: str, aliases: dict[str, list[str]]) -> str:
+    """オススメ嬢のキャスト名を在籍 aliases の canon に寄せる。"""
+    name = (raw or "").strip()
+    if not name:
+        return ""
+    compact = _compact_name(name)
+    # exact / compact match on canon
+    for canon in aliases:
+        if canon == name or _compact_name(canon) == compact:
+            return canon
+    # keyword / alias match
+    for canon, kws in aliases.items():
+        for kw in kws or []:
+            if not kw:
+                continue
+            if kw == name or _compact_name(kw) == compact:
+                return canon
+            # 浅倉 ↔ 浅倉（?）
+            base = re.sub(r"[（(].*?[）)]", "", canon).strip()
+            if base and (_compact_name(base) == compact or base == name):
+                return canon
+    return name
+
+
+def load_osusumejou_comments(
+    shop_id: str, aliases: dict[str, list[str]]
+) -> list[dict]:
+    """data/{shop}/osusumejou.json の公開リードを comments 形式へ。"""
+    path = DATA / shop_id / "osusumejou.json"
+    if not path.is_file():
+        return []
+    try:
+        payload = load_json(path)
+    except Exception:
+        return []
+    out: list[dict] = []
+    for girl in payload.get("girls") or []:
+        raw_name = (girl.get("name") or "").strip()
+        canon = resolve_osusumejou_name(raw_name, aliases) or raw_name
+        staff_url = girl.get("staff_url") or payload.get("source_url") or ""
+        for rev in girl.get("reviews") or []:
+            body = (rev.get("body") or "").strip()
+            if not body:
+                continue
+            if rev.get("truncated"):
+                body = body.rstrip("…。.") + "…"
+            heur = heuristic_polarity(body)
+            pol = int(heur["polarity"])
+            detail_id = rev.get("detail_id") or ""
+            thread_url = rev.get("list_url") or staff_url
+            out.append(
+                {
+                    "res": detail_id or None,
+                    "datetime": rev.get("datetime") or "",
+                    "thread_title": f"オススメ嬢｜{raw_name}",
+                    "thread_url": thread_url,
+                    "tid": str(detail_id or girl.get("staff_id") or ""),
+                    "body": body,
+                    "quote": "",
+                    "names": [canon] if canon else [],
+                    "good": None,
+                    "bad": None,
+                    "heuristic": heur,
+                    "score": pol,
+                    "score_method": "heuristic",
+                    "pos": 1 if pol > 0 else 0,
+                    "neg": 1 if pol < 0 else 0,
+                    "source_file": "osusumejou.json",
+                    "source": "osusumejou",
+                    "author": rev.get("nickname") or "",
+                }
+            )
     return out
 
 
@@ -848,7 +928,9 @@ def build_shop(shop_id: str, meta: dict | None = None) -> dict:
             row["photo"] = weekly["photo"]
 
     aliases = build_aliases(roster, shop_id=shop_id)
-    comments = match_comments(posts, aliases)
+    bakusai_comments = match_comments(posts, aliases)
+    oj_comments = load_osusumejou_comments(shop_id, aliases)
+    comments = bakusai_comments + oj_comments
     ranking = build_ranking(comments, staff, schedule)
     protect = sorted({*(aliases.keys()), *(g.get("name") or "" for g in staff + schedule)})
     protect = [n for n in protect if n]
@@ -861,6 +943,17 @@ def build_shop(shop_id: str, meta: dict | None = None) -> dict:
 
     fetched = week.get("fetched_at") or roster.get("fetched_at") or ""
     now = datetime.now(JST)
+    note = (
+        "出勤・在籍は風俗情報サイト公開データ。"
+        "爆サイは収集済み公開レスをキャスト名キーワードで突き合わせ。"
+        f"posts={len(posts)} → bakusai_hits={len(bakusai_comments)}。"
+    )
+    if oj_comments:
+        note += f"オススメ嬢公開リード={len(oj_comments)}件をマージ。"
+    note += (
+        "ランキングは本文キーワード極性（高評価APIは未取得）。"
+        "在籍全員にプロフィール／コメントのリード要約を付与。"
+    )
     return {
         "shop_id": shop_id,
         "shop": {
@@ -874,13 +967,7 @@ def build_shop(shop_id: str, meta: dict | None = None) -> dict:
         },
         "updated_at": now.strftime("%Y-%m-%d %H:%M JST"),
         "source_fetched_at": fetched,
-        "note": (
-            "出勤・在籍は風俗情報サイト公開データ。"
-            "爆サイは収集済み公開レスをキャスト名キーワードで突き合わせ。"
-            f"posts={len(posts)} → hits={len(comments)}。"
-            "ランキングは本文キーワード極性（高評価APIは未取得）。"
-            "在籍全員にプロフィール／コメントのリード要約を付与。"
-        ),
+        "note": note,
         "aliases": aliases,
         "ranking_method": {
             "votes": "未取得（ローカル一括取り込み時はスキップ）",
@@ -891,6 +978,8 @@ def build_shop(shop_id: str, meta: dict | None = None) -> dict:
         "stats": {
             "posts": len(posts),
             "comment_hits": len(comments),
+            "bakusai_hits": len(bakusai_comments),
+            "osusumejou_hits": len(oj_comments),
             "schedule_girls": len(schedule),
             "staff": len(staff),
             "week_reported_hits": week.get("total_comment_hits"),
@@ -942,9 +1031,11 @@ def main() -> None:
                 json.dumps(payload, ensure_ascii=False), encoding="utf-8"
             )
         st = payload["stats"]
+        oj = st.get("osusumejou_hits") or 0
         print(
             f"wrote {out.name} schedule={st['schedule_girls']} staff={st['staff']} "
-            f"comments={st['comment_hits']} ranking={len(payload['ranking'])}"
+            f"comments={st['comment_hits']} (bakusai={st.get('bakusai_hits')} "
+            f"osusumejou={oj}) ranking={len(payload['ranking'])}"
         )
 
 

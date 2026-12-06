@@ -1,0 +1,50 @@
+{
+  "shop_id": "maria",
+  "osusumejou_shop_id": 184,
+  "source": "osusumejou.com",
+  "source_url": "https://osusumejou.com/feedbacks/184",
+  "fetched_at": "2026-12-07T01:18:37+0900",
+  "note": "公開リード文のみ。全文は会員登録が必要（/feedbacks/detail/*）。",
+  "girl_count": 2,
+  "review_count": 2,
+  "girls": [
+    {
+      "name": "まな",
+      "name_compact": "まな",
+      "claimed_count": 1,
+      "staff_id": "70503",
+      "staff_url": "https://osusumejou.com/feedbacks/staff/70503",
+      "review_count": 1,
+      "reviews": [
+        {
+          "nickname": "ゆゆゆうき",
+          "datetime": "2026/02/22",
+          "body": "聖女の、まなちゃんにお逢いしてきました。\n色白で、黒髪ロングヘアー好きな自分に",
+          "truncated": true,
+          "detail_id": "68680",
+          "detail_url": "https://osusumejou.com/feedbacks/detail/68680",
+          "list_url": "https://osusumejou.com/feedbacks/staff/70503"
+        }
+      ]
+    },
+    {
+      "name": "りんか",
+      "name_compact": "りんか",
+      "claimed_count": 1,
+      "staff_id": "70506",
+      "staff_url": "https://osusumejou.com/feedbacks/staff/70506",
+      "review_count": 1,
+      "reviews": [
+        {
+          "nickname": "ゆゆゆうき",
+          "datetime": "2026/02/22",
+          "body": "自分好みの清楚系美女が多数在籍する聖女から、今回はりんかちゃんを指名し、遊んでき",
+          "truncated": true,
+          "detail_id": "68683",
+          "detail_url": "https://osusumejou.com/feedbacks/detail/68683",
+          "list_url": "https://osusumejou.com/feedbacks/staff/70506"
+        }
+      ]
+    }
+  ]
+}
