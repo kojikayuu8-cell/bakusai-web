@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-06T12:19:26Z",
+  "updated_at": "2026-12-06T13:00:53Z",
   "snapshot": {
     "shop_id": "ayame",
     "date_label": "",
     "count": 10,
-    "fingerprint": "9a93738f9f1149bc",
+    "fingerprint": "cad8ddccbbab1260",
     "girls": [
       {
         "name": "えみはら",
@@ -54,52 +54,26 @@
       {
         "name": "リリア",
         "working": "12:30～翌0:30",
-        "status": "すぐヒメ"
+        "status": "待機中"
       }
     ],
-    "fetched_at": "2026-12-06T12:19:26Z"
+    "fetched_at": "2026-12-06T13:00:53Z"
   },
   "last_diff": {
     "added": [],
     "removed": [],
     "updated": [
       {
-        "name": "みお",
+        "name": "リリア",
         "from": {
-          "name": "みお",
-          "working": "10:00～翌0:30",
+          "name": "リリア",
+          "working": "12:30～翌0:30",
           "status": "すぐヒメ"
         },
         "to": {
-          "name": "みお",
-          "working": "10:00～翌0:30",
+          "name": "リリア",
+          "working": "12:30～翌0:30",
           "status": "待機中"
-        }
-      },
-      {
-        "name": "りんね",
-        "from": {
-          "name": "りんね",
-          "working": "11:00～翌0:30",
-          "status": "すぐヒメ"
-        },
-        "to": {
-          "name": "りんね",
-          "working": "11:00～翌0:30",
-          "status": "待機中"
-        }
-      },
-      {
-        "name": "イロハ",
-        "from": {
-          "name": "イロハ",
-          "working": "21:00～23:00",
-          "status": "待機中"
-        },
-        "to": {
-          "name": "イロハ",
-          "working": "21:00～23:00",
-          "status": "満員御礼"
         }
       }
     ]
