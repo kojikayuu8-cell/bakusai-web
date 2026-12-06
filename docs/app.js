@@ -232,6 +232,25 @@ function setupWatchSync() {
   window.addEventListener("mitecho:marks-change", () => {
     if (state.boardMode === "fav") syncWatchPanel();
   });
+  window.addEventListener("mitecho:favorites-synced", (ev) => {
+    const hint = $("watchSyncHint");
+    if (!hint || state.boardMode !== "fav") return;
+    const detail = (ev && ev.detail) || {};
+    if (detail.ok) {
+      const shopId =
+        (window.MitechoFavorites && MitechoFavorites.currentShopId()) || "bra";
+      const n =
+        (detail.payload &&
+          detail.payload.shops &&
+          detail.payload.shops[shopId] &&
+          detail.payload.shops[shopId].length) ||
+        0;
+      hint.textContent = `通知用に自動送信しました（この店舗 ${n} 名）。エージェントが反映します。`;
+    } else {
+      hint.textContent =
+        "自動送信に失敗しました。「今すぐ再送信」を押すか、名前をコピーしてチャットに貼ってください。";
+    }
+  });
 }
 
 function aliasInText(alias, text) {

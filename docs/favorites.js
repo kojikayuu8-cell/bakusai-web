@@ -273,29 +273,52 @@
     const url = conf && conf.inbox_url;
     if (!url) return payload;
     try {
+      // text/plain なら CORS プリフライトが不要（application/json だと OPTIONS だけで止まる）
       const body = JSON.stringify(payload);
+      const blob = new Blob([body], { type: "text/plain;charset=UTF-8" });
       let ok = false;
       if (navigator.sendBeacon) {
-        ok = navigator.sendBeacon(
-          url,
-          new Blob([body], { type: "application/json" })
-        );
+        ok = navigator.sendBeacon(url, blob);
       }
       if (!ok) {
-        await fetch(url, {
+        const res = await fetch(url, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
           body,
           mode: "cors",
           keepalive: true,
         });
+        if (!res.ok) throw new Error(String(res.status));
       }
       lastPushSig = sig;
       global.dispatchEvent(
-        new CustomEvent("mitecho:favorites-synced", { detail: payload })
+        new CustomEvent("mitecho:favorites-synced", {
+          detail: { ok: true, payload },
+        })
       );
-    } catch (_) {
-      /* offline / blocked */
+    } catch (err) {
+      try {
+        // 最後の手段: opaque でも届くことがある
+        await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify(payload),
+          mode: "no-cors",
+          keepalive: true,
+        });
+        lastPushSig = sig;
+        global.dispatchEvent(
+          new CustomEvent("mitecho:favorites-synced", {
+            detail: { ok: true, opaque: true, payload },
+          })
+        );
+      } catch (_) {
+        global.dispatchEvent(
+          new CustomEvent("mitecho:favorites-synced", {
+            detail: { ok: false, error: String(err && err.message) },
+          })
+        );
+      }
     }
     return payload;
   }
