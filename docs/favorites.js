@@ -265,6 +265,35 @@
     return syncConfPromise;
   }
 
+  function pushWatchFavoritesViaForm(url, payload) {
+    // クロスオリジン form POST は CORS 不要（hidden iframe へ投げる）
+    const iframeName = "mitechoFavSyncFrame";
+    let iframe = document.querySelector(`iframe[name="${iframeName}"]`);
+    if (!iframe) {
+      iframe = document.createElement("iframe");
+      iframe.name = iframeName;
+      iframe.title = "favorites-sync";
+      iframe.setAttribute("aria-hidden", "true");
+      iframe.style.cssText =
+        "position:absolute;width:0;height:0;border:0;visibility:hidden";
+      document.body.appendChild(iframe);
+    }
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = url;
+    form.target = iframeName;
+    form.acceptCharset = "UTF-8";
+    form.style.display = "none";
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = "payload";
+    input.value = JSON.stringify(payload);
+    form.appendChild(input);
+    document.body.appendChild(form);
+    form.submit();
+    setTimeout(() => form.remove(), 3000);
+  }
+
   async function pushWatchFavoritesRemote() {
     const payload = exportWatchFavoritesPayload();
     const sig = JSON.stringify(payload.shops);
@@ -273,23 +302,14 @@
     const url = conf && conf.inbox_url;
     if (!url) return payload;
     try {
-      // Content-Type は厳密に text/plain（charset 付きだと Chrome が preflight する）
-      const body = JSON.stringify(payload);
-      let ok = false;
+      pushWatchFavoritesViaForm(url, payload);
+      // 予備: text/plain beacon（厳密に text/plain。charset 禁止）
       if (navigator.sendBeacon) {
-        ok = navigator.sendBeacon(url, new Blob([body], { type: "text/plain" }));
+        navigator.sendBeacon(
+          url,
+          new Blob([JSON.stringify(payload)], { type: "text/plain" })
+        );
       }
-      if (!ok) {
-        await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain" },
-          body,
-          mode: "no-cors",
-          keepalive: true,
-        });
-        ok = true;
-      }
-      if (!ok) throw new Error("beacon failed");
       lastPushSig = sig;
       global.dispatchEvent(
         new CustomEvent("mitecho:favorites-synced", {
@@ -297,27 +317,6 @@
         })
       );
     } catch (err) {
-      try {
-        // GET フォールバック（短めの JSON なら届く）
-        const q = encodeURIComponent(JSON.stringify(payload));
-        if (q.length < 1800) {
-          await fetch(`${url}?payload=${q}`, {
-            method: "GET",
-            mode: "no-cors",
-            keepalive: true,
-            cache: "no-store",
-          });
-          lastPushSig = sig;
-          global.dispatchEvent(
-            new CustomEvent("mitecho:favorites-synced", {
-              detail: { ok: true, via: "get", payload },
-            })
-          );
-          return payload;
-        }
-      } catch (_) {
-        /* fall through */
-      }
       global.dispatchEvent(
         new CustomEvent("mitecho:favorites-synced", {
           detail: { ok: false, error: String(err && err.message) },

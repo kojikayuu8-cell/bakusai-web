@@ -96,15 +96,29 @@ def fetch_latest_from_webhook(conf: dict) -> dict | None:
         data = json.loads(resp.read().decode("utf-8"))
     rows = data.get("data") or []
     for row in rows:
-        content = row.get("content")
         parsed = None
-        if content:
+        # form POST: request.payload / content が urlencoded
+        req = row.get("request")
+        if isinstance(req, dict) and isinstance(req.get("payload"), str):
+            try:
+                parsed = json.loads(req["payload"])
+            except Exception:
+                parsed = None
+        content = row.get("content")
+        if parsed is None and content:
             try:
                 parsed = json.loads(content)
             except Exception:
-                parsed = None
+                if isinstance(content, str) and content.startswith("payload="):
+                    try:
+                        from urllib.parse import parse_qs
+
+                        vals = parse_qs(content).get("payload") or []
+                        if vals:
+                            parsed = json.loads(vals[0])
+                    except Exception:
+                        parsed = None
         if parsed is None:
-            # GET ?payload=... フォールバック
             query = row.get("query") or {}
             raw_q = query.get("payload")
             if isinstance(raw_q, list):
@@ -121,17 +135,20 @@ def fetch_latest_from_webhook(conf: dict) -> dict | None:
         normalized = normalize_payload(parsed)
         if normalized is None:
             continue
-        # skip pure pings without shops key shape
         if "shops" not in parsed and not any(k in parsed for k in SHOP_IDS):
             continue
-        # ignore our own connection tests
         note = str(parsed.get("note") or "")
         names = []
         shops = parsed.get("shops") if isinstance(parsed.get("shops"), dict) else {}
         for v in shops.values():
             if isinstance(v, list):
-                names.extend(v)
-        if note in {"cors-test", "waiting for site auto-sync"} or names == ["通信テスト"] or names == ["テスト花子"]:
+                names.extend([str(x) for x in v if x])
+        if note in {
+            "cors-test",
+            "plain-test",
+            "form-test",
+            "waiting for site auto-sync",
+        } or names in (["通信テスト"], ["テスト花子"], ["フォーム"], ["プレーン送信"]):
             continue
         normalized["pulled_request_id"] = row.get("uuid")
         normalized["pulled_at"] = utc_now()
