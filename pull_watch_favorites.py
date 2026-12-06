@@ -10,6 +10,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import parse_qs, unquote
 
 ROOT = Path(__file__).resolve().parent
 SYNC_CONF = ROOT / "data" / "favorites_sync.json"
@@ -18,6 +19,22 @@ WATCH_PATHS = [
     ROOT / "docs" / "data" / "watch_favorites.json",
 ]
 SHOP_IDS = ("ayame", "bra", "kazarimado", "oshinoko", "gokujo")
+TEST_NOTES = {
+    "cors-test",
+    "plain-test",
+    "form-test",
+    "ntfy-test",
+    "second",
+    "waiting for site auto-sync",
+}
+TEST_NAMES = {
+    ("通信テスト",),
+    ("テスト花子",),
+    ("フォーム",),
+    ("プレーン送信",),
+    ("ntfyテスト",),
+    ("二通目",),
+}
 
 
 def utc_now() -> str:
@@ -40,7 +57,6 @@ def normalize_payload(raw) -> dict | None:
     if not isinstance(shops_in, dict):
         return None
     shops: dict[str, list[str]] = {}
-    total = 0
     for shop_id in SHOP_IDS:
         names: list[str] = []
         seen: set[str] = set()
@@ -50,8 +66,6 @@ def normalize_payload(raw) -> dict | None:
                 seen.add(name)
                 names.append(name)
         shops[shop_id] = names
-        total += len(names)
-    # also keep unknown shop keys
     for key, val in shops_in.items():
         if key in shops or not isinstance(val, list):
             continue
@@ -63,10 +77,6 @@ def normalize_payload(raw) -> dict | None:
                 seen.add(name)
                 names.append(name)
         shops[key] = names
-        total += len(names)
-    if total == 0 and not raw.get("updated_at"):
-        # empty payload is still valid (user cleared all)
-        pass
     raw_updated = str(raw.get("updated_at") or "").strip()
     return {
         "updated_at": raw_updated,
@@ -80,6 +90,76 @@ def normalize_payload(raw) -> dict | None:
     }
 
 
+def is_test_payload(parsed: dict) -> bool:
+    note = str(parsed.get("note") or "")
+    names: list[str] = []
+    shops = parsed.get("shops") if isinstance(parsed.get("shops"), dict) else {}
+    for v in shops.values():
+        if isinstance(v, list):
+            names.extend([str(x) for x in v if x])
+    if note in TEST_NOTES:
+        return True
+    if tuple(names) in TEST_NAMES:
+        return True
+    return False
+
+
+def accept_payload(parsed: dict, request_id: str | None = None) -> dict | None:
+    if not isinstance(parsed, dict):
+        return None
+    if "shops" not in parsed and not any(k in parsed for k in SHOP_IDS):
+        return None
+    if is_test_payload(parsed):
+        return None
+    normalized = normalize_payload(parsed)
+    if normalized is None:
+        return None
+    normalized["pulled_request_id"] = request_id
+    normalized["pulled_at"] = utc_now()
+    return normalized
+
+
+def fetch_latest_from_ntfy(conf: dict) -> dict | None:
+    poll = str(conf.get("poll_url") or "").strip()
+    topic = str(conf.get("topic") or "").strip()
+    if not poll and topic:
+        poll = f"https://ntfy.sh/{topic}/json?poll=1"
+    if not poll:
+        return None
+    req = urllib.request.Request(
+        poll,
+        headers={"Accept": "application/x-ndjson, application/json", "User-Agent": "bakusai-fav-pull/1.0"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        raw = resp.read().decode("utf-8").strip()
+    if not raw:
+        return None
+    rows = []
+    for line in raw.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            rows.append(json.loads(line))
+        except Exception:
+            continue
+    # newest last in poll; walk reverse
+    for row in reversed(rows):
+        if row.get("event") not in (None, "message"):
+            continue
+        message = row.get("message")
+        if not isinstance(message, str) or not message.strip():
+            continue
+        try:
+            parsed = json.loads(message)
+        except Exception:
+            continue
+        hit = accept_payload(parsed, request_id=str(row.get("id") or ""))
+        if hit:
+            return hit
+    return None
+
+
 def fetch_latest_from_webhook(conf: dict) -> dict | None:
     token = str(conf.get("token") or "").strip()
     if not token:
@@ -87,21 +167,16 @@ def fetch_latest_from_webhook(conf: dict) -> dict | None:
     url = f"https://webhook.site/token/{token}/requests?sorting=newest&per_page=30"
     req = urllib.request.Request(
         url,
-        headers={
-            "Accept": "application/json",
-            "User-Agent": "bakusai-fav-pull/1.0",
-        },
+        headers={"Accept": "application/json", "User-Agent": "bakusai-fav-pull/1.0"},
     )
     with urllib.request.urlopen(req, timeout=30) as resp:
         data = json.loads(resp.read().decode("utf-8"))
-    rows = data.get("data") or []
-    for row in rows:
+    for row in data.get("data") or []:
         parsed = None
-        # form POST: request.payload / content が urlencoded
-        req = row.get("request")
-        if isinstance(req, dict) and isinstance(req.get("payload"), str):
+        request_obj = row.get("request")
+        if isinstance(request_obj, dict) and isinstance(request_obj.get("payload"), str):
             try:
-                parsed = json.loads(req["payload"])
+                parsed = json.loads(request_obj["payload"])
             except Exception:
                 parsed = None
         content = row.get("content")
@@ -111,8 +186,6 @@ def fetch_latest_from_webhook(conf: dict) -> dict | None:
             except Exception:
                 if isinstance(content, str) and content.startswith("payload="):
                     try:
-                        from urllib.parse import parse_qs
-
                         vals = parse_qs(content).get("payload") or []
                         if vals:
                             parsed = json.loads(vals[0])
@@ -125,34 +198,29 @@ def fetch_latest_from_webhook(conf: dict) -> dict | None:
                 raw_q = raw_q[0] if raw_q else None
             if isinstance(raw_q, str) and raw_q.strip():
                 try:
-                    from urllib.parse import unquote
-
                     parsed = json.loads(unquote(raw_q))
                 except Exception:
                     parsed = None
-        if not isinstance(parsed, dict):
-            continue
-        normalized = normalize_payload(parsed)
-        if normalized is None:
-            continue
-        if "shops" not in parsed and not any(k in parsed for k in SHOP_IDS):
-            continue
-        note = str(parsed.get("note") or "")
-        names = []
-        shops = parsed.get("shops") if isinstance(parsed.get("shops"), dict) else {}
-        for v in shops.values():
-            if isinstance(v, list):
-                names.extend([str(x) for x in v if x])
-        if note in {
-            "cors-test",
-            "plain-test",
-            "form-test",
-            "waiting for site auto-sync",
-        } or names in (["通信テスト"], ["テスト花子"], ["フォーム"], ["プレーン送信"]):
-            continue
-        normalized["pulled_request_id"] = row.get("uuid")
-        normalized["pulled_at"] = utc_now()
-        return normalized
+        hit = accept_payload(parsed, request_id=str(row.get("uuid") or ""))
+        if hit:
+            return hit
+    return None
+
+
+def fetch_latest(conf: dict) -> dict | None:
+    provider = str(conf.get("provider") or "").strip()
+    if provider == "ntfy.sh" or conf.get("topic") or conf.get("poll_url"):
+        try:
+            hit = fetch_latest_from_ntfy(conf)
+            if hit:
+                return hit
+        except Exception as exc:  # noqa: BLE001
+            print(f"ntfy pull skipped: {exc}", file=sys.stderr)
+    if conf.get("token"):
+        try:
+            return fetch_latest_from_webhook(conf)
+        except Exception as exc:  # noqa: BLE001
+            print(f"webhook pull skipped: {exc}", file=sys.stderr)
     return None
 
 
@@ -174,7 +242,7 @@ def main() -> int:
 
     conf = load_json(SYNC_CONF) or {}
     try:
-        latest = fetch_latest_from_webhook(conf)
+        latest = fetch_latest(conf)
     except urllib.error.HTTPError as exc:
         print(f"pull failed: HTTP {exc.code}", file=sys.stderr)
         return 2
@@ -206,7 +274,6 @@ def main() -> int:
         print(json.dumps(latest, ensure_ascii=False, indent=2))
         return 0
 
-    # drop helper keys from committed file
     out = {
         "updated_at": latest.get("updated_at") or utc_now(),
         "note": latest.get("note"),

@@ -393,14 +393,14 @@ def main() -> int:
     # サイトから自動送信されたお気に入りを先に拾う（失敗しても監視は続ける）
     try:
         from pull_watch_favorites import (
-            fetch_latest_from_webhook,
+            fetch_latest,
             load_json as load_sync_json,
             write_watch_files,
             SYNC_CONF,
         )
 
         sync_conf = load_sync_json(SYNC_CONF) or {}
-        latest_fav = fetch_latest_from_webhook(sync_conf)
+        latest_fav = fetch_latest(sync_conf)
         if latest_fav:
             counts = {
                 k: len(v) for k, v in (latest_fav.get("shops") or {}).items() if v
