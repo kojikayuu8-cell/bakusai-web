@@ -390,6 +390,39 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    # サイトから自動送信されたお気に入りを先に拾う（失敗しても監視は続ける）
+    try:
+        from pull_watch_favorites import (
+            fetch_latest_from_webhook,
+            load_json as load_sync_json,
+            write_watch_files,
+            SYNC_CONF,
+        )
+
+        sync_conf = load_sync_json(SYNC_CONF) or {}
+        latest_fav = fetch_latest_from_webhook(sync_conf)
+        if latest_fav:
+            counts = {
+                k: len(v) for k, v in (latest_fav.get("shops") or {}).items() if v
+            }
+            updated_at = str(latest_fav.get("updated_at") or "")
+            from_site = "T" in updated_at and updated_at.endswith("Z")
+            if counts or from_site:
+                write_watch_files(
+                    {
+                        "updated_at": latest_fav.get("updated_at") or utc_now(),
+                        "note": latest_fav.get("note"),
+                        "shops": latest_fav.get("shops") or {},
+                    }
+                )
+                print(f"favorites pulled counts={counts}")
+            else:
+                print("favorites pull: empty placeholder skipped")
+        else:
+            print("favorites pull: inbox empty")
+    except Exception as exc:  # noqa: BLE001
+        print(f"favorites pull skipped: {exc}", file=sys.stderr)
+
     shops = load_shop_map()
     if SHOP_ID not in shops:
         print(f"shop {SHOP_ID} not found in data/shops.json", file=sys.stderr)

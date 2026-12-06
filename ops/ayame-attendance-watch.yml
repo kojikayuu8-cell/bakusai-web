@@ -38,6 +38,17 @@ jobs:
       - name: Install deps
         run: pip install -r requirements.txt
 
+      - name: Pull favorites from site sync inbox
+        id: fav
+        run: |
+          set -euo pipefail
+          python3 pull_watch_favorites.py | tee /tmp/fav-pull.txt
+          if grep -q '^wrote data/watch_favorites.json' /tmp/fav-pull.txt; then
+            echo "favorites_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "favorites_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Watch ayame attendance
         id: watch
         env:
@@ -60,16 +71,17 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Commit updated attendance
-        if: steps.watch.outputs.changed == 'true'
+      - name: Commit updated attendance / favorites
+        if: steps.watch.outputs.changed == 'true' || steps.fav.outputs.favorites_changed == 'true'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ayame/attendance.json data/ayame/attendance_watch_state.json docs/data/ayame.json
+          git add data/ayame/attendance.json data/ayame/attendance_watch_state.json docs/data/ayame.json \
+            data/watch_favorites.json docs/data/watch_favorites.json || true
           if git diff --cached --quiet; then
             echo "nothing to commit"
             exit 0
           fi
-          git commit -m "chore(ayame): refresh attendance snapshot"
+          git commit -m "chore(ayame): refresh attendance / favorites watchlist"
           git push

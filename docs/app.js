@@ -178,10 +178,10 @@ function syncWatchPanel() {
   if (hint) {
     if (!localNames.length) {
       hint.textContent =
-        "★ で登録したあと「通知リストを書き出す」→ このチャットに JSON を渡せば通知対象を更新できます。";
+        "★ で登録すると、このページを開いただけで通知用リストへ自動送信します。";
     } else if (!serverNames.length) {
       hint.textContent =
-        "通知リストがまだ空です。書き出した JSON をエージェントに渡すか data/watch_favorites.json を更新してください。";
+        "端末のお気に入りは自動送信済みです。エージェントが数分以内に拾って通知リストへ反映します。";
     } else {
       const localSet = new Set(localNames);
       const missing = serverNames.filter((n) => !localSet.has(n));
@@ -192,7 +192,7 @@ function syncWatchPanel() {
         const bits = [];
         if (extra.length) bits.push(`未反映 ${extra.length} 名`);
         if (missing.length) bits.push(`端末に無い通知名 ${missing.length} 名`);
-        hint.textContent = bits.join(" / ") + "。書き出して同期できます。";
+        hint.textContent = bits.join(" / ") + "。このページを開けば自動再送信します。";
       }
     }
   }
@@ -203,14 +203,15 @@ function setupWatchSync() {
   const copyBtn = $("watchCopyBtn");
   if (exportBtn && !exportBtn.dataset.bound) {
     exportBtn.dataset.bound = "1";
-    exportBtn.addEventListener("click", () => {
+    exportBtn.addEventListener("click", async () => {
       if (!window.MitechoFavorites) return;
-      const payload = MitechoFavorites.downloadWatchFavorites();
+      const payload = await MitechoFavorites.pushWatchFavoritesRemote();
+      MitechoFavorites.downloadWatchFavorites();
       const shopId = MitechoFavorites.currentShopId();
       const n = (payload.shops[shopId] || []).length;
       const hint = $("watchSyncHint");
       if (hint) {
-        hint.textContent = `watch_favorites.json を保存しました（${shopId}: ${n} 名）。このファイルをチャットに添付／中身を貼れば通知リストを更新します。`;
+        hint.textContent = `自動送信しました（${shopId}: ${n} 名）。バックアップ用 JSON も保存しています。`;
       }
     });
   }

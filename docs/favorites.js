@@ -252,6 +252,71 @@
     return names;
   }
 
+  let syncConfPromise = null;
+  let lastPushSig = "";
+  let pushTimer = null;
+
+  function loadSyncConf() {
+    if (!syncConfPromise) {
+      syncConfPromise = fetch("./data/favorites_sync.json", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null);
+    }
+    return syncConfPromise;
+  }
+
+  async function pushWatchFavoritesRemote() {
+    const payload = exportWatchFavoritesPayload();
+    const sig = JSON.stringify(payload.shops);
+    if (sig === lastPushSig) return payload;
+    const conf = await loadSyncConf();
+    const url = conf && conf.inbox_url;
+    if (!url) return payload;
+    try {
+      const body = JSON.stringify(payload);
+      let ok = false;
+      if (navigator.sendBeacon) {
+        ok = navigator.sendBeacon(
+          url,
+          new Blob([body], { type: "application/json" })
+        );
+      }
+      if (!ok) {
+        await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body,
+          mode: "cors",
+          keepalive: true,
+        });
+      }
+      lastPushSig = sig;
+      global.dispatchEvent(
+        new CustomEvent("mitecho:favorites-synced", { detail: payload })
+      );
+    } catch (_) {
+      /* offline / blocked */
+    }
+    return payload;
+  }
+
+  function schedulePushWatchFavorites(delayMs = 200) {
+    if (pushTimer) clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => {
+      pushTimer = null;
+      pushWatchFavoritesRemote();
+    }, delayMs);
+  }
+
+  global.addEventListener("mitecho:marks-change", (ev) => {
+    if (ev && ev.detail && ev.detail.kind === "fav") {
+      schedulePushWatchFavorites(120);
+    }
+  });
+
+  // ページを開いただけで端末のお気に入りを吸い上げる
+  schedulePushWatchFavorites(400);
+
   global.MitechoFavorites = {
     STORAGE_KEY,
     KINDS,
@@ -270,5 +335,7 @@
     exportWatchFavoritesPayload,
     downloadWatchFavorites,
     copyWatchFavoriteNames,
+    pushWatchFavoritesRemote,
+    schedulePushWatchFavorites,
   };
 })(window);

@@ -1,0 +1,6 @@
+{
+  "provider": "webhook.site",
+  "inbox_url": "https://webhook.site/1565670a-4294-43c8-b5fc-5fe7916d1e62",
+  "token": "1565670a-4294-43c8-b5fc-5fe7916d1e62",
+  "note": "サイトが ★お気に入り を自動 POST する受け口。pull_watch_favorites.py がここから拾って watch_favorites.json に反映する。"
+}
