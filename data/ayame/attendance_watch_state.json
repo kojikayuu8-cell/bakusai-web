@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-06T02:30:18Z",
+  "updated_at": "2026-12-06T02:33:30Z",
   "snapshot": {
     "shop_id": "ayame",
     "date_label": "",
     "count": 10,
-    "fingerprint": "c6fc2734c0bc0ecd",
+    "fingerprint": "d2efe2ed10b0d361",
     "girls": [
       {
         "name": "えみはら",
@@ -29,7 +29,7 @@
       {
         "name": "みお",
         "working": "10:00～翌0:30",
-        "status": "待機中"
+        "status": ""
       },
       {
         "name": "ももか",
@@ -57,7 +57,7 @@
         "status": "すぐヒメ"
       }
     ],
-    "fetched_at": "2026-12-06T02:30:18Z"
+    "fetched_at": "2026-12-06T02:33:30Z"
   },
   "last_diff": {
     "added": [],
@@ -68,12 +68,12 @@
         "from": {
           "name": "みお",
           "working": "10:00～翌0:30",
-          "status": "すぐヒメ"
+          "status": "待機中"
         },
         "to": {
           "name": "みお",
           "working": "10:00～翌0:30",
-          "status": "待機中"
+          "status": ""
         }
       }
     ]
