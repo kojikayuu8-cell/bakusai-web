@@ -23,6 +23,8 @@
         <span class="site-nav-label">表示</span>
         <a class="view-link" data-view="today" href="index.html#today">当日出勤</a>
         <a class="view-link" data-view="week" href="index.html#week">週間出勤</a>
+        <a class="view-link" data-view="fav" href="index.html#fav">お気に入り</a>
+        <a class="view-link" data-view="visited" href="index.html#visited">入った</a>
         <a class="view-link active" href="staff.html">在籍一覧</a>
         <a class="view-link" href="rank.html">ランキング</a>
         <a class="view-link bakusai-link" id="bakusaiNav" href="#" target="_blank" rel="noopener" hidden>爆サイ</a>
@@ -73,6 +75,7 @@
   </footer>
 
   <script src="/shop.js"></script>
+  <script src="/favorites.js"></script>
   <script src="/search-ui.js"></script>
   <script src="/comments-ui.js"></script>
   <script>
@@ -360,8 +363,17 @@
               profileHref
             )}" target="_blank" rel="noopener" title="公式プロフィールを開く">${photo}</a>`
           : `<span class="cast-photo-link is-static">${photo}</span>`;
+        const favOn =
+          window.MitechoFavorites &&
+          MitechoFavorites.isMarked("fav", p.name);
+        const visitedOn =
+          window.MitechoFavorites &&
+          MitechoFavorites.isMarked("visited", p.name);
         const card = document.createElement("div");
-        card.className = "cast cast-card";
+        card.className =
+          "cast cast-card" +
+          (favOn ? " is-fav" : "") +
+          (visitedOn ? " is-visited" : "");
         card.innerHTML = `
           <div class="cast-main">
             ${photoBlock}
@@ -375,12 +387,32 @@
               <span class="today">${escapeHtml(todayLabel(data, p))}</span>
             </a>
           </div>
+          <div class="cast-card-foot">
           ${
             bakHref
               ? `<a class="hits ${hits ? "has" : "zero"} cast-bakusai" href="${escapeAttr(bakHref)}" target="_blank" rel="noopener">${escapeHtml(hitLabel)}</a>`
               : `<span class="hits ${hits ? "has" : "zero"}">${escapeHtml(hitLabel)}</span>`
           }
+          <div class="cast-marks-slot"></div>
+          </div>
         `;
+        const slot = card.querySelector(".cast-marks-slot");
+        if (slot && window.MitechoFavorites) {
+          slot.appendChild(
+            MitechoFavorites.makeToolbar(p.name, {
+              onChange: () => {
+                card.classList.toggle(
+                  "is-fav",
+                  MitechoFavorites.isMarked("fav", p.name)
+                );
+                card.classList.toggle(
+                  "is-visited",
+                  MitechoFavorites.isMarked("visited", p.name)
+                );
+              },
+            })
+          );
+        }
         root.appendChild(card);
       }
     }

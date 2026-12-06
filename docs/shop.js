@@ -1,4 +1,4 @@
-/** 店舗切替: ?shop=bra|kazarimado|ayame （localStorage に記憶） */
+/** 店舗切替: ?shop=bra|kazarimado|ayame|oshinoko|gokujo （localStorage に記憶） */
 (function (global) {
   const DEFAULT_SHOP = "bra";
   const KEY = "nippori_heaven_shop";
@@ -149,7 +149,9 @@
         href.startsWith("rank.html") ||
         href === "#board" ||
         href === "#today" ||
-        href === "#week";
+        href === "#week" ||
+        href === "#fav" ||
+        href === "#visited";
       if (!isInternal) return;
       a.setAttribute("href", withShop(href));
     });
@@ -171,6 +173,16 @@
       left: "assets/hero/ayame-l.jpg",
       right: "assets/hero/ayame-r.jpg",
       style: "mspread",
+    },
+    oshinoko: {
+      left: "assets/hero/oshinoko-l.jpg",
+      right: "assets/hero/oshinoko-r.jpg",
+      style: "glow",
+    },
+    gokujo: {
+      left: "assets/hero/gokujo-l.jpg",
+      right: "assets/hero/gokujo-r.jpg",
+      style: "pose",
     },
   };
 
