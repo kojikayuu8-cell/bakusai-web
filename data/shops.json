@@ -61,5 +61,47 @@
       "さくらば",
       "ここみ"
     ]
+  },
+  {
+    "id": "oshinoko",
+    "fujoho_id": "66501",
+    "name": "推しの娘",
+    "short_name": "推しの娘",
+    "area": "日暮里",
+    "official": "https://www.oshinoko-dh.com/",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=66501",
+    "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=66501",
+    "weekly_url": "https://fujoho.jp/index.php?p=shop_info_weekly&id=66501&h=ON",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13500440/p=1/",
+    "cache_dir": "mire_work/cache_oshinoko",
+    "data_dir": "oshinoko",
+    "photo_prefix": "o",
+    "staff_photo_prefix": "os",
+    "search_placeholders": [
+      "たお",
+      "ユウ",
+      "のあ"
+    ]
+  },
+  {
+    "id": "gokujo",
+    "fujoho_id": "64232",
+    "name": "極嬢",
+    "short_name": "極嬢",
+    "area": "日暮里",
+    "official": "https://gokujo-nippori.com/",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=64232",
+    "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=64232",
+    "weekly_url": "https://fujoho.jp/index.php?p=shop_info_weekly&id=64232&h=ON",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=412/tid=13644117/p=1/",
+    "cache_dir": "mire_work/cache_gokujo",
+    "data_dir": "gokujo",
+    "photo_prefix": "g",
+    "staff_photo_prefix": "gs",
+    "search_placeholders": [
+      "あずさ",
+      "りん",
+      "なな"
+    ]
   }
 ]

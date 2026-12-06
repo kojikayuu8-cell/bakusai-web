@@ -34,5 +34,29 @@
       "さくらば",
       "ここみ"
     ]
+  },
+  {
+    "id": "oshinoko",
+    "name": "推しの娘",
+    "short_name": "推しの娘",
+    "area": "日暮里",
+    "data_file": "oshinoko.json",
+    "search_placeholders": [
+      "たお",
+      "ユウ",
+      "のあ"
+    ]
+  },
+  {
+    "id": "gokujo",
+    "name": "極嬢",
+    "short_name": "極嬢",
+    "area": "日暮里",
+    "data_file": "gokujo.json",
+    "search_placeholders": [
+      "あずさ",
+      "りん",
+      "なな"
+    ]
   }
 ]
