@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>聖女×ヴェルサイユ 8人比較（出勤つき）</title>
+  <style>
+    :root {
+      --bg: #12141a;
+      --panel: #1a1d26;
+      --line: #343a48;
+      --text: #f0ebe3;
+      --muted: #a9b0bf;
+      --accent: #b7a48a;
+      --nn: #7d9b78;
+      --mix: #b08a5a;
+      --off: #8a6a63;
+      --ideal: #d4b48a;
+      --maria: #c9a0b0;
+      --ver: #9bb0c9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+      background:
+        radial-gradient(900px 500px at 10% -10%, #2a2230, transparent),
+        radial-gradient(900px 500px at 90% 0%, #1c2736, transparent),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 28px 20px 12px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-weight: 600;
+      font-size: clamp(1.35rem, 3vw, 1.95rem);
+      letter-spacing: 0.04em;
+    }
+    .sub { color: var(--muted); font-size: 0.95rem; max-width: 46rem; }
+    .shops {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.84rem;
+    }
+    .shops a {
+      color: var(--accent);
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 8px 12px;
+      text-decoration: none;
+    }
+    .attend-board {
+      max-width: 1200px;
+      margin: 0 auto 8px;
+      padding: 0 20px 12px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    .attend-board h2 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      font-family: inherit;
+    }
+    .attend-list { display: grid; gap: 6px; }
+    .attend-row {
+      display: grid;
+      grid-template-columns: 5.5rem 3.2rem 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      font-size: 0.84rem;
+    }
+    .attend-row .shop { color: var(--muted); }
+    .attend-row .who { color: var(--text); }
+    .attend-row .when { color: var(--muted); }
+    .attend-row .when b { color: #e8ddd2; font-weight: 600; }
+    .toolbar {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8px 20px 18px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button.filter {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      padding: 8px 12px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button.filter.active {
+      border-color: var(--accent);
+      color: var(--ideal);
+    }
+    .grid {
+      max-width: 1200px;
+      margin: 0 auto 48px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    article.card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    article.card.maria { border-color: #4a3640; }
+    article.card.versailles { border-color: #334052; }
+    .photos {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 2px;
+      background: #0c0e12;
+      min-height: 220px;
+    }
+    .photos a { display: block; overflow: hidden; background: #10131a; }
+    .photos a.main { grid-row: 1 / span 2; }
+    .photos img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      min-height: 110px;
+    }
+    .body { padding: 14px; }
+    .name-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: flex-start;
+      margin-bottom: 6px;
+    }
+    .name {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .badge {
+      display: inline-block;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.72rem;
+      padding: 3px 7px;
+      border: 1px solid var(--line);
+      margin-left: 4px;
+      white-space: nowrap;
+    }
+    .badge.nn { color: #cfe3cb; border-color: #5f7a5c; }
+    .badge.mix { color: #ead2ad; border-color: #8a6d45; }
+    .badge.shop-m { color: var(--maria); border-color: #6a4554; }
+    .badge.shop-v { color: var(--ver); border-color: #45566a; }
+    .meta {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: 0 0 8px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    .note { margin: 0; font-size: 0.92rem; color: #e8ddd2; }
+    .next {
+      margin: 8px 0 0;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.84rem;
+      color: var(--ideal);
+    }
+    .sched {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    .sched .day {
+      border: 1px solid var(--line);
+      padding: 5px 3px;
+      text-align: center;
+      min-height: 52px;
+      background: #12151c;
+    }
+    .sched .day.on {
+      border-color: #5a6478;
+      background: #1c2230;
+    }
+    .sched .d {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .sched .t {
+      display: block;
+      font-size: 0.66rem;
+      line-height: 1.25;
+      color: #e8ddd2;
+    }
+    .sched .day.off .t { color: #6a5f56; }
+    .links {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.82rem;
+    }
+    .links a { color: var(--accent); }
+    footer {
+      max-width: 1200px;
+      margin: 0 auto 40px;
+      padding: 0 20px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>聖女×ヴェルサイユ 8人比較</h1>
+    <p class="sub">上品・打ち解け・スタイル寄りで4+4。聖女は公式★＋体験でNN確認、ヴェルサイユは店が混在のためNN欄は報告ベース。出勤は12/6–12/12。</p>
+    <div class="shops">
+      <a href="https://y-maria.jp/schedule.php" target="_blank" rel="noopener">聖女 出勤</a>
+      <a href="https://y-maria.jp/companion.php" target="_blank" rel="noopener">聖女 在籍</a>
+      <a href="https://y-versailles.com/schedule/" target="_blank" rel="noopener">ヴェルサイユ 出勤</a>
+      <a href="https://y-versailles.com/companion/" target="_blank" rel="noopener">ヴェルサイユ 在籍</a>
+      <a href="./pandora8.html">パンドラ比較へ</a>
+    </div>
+  </header>
+
+  <section class="attend-board">
+    <h2>直近出勤サマリー</h2>
+    <div class="attend-list" id="attendBoard"></div>
+  </section>
+
+  <div class="toolbar">
+    <button class="filter active" data-filter="all" type="button">8人すべて</button>
+    <button class="filter" data-filter="maria" type="button">聖女のみ</button>
+    <button class="filter" data-filter="versailles" type="button">ヴェルサイユのみ</button>
+    <button class="filter" data-filter="nn" type="button">NN確認のみ</button>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    写真・出勤: 聖女公式 / ヴェルサイユ公式（2026-12-06 Asia/Tokyo 時点・12/6–12/12）。在籍・NN・枠は変動するため予約前に公式で再確認してください。
+  </footer>
+
+  <script>
+    const DAYS = ["12/6日", "12/7月", "12/8火", "12/9水", "12/10木", "12/11金", "12/12土"];
+    const CASTS = [
+      {
+        id: "yuika",
+        shop: "maria",
+        shopLabel: "聖女",
+        name: "ゆいか",
+        size: "T165 / 87(F)-54-81",
+        age: "21",
+        nn: true,
+        nnLabel: "NN★",
+        sense: "高",
+        note: "清楚×色気。スレンダーF・打ち解けやすい。体験でNN確認多め。",
+        profile: "https://y-maria.jp/profile.php?c_id=240",
+        scheduleUrl: "https://y-maria.jp/schedule.php",
+        photos: [
+          "https://y-maria.jp/assets/cast/img/240/240_image1_1791437879.jpeg",
+          "https://y-maria.jp/assets/cast/img/240/240_image2_1791437915.jpeg",
+          "https://y-maria.jp/assets/cast/img/240/240_image3_1791437915.jpeg",
+          "https://y-maria.jp/assets/cast/img/240/240_image4_1791437915.jpeg",
+          "https://y-maria.jp/assets/cast/img/240/240_image5_1791437915.jpeg"
+        ],
+        schedule: ["11:00–23:00", "11:00–23:00", "-", "11:00–23:00", "11:00–23:00", "-", "11:00–23:00"]
+      },
+      {
+        id: "natsu",
+        shop: "maria",
+        shopLabel: "聖女",
+        name: "なつ",
+        size: "T162 / 86(F)-55-86",
+        age: "20",
+        nn: true,
+        nnLabel: "NN★",
+        sense: "高",
+        note: "愛嬌・即打ち解け。バランス美ボディ。体験でNN確認。",
+        profile: "https://y-maria.jp/profile.php?c_id=328",
+        scheduleUrl: "https://y-maria.jp/schedule.php",
+        photos: [
+          "https://y-maria.jp/assets/cast/img/328/328_image1_1794092572.jpeg",
+          "https://y-maria.jp/assets/cast/img/328/328_image2_1794092602.jpeg",
+          "https://y-maria.jp/assets/cast/img/328/328_image3_1794092572.JPG",
+          "https://y-maria.jp/assets/cast/img/328/328_image4_1794092572.JPG",
+          "https://y-maria.jp/assets/cast/img/328/328_image5_1794092572.JPG"
+        ],
+        schedule: ["11:00–23:00", "11:00–23:00", "11:00–23:00", "-", "11:00–23:00", "11:00–23:00", "11:00–23:00"]
+      },
+      {
+        id: "noa",
+        shop: "maria",
+        shopLabel: "聖女",
+        name: "のあ",
+        size: "T163 / 88(F)-54-87",
+        age: "21",
+        nn: true,
+        nnLabel: "NN★",
+        sense: "高",
+        note: "おっとり癒し＋色気。高身長スレンダーF。体験でNN確認。",
+        profile: "https://y-maria.jp/profile.php?c_id=237",
+        scheduleUrl: "https://y-maria.jp/schedule.php",
+        photos: [
+          "https://y-maria.jp/assets/cast/img/237/237_image1_1791502060.jpeg",
+          "https://y-maria.jp/assets/cast/img/237/237_image2_1791502076.JPG",
+          "https://y-maria.jp/assets/cast/img/237/237_image3_1791502076.JPG",
+          "https://y-maria.jp/assets/cast/img/237/237_image4_1791502076.JPG",
+          "https://y-maria.jp/assets/cast/img/237/237_image5_1791502076.JPG"
+        ],
+        schedule: ["-", "11:00–23:00", "-", "11:00–23:00", "-", "11:00–23:00", "-"]
+      },
+      {
+        id: "tsukino",
+        shop: "maria",
+        shopLabel: "聖女",
+        name: "つきの",
+        size: "T170 / 90(H)-53-83",
+        age: "21",
+        nn: true,
+        nnLabel: "NN★",
+        sense: "中〜高",
+        note: "モデル体型・高身長H。スタイル重視枠。公式★。",
+        profile: "https://y-maria.jp/profile.php?c_id=335",
+        scheduleUrl: "https://y-maria.jp/schedule.php",
+        photos: [
+          "https://y-maria.jp/assets/cast/img/335/335_image1_1796205775.jpeg",
+          "https://y-maria.jp/assets/cast/img/335/335_image2_1796427244.jpg",
+          "https://y-maria.jp/assets/cast/img/335/335_image3_1796427244.jpg",
+          "https://y-maria.jp/assets/cast/img/335/335_image4_1796427244.jpg",
+          "https://y-maria.jp/assets/cast/img/335/335_image5_1796427244.jpg"
+        ],
+        schedule: ["-", "-", "11:00–23:00", "-", "11:00–23:00", "11:00–23:00", "-"]
+      },
+      {
+        id: "aya",
+        shop: "versailles",
+        shopLabel: "ヴェルサイユ",
+        name: "あや",
+        size: "T160 / 84(E)-55-84",
+        age: "20",
+        nn: false,
+        nnLabel: "要確認",
+        sense: "中",
+        note: "上品・清楚・知性癒し。写真差少・話しやすい。NNは要確認。",
+        profile: "https://y-versailles.com/profile/top/castCode/410074/",
+        scheduleUrl: "https://y-versailles.com/schedule/",
+        photos: [
+          "https://cdn-fu-kakumei.com/image/b942b39c03392001/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/056d585c25cf25dc/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/30654c14b892933b/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/33279a1e4c19c311/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/f372c3f97953f4e5/600/900/.api"
+        ],
+        schedule: ["11:00–23:30", "11:00–23:30", "11:00–23:30", "11:00–23:30", "11:00–23:30", "11:00–23:30", "11:00–23:30"]
+      },
+      {
+        id: "tenka",
+        shop: "versailles",
+        shopLabel: "ヴェルサイユ",
+        name: "てんか",
+        size: "T162 / 92(G)-54-87",
+        age: "21",
+        nn: false,
+        nnLabel: "要確認",
+        sense: "高",
+        note: "打ち解け最強枠。コミュ力・笑顔・プラチナ。NNは要確認。",
+        profile: "https://y-versailles.com/profile/top/castCode/417272/",
+        scheduleUrl: "https://y-versailles.com/schedule/",
+        photos: [
+          "https://cdn-fu-kakumei.com/image/787f4d67b00476ce/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/ea556b76574f811d/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/3e1e24c91fc71723/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/5419c333e4f7e8b6/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/e57f396ca8cac8da/600/900/.api"
+        ],
+        schedule: ["完売 11:00–23:00", "11:00–23:00", "16:00–22:00", "11:00–23:00", "11:00–23:00", "11:00–23:00", "-"]
+      },
+      {
+        id: "sara",
+        shop: "versailles",
+        shopLabel: "ヴェルサイユ",
+        name: "さら",
+        size: "T167 / 87(D)-56-83",
+        age: "21",
+        nn: true,
+        nnLabel: "NN報告",
+        sense: "中〜高",
+        note: "長身スレンダー・プラチナ。所作丁寧・攻め上手。NN報告あり（混在店）。",
+        profile: "https://y-versailles.com/profile/top/castCode/205821/",
+        scheduleUrl: "https://y-versailles.com/schedule/",
+        photos: [
+          "https://cdn-fu-kakumei.com/image/fdf64f4cdeac34d9/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/eb21e1f58c0f52c4/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/7f5f5da1070037be/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/91d3660e548066f0/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/2e58be13fe1d276b/600/900/.api"
+        ],
+        schedule: ["完売 12:00–23:00", "-", "-", "12:00–18:30", "12:00–23:00", "-", "-"]
+      },
+      {
+        id: "rin",
+        shop: "versailles",
+        shopLabel: "ヴェルサイユ",
+        name: "リン",
+        size: "T151 / 92(G)-56-86",
+        age: "22",
+        nn: false,
+        nnLabel: "NS寄り",
+        sense: "高",
+        note: "優雅・洗練キャッチ。小柄G・人懐っこい責め。NS報告多め。",
+        profile: "https://y-versailles.com/profile/top/castCode/376827/",
+        scheduleUrl: "https://y-versailles.com/schedule/",
+        photos: [
+          "https://cdn-fu-kakumei.com/image/d045061877c5a51f/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/30d58bf313b67ffb/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/115f5b437b09402b/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/103b2ff25d380436/600/900/.api",
+          "https://cdn-fu-kakumei.com/image/81004e01331fe0d5/600/900/.api"
+        ],
+        schedule: ["完売 08:00–21:00", "10:00–23:30", "-", "10:00–23:30", "10:00–23:30", "10:00–23:30", "09:00–23:30"]
+      }
+    ];
+
+    const grid = document.getElementById("grid");
+    const attendBoard = document.getElementById("attendBoard");
+
+    function isOff(slot) {
+      return !slot || slot === "-";
+    }
+
+    function nextShifts(c) {
+      return c.schedule
+        .map((t, i) => (!isOff(t) ? `${DAYS[i]} ${t}` : null))
+        .filter(Boolean);
+    }
+
+    function scheduleHtml(c) {
+      return `<div class="sched">${c.schedule.map((t, i) => {
+        const on = !isOff(t);
+        return `<div class="day ${on ? "on" : "off"}"><span class="d">${DAYS[i]}</span><span class="t">${on ? t : "休み"}</span></div>`;
+      }).join("")}</div>`;
+    }
+
+    function card(c) {
+      const el = document.createElement("article");
+      el.className = "card " + c.shop;
+      const nnClass = c.nn ? "nn" : (c.nnLabel.includes("NS") ? "mix" : "mix");
+      const badges = [
+        `<span class="badge ${c.shop === "maria" ? "shop-m" : "shop-v"}">${c.shopLabel}</span>`,
+        `<span class="badge ${nnClass}">${c.nnLabel}</span>`
+      ].join(" ");
+      const next = nextShifts(c);
+      const nextText = next.length
+        ? `次の出勤: ${next.slice(0, 3).join(" ／ ")}`
+        : "次の出勤: 今週の掲載なし";
+      const p = c.photos;
+      el.innerHTML = `
+        <div class="photos">
+          <a class="main" href="${p[0]}" target="_blank" rel="noopener">
+            <img src="${p[0]}" alt="${c.name} 写真1" loading="lazy" />
+          </a>
+          <a href="${p[1]}" target="_blank" rel="noopener">
+            <img src="${p[1]}" alt="${c.name} 写真2" loading="lazy" />
+          </a>
+          <a href="${p[2]}" target="_blank" rel="noopener">
+            <img src="${p[2]}" alt="${c.name} 写真3" loading="lazy" />
+          </a>
+        </div>
+        <div class="body">
+          <div class="name-row">
+            <h2 class="name">${c.name}</h2>
+            <div>${badges}</div>
+          </div>
+          <p class="meta">${c.size}<br>Age.${c.age} ／ 感度 ${c.sense}</p>
+          <p class="note">${c.note}</p>
+          <p class="next">${nextText}</p>
+          ${scheduleHtml(c)}
+          <div class="links">
+            <a href="${c.profile}" target="_blank" rel="noopener">プロフ</a>
+            <a href="${c.scheduleUrl}" target="_blank" rel="noopener">出勤表</a>
+            <a href="${p[3]}" target="_blank" rel="noopener">写真4</a>
+            <a href="${p[4]}" target="_blank" rel="noopener">写真5</a>
+          </div>
+        </div>`;
+      return el;
+    }
+
+    function renderAttendBoard() {
+      attendBoard.innerHTML = "";
+      CASTS.forEach((c) => {
+        const next = nextShifts(c);
+        const row = document.createElement("div");
+        row.className = "attend-row";
+        row.innerHTML = `<div class="shop">${c.shopLabel}</div><div class="who">${c.name}</div><div class="when">${
+          next.length ? next.map((x) => `<b>${x}</b>`).join(" ／ ") : "今週の掲載なし"
+        }</div>`;
+        attendBoard.appendChild(row);
+      });
+    }
+
+    function render(filter) {
+      grid.innerHTML = "";
+      CASTS.filter((c) => {
+        if (filter === "all") return true;
+        if (filter === "maria") return c.shop === "maria";
+        if (filter === "versailles") return c.shop === "versailles";
+        if (filter === "nn") return c.nn;
+        return true;
+      }).forEach((c) => grid.appendChild(card(c)));
+    }
+
+    document.querySelectorAll("button.filter").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("button.filter").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        render(btn.dataset.filter);
+      });
+    });
+
+    renderAttendBoard();
+    render("all");
+  </script>
+</body>
+</html>
