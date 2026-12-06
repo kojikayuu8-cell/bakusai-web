@@ -58,5 +58,17 @@
       "りん",
       "なな"
     ]
+  },
+  {
+    "id": "noblesse",
+    "name": "Noblesse R～ノブレスアール～",
+    "short_name": "ノブレスアール",
+    "area": "北千住",
+    "data_file": "noblesse.json",
+    "search_placeholders": [
+      "桜井める",
+      "小川あやか",
+      "白石さゆり"
+    ]
   }
 ]
