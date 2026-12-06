@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>吉原ピック追加比較（みれい・せれん・さつき・ひなた・コルドン）</title>
+  <style>
+    :root {
+      --bg: #12110f;
+      --panel: #1b1916;
+      --line: #3a342e;
+      --text: #f2ebe3;
+      --muted: #b1a79b;
+      --accent: #c4a484;
+      --nn: #7d9b78;
+      --mix: #b08a5a;
+      --ideal: #d4b48a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+      background:
+        radial-gradient(900px 480px at 15% -10%, #2a241c, transparent),
+        radial-gradient(800px 420px at 90% 0%, #1f2420, transparent),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header { padding: 28px 20px 12px; max-width: 1200px; margin: 0 auto; }
+    h1 {
+      margin: 0 0 8px;
+      font-weight: 600;
+      font-size: clamp(1.3rem, 3vw, 1.9rem);
+      letter-spacing: 0.04em;
+    }
+    .sub { color: var(--muted); font-size: 0.95rem; max-width: 48rem; }
+    .nav {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.84rem;
+    }
+    .nav a {
+      color: var(--accent);
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 8px 12px;
+      text-decoration: none;
+    }
+    .attend-board {
+      max-width: 1200px;
+      margin: 0 auto 8px;
+      padding: 0 20px 12px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    .attend-board h2 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .attend-list { display: grid; gap: 6px; }
+    .attend-row {
+      display: grid;
+      grid-template-columns: 6.5rem 4.5rem 1fr;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      font-size: 0.84rem;
+    }
+    .attend-row .shop { color: var(--muted); }
+    .attend-row .when b { color: #e8ddd2; font-weight: 600; }
+    .toolbar {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8px 20px 18px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button.filter {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      padding: 8px 12px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button.filter.active { border-color: var(--accent); color: var(--ideal); }
+    .grid {
+      max-width: 1200px;
+      margin: 0 auto 48px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    article.card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .photos {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 2px;
+      background: #0c0b0a;
+      min-height: 220px;
+    }
+    .photos a { display: block; overflow: hidden; background: #141210; }
+    .photos a.main { grid-row: 1 / span 2; }
+    .photos img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      min-height: 110px;
+    }
+    .body { padding: 14px; }
+    .name-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: flex-start;
+      margin-bottom: 6px;
+    }
+    .name { margin: 0; font-size: 1.15rem; font-weight: 600; }
+    .badge {
+      display: inline-block;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.7rem;
+      padding: 3px 7px;
+      border: 1px solid var(--line);
+      margin-left: 3px;
+      white-space: nowrap;
+    }
+    .badge.nn { color: #cfe3cb; border-color: #5f7a5c; }
+    .badge.mix { color: #ead2ad; border-color: #8a6d45; }
+    .badge.shop { color: var(--accent); border-color: #6a5a48; }
+    .meta {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: 0 0 8px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    .note { margin: 0; font-size: 0.92rem; color: #e8ddd2; }
+    .next {
+      margin: 8px 0 0;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.84rem;
+      color: var(--ideal);
+    }
+    .sched {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    .sched .day {
+      border: 1px solid var(--line);
+      padding: 5px 3px;
+      text-align: center;
+      min-height: 52px;
+      background: #141210;
+    }
+    .sched .day.on { border-color: #5a5044; background: #221e19; }
+    .sched .d { display: block; font-size: 0.68rem; color: var(--muted); margin-bottom: 3px; }
+    .sched .t { display: block; font-size: 0.66rem; line-height: 1.25; color: #e8ddd2; }
+    .sched .day.off .t { color: #6a5f56; }
+    .links {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.82rem;
+    }
+    .links a { color: var(--accent); }
+    footer {
+      max-width: 1200px;
+      margin: 0 auto 40px;
+      padding: 0 20px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>追加ピック比較</h1>
+    <p class="sub">粋美・聖女・鹿鳴館・コルドンブルーの追加候補。メモ付きで並べ、12/6–12/12出勤を表示。</p>
+    <div class="nav">
+      <a href="./pandora8.html">パンドラ比較</a>
+      <a href="./seijo_versailles8.html">聖女×ヴェルサイユ</a>
+      <a href="https://www.y-suibi.jp/schedule.html" target="_blank" rel="noopener">粋美出勤</a>
+      <a href="https://y-maria.jp/schedule.php" target="_blank" rel="noopener">聖女出勤</a>
+      <a href="https://y-rokumeikan.com/schedule" target="_blank" rel="noopener">鹿鳴館出勤</a>
+      <a href="https://www.manzoku.or.jp/tokyo/shop/11263/schedule/" target="_blank" rel="noopener">コルドン出勤</a>
+    </div>
+  </header>
+
+  <section class="attend-board">
+    <h2>直近出勤サマリー</h2>
+    <div class="attend-list" id="attendBoard"></div>
+  </section>
+
+  <div class="toolbar">
+    <button class="filter active" data-filter="all" type="button">全員</button>
+    <button class="filter" data-filter="nn" type="button">NN確認寄り</button>
+    <button class="filter" data-filter="maria" type="button">聖女のみ</button>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    出勤・写真は各店公式／マンゾク／案内所スナップ（2026-12-06 Asia/Tokyo）。変動するため予約前に公式で再確認してください。コルドンブルーは店名指定のため、直近で枠の見えるひなを代表枠として掲載。
+  </footer>
+
+  <script>
+    const DAYS = ["12/6日", "12/7月", "12/8火", "12/9水", "12/10木", "12/11金", "12/12土"];
+    const CASTS = [
+      {
+        id: "mirei",
+        shop: "suibi",
+        shopLabel: "粋美",
+        name: "みれい☆",
+        size: "T165 / 90(G)-56-86",
+        age: "21",
+        nn: true,
+        nnLabel: "NN☆",
+        sense: "激強（潮本物寄り）",
+        note: "感度特化。上品というより潮・反応が主軸。☆でNN確認。",
+        profile: "https://www.y-suibi.jp/profile.html?uid=uwghembc",
+        scheduleUrl: "https://www.y-suibi.jp/schedule.html",
+        photos: [
+          "https://www.y-suibi.jp/girls_img/normal/uwghembc/1.jpg",
+          "https://www.y-suibi.jp/girls_img/normal/uwghembc/2.jpg",
+          "https://www.y-suibi.jp/girls_img/normal/uwghembc/3.jpg",
+          "https://www.y-suibi.jp/girls_img/normal/uwghembc/4.jpg",
+          "https://www.y-suibi.jp/girls_img/normal/uwghembc/5.jpg"
+        ],
+        schedule: ["11:00–21:00", "-", "-", "-", "12:00–21:00", "11:00–21:00", "11:00–21:00"]
+      },
+      {
+        id: "seren",
+        shop: "maria",
+        shopLabel: "聖女",
+        name: "せれん",
+        size: "T164 / 88(G)-55-86",
+        age: "20",
+        nn: true,
+        nnLabel: "NN★",
+        sense: "中〜高",
+        note: "清楚・恋人感。NN店。パネマジ良好。今週の出勤掲載なし。",
+        profile: "https://y-maria.jp/profile.php?c_id=333",
+        scheduleUrl: "https://y-maria.jp/schedule.php",
+        photos: [
+          "https://y-maria.jp/assets/cast/img/333/333_image1_1793788016.jpg",
+          "https://y-maria.jp/assets/cast/img/333/333_image2_1793788016.jpg",
+          "https://y-maria.jp/assets/cast/img/333/333_image3_1793788016.jpg",
+          "https://y-maria.jp/assets/cast/img/333/333_image4_1793788016.jpg",
+          "https://y-maria.jp/assets/cast/img/333/333_image5_1793788016.jpg"
+        ],
+        schedule: ["-", "-", "-", "-", "-", "-", "-"]
+      },
+      {
+        id: "satsuki",
+        shop: "maria",
+        shopLabel: "聖女",
+        name: "さつき",
+        size: "T160 / 83(C)-56-87",
+        age: "20",
+        nn: true,
+        nnLabel: "NN★",
+        sense: "中",
+        note: "聖女枠。スレンダー寄り。公式★。",
+        profile: "https://y-maria.jp/profile.php?c_id=320",
+        scheduleUrl: "https://y-maria.jp/schedule.php",
+        photos: [
+          "https://y-maria.jp/assets/cast/img/320/320_image1_1791435447.jpeg",
+          "https://y-maria.jp/assets/cast/img/320/320_image2_1791435447.jpeg",
+          "https://y-maria.jp/assets/cast/img/320/320_image3_1791435532.jpeg",
+          "https://y-maria.jp/assets/cast/img/320/320_image4_1791435532.jpeg",
+          "https://y-maria.jp/assets/cast/img/320/320_image5_1791435565.jpeg"
+        ],
+        schedule: ["-", "11:00–23:00", "-", "-", "11:00–23:00", "11:00–23:00", "11:00–23:00"]
+      },
+      {
+        id: "hinata",
+        shop: "rokumeikan",
+        shopLabel: "鹿鳴館",
+        name: "日南ひなた",
+        size: "T160 / 95(G)-56-84",
+        age: "23",
+        nn: false,
+        nnLabel: "要確認",
+        sense: "中〜高",
+        note: "現役セクシー女優枠。恋人プレイ得意。NS判別は店要確認。",
+        profile: "https://y-rokumeikan.com/top",
+        scheduleUrl: "https://y-rokumeikan.com/schedule",
+        photos: [
+          "https://soap-love.jp/uploads/images/shops/269/girls/22088/images/0/600_800_0.jpg",
+          "https://soap-love.jp/uploads/images/shops/269/girls/22088/images/1/600_800_1.jpg",
+          "https://soap-love.jp/uploads/images/shops/269/girls/22088/images/2/600_800_2.jpg",
+          "https://soap-love.jp/uploads/images/shops/269/girls/22088/images/3/600_800_3.jpg",
+          "https://soap-love.jp/uploads/images/shops/269/girls/22088/images/4/600_800_4.jpg"
+        ],
+        schedule: ["18:00–23:00", "-", "-", "-", "18:00–23:00", "-", "-"]
+      },
+      {
+        id: "hina-cordon",
+        shop: "cordon",
+        shopLabel: "コルドンブルー",
+        name: "ひな",
+        size: "T168 / ?(I)-56-85",
+        age: "—",
+        nn: false,
+        nnLabel: "要確認",
+        sense: "中〜",
+        note: "店名指定の代表枠。長身Iカップ。今週は12/6のみ掲載。",
+        profile: "https://www.manzoku.or.jp/tokyo/shop/11263/gid-2151842/",
+        scheduleUrl: "https://www.manzoku.or.jp/tokyo/shop/11263/schedule/",
+        photos: [
+          "https://mantube.manzoku.me/manzokustaticfile/manzoku-2024/1795755994619.jpeg",
+          "https://mantube.manzoku.me/manzokustaticfile/manzoku-2024/1795755994619.jpeg",
+          "https://mantube.manzoku.me/manzokustaticfile/manzoku-2024/1795755994619.jpeg",
+          "https://mantube.manzoku.me/manzokustaticfile/manzoku-2024/1795755994619.jpeg",
+          "https://mantube.manzoku.me/manzokustaticfile/manzoku-2024/1795755994619.jpeg"
+        ],
+        schedule: ["16:00–23:00", "-", "-", "-", "-", "-", "-"]
+      }
+    ];
+
+    const grid = document.getElementById("grid");
+    const attendBoard = document.getElementById("attendBoard");
+
+    function isOff(slot) { return !slot || slot === "-"; }
+    function nextShifts(c) {
+      return c.schedule.map((t, i) => (!isOff(t) ? `${DAYS[i]} ${t}` : null)).filter(Boolean);
+    }
+    function scheduleHtml(c) {
+      return `<div class="sched">${c.schedule.map((t, i) => {
+        const on = !isOff(t);
+        return `<div class="day ${on ? "on" : "off"}"><span class="d">${DAYS[i]}</span><span class="t">${on ? t : "休み"}</span></div>`;
+      }).join("")}</div>`;
+    }
+
+    function card(c) {
+      const el = document.createElement("article");
+      el.className = "card";
+      const badges = [
+        `<span class="badge shop">${c.shopLabel}</span>`,
+        `<span class="badge ${c.nn ? "nn" : "mix"}">${c.nnLabel}</span>`
+      ].join("");
+      const next = nextShifts(c);
+      const nextText = next.length ? `次の出勤: ${next.slice(0, 3).join(" ／ ")}` : "次の出勤: 今週の掲載なし";
+      const p = c.photos;
+      el.innerHTML = `
+        <div class="photos">
+          <a class="main" href="${p[0]}" target="_blank" rel="noopener"><img src="${p[0]}" alt="${c.name} 1" loading="lazy" /></a>
+          <a href="${p[1]}" target="_blank" rel="noopener"><img src="${p[1]}" alt="${c.name} 2" loading="lazy" /></a>
+          <a href="${p[2]}" target="_blank" rel="noopener"><img src="${p[2]}" alt="${c.name} 3" loading="lazy" /></a>
+        </div>
+        <div class="body">
+          <div class="name-row">
+            <h2 class="name">${c.name}</h2>
+            <div>${badges}</div>
+          </div>
+          <p class="meta">${c.size}<br>Age.${c.age} ／ 感度 ${c.sense}</p>
+          <p class="note">${c.note}</p>
+          <p class="next">${nextText}</p>
+          ${scheduleHtml(c)}
+          <div class="links">
+            <a href="${c.profile}" target="_blank" rel="noopener">プロフ</a>
+            <a href="${c.scheduleUrl}" target="_blank" rel="noopener">出勤表</a>
+            <a href="${p[3]}" target="_blank" rel="noopener">写真4</a>
+            <a href="${p[4]}" target="_blank" rel="noopener">写真5</a>
+          </div>
+        </div>`;
+      return el;
+    }
+
+    function renderAttendBoard() {
+      attendBoard.innerHTML = "";
+      CASTS.forEach((c) => {
+        const next = nextShifts(c);
+        const row = document.createElement("div");
+        row.className = "attend-row";
+        row.innerHTML = `<div class="shop">${c.shopLabel}</div><div class="who">${c.name}</div><div class="when">${
+          next.length ? next.map((x) => `<b>${x}</b>`).join(" ／ ") : "今週の掲載なし"
+        }</div>`;
+        attendBoard.appendChild(row);
+      });
+    }
+
+    function render(filter) {
+      grid.innerHTML = "";
+      CASTS.filter((c) => {
+        if (filter === "all") return true;
+        if (filter === "nn") return c.nn;
+        if (filter === "maria") return c.shop === "maria";
+        return true;
+      }).forEach((c) => grid.appendChild(card(c)));
+    }
+
+    document.querySelectorAll("button.filter").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("button.filter").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        render(btn.dataset.filter);
+      });
+    });
+
+    renderAttendBoard();
+    render("all");
+  </script>
+</body>
+</html>
