@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>パンドラ 会員写真 8人比較</title>
+  <title>パンドラ 会員写真比較（注目5＋参考）</title>
   <style>
     :root {
       --bg: #14110f;
@@ -125,6 +125,9 @@
     .badge.nn { color: var(--nn); border-color: var(--nn); }
     .badge.off { color: var(--off); border-color: var(--off); }
     .badge.ideal-tag { color: var(--ideal); border-color: var(--ideal); }
+    .badge.fav-tag { color: #c9a0a8; border-color: #c9a0a8; }
+    article.card.focus { border-color: #5a4e44; }
+    article.card.fav { border-color: #c9a0a8; }
     .meta { color: var(--muted); font-size: 0.88rem; margin: 0 0 8px; font-family: ui-sans-serif, system-ui, sans-serif; }
     .note { margin: 0; font-size: 0.92rem; color: #e8ddd2; }
     .links {
@@ -148,8 +151,8 @@
 </head>
 <body>
   <header>
-    <h1>パンドラ 会員写真 8人比較</h1>
-    <p class="sub">会員ページ写真（/member/）で並べた比較。理想軸は浅倉。NNは会員名簿の★を反映。</p>
+    <h1>パンドラ 会員写真比較</h1>
+    <p class="sub">注目は浅倉・宮沢・松嶋・神谷・有栖の5人。会員写真（/member/）と★で比較。理想軸は浅倉、お気に入りは宮沢。</p>
     <div class="login">
       会員ログイン:
       <a href="https://www.y-pandora.jp/pc/" target="_blank" rel="noopener">y-pandora.jp</a>
@@ -158,9 +161,9 @@
   </header>
 
   <div class="toolbar">
-    <button class="filter active" data-filter="all" type="button">全員</button>
+    <button class="filter active" data-filter="focus" type="button">注目5人</button>
     <button class="filter" data-filter="nn" type="button">NN★のみ</button>
-    <button class="filter" data-filter="ideal" type="button">浅倉理想軸</button>
+    <button class="filter" data-filter="all" type="button">全員（参考込）</button>
   </div>
 
   <main class="grid" id="grid"></main>
@@ -170,6 +173,7 @@
   </footer>
 
   <script>
+    const FOCUS_IDS = ["asakura", "miyazawa", "matsushima", "kamiya", "arisu"];
     const CASTS = [
       {
         id: "asakura",
@@ -177,50 +181,51 @@
         size: "T158 / 93(H)-57-88",
         nn: true,
         ideal: true,
+        focus: true,
         age: "推定30代前半〜",
         sense: "感度高〜最高",
-        note: "理想軸。愛人密着・抱きつき。姫予約ほぼ必須。",
-        tags: ["ideal", "nn"]
+        note: "理想軸。愛人密着・抱きつき。姫予約ほぼ必須。"
       },
       {
         id: "miyazawa",
         name: "宮沢",
         size: "T160 / 88(F)-56-89",
         nn: true,
+        fav: true,
+        focus: true,
         age: "大人寄り",
         sense: "中〜",
-        note: "お気に入り。明るき妖艶→痴女スイッチ。",
-        tags: ["nn"]
+        note: "お気に入り。明るき妖艶→痴女スイッチ。"
       },
       {
         id: "matsushima",
         name: "松嶋",
         size: "T171 / 87(D)-58-89",
         nn: true,
+        focus: true,
         age: "20代前半寄り",
         sense: "中（目安60%）",
-        note: "クールに見えて気さく。技・マット強め。",
-        tags: ["nn"]
+        note: "クールに見えて気さく。技・マット強め。"
       },
       {
         id: "kamiya",
         name: "神谷",
         size: "T174 / 86(E)-57-88",
         nn: true,
+        focus: true,
         age: "20代後半寄り",
         sense: "中（技・段取り寄り）",
-        note: "黒髪ロング・モデル体型。NN実績多め。",
-        tags: ["nn"]
+        note: "黒髪ロング・モデル体型。NN実績多め。"
       },
       {
         id: "arisu",
         name: "有栖",
         size: "T156 / 82(C)-55-85",
         nn: true,
+        focus: true,
         age: "20代前半〜中盤",
         sense: "中〜高",
-        note: "黒髪・癒し・人懐っこい。胸は控えめ。",
-        tags: ["nn"]
+        note: "黒髪・癒し・人懐っこい。胸は控えめ。"
       },
       {
         id: "hoshino",
@@ -229,8 +234,7 @@
         nn: true,
         age: "お姉さん寄り",
         sense: "中〜高",
-        note: "癒し＋会話。髪はショート。",
-        tags: ["nn"]
+        note: "参考。癒し＋会話。髪はショート。"
       },
       {
         id: "momose",
@@ -239,8 +243,7 @@
         nn: false,
         age: "大人寄り",
         sense: "中",
-        note: "黒髪ロング癒しどストライク。会員★なし。",
-        tags: []
+        note: "参考。黒髪ロング癒し。会員★なし。"
       },
       {
         id: "himeno",
@@ -249,8 +252,7 @@
         nn: false,
         age: "お姉さん寄り",
         sense: "高めの声あり",
-        note: "打ち解け・人気枠。会員★なし。",
-        tags: []
+        note: "参考。打ち解け・人気枠。会員★なし。"
       }
     ];
 
@@ -262,8 +264,15 @@
 
     function card(c) {
       const el = document.createElement("article");
-      el.className = "card" + (c.ideal ? " ideal" : "");
-      el.dataset.tags = (c.ideal ? "ideal " : "") + (c.nn ? "nn" : "off");
+      el.className = "card"
+        + (c.ideal ? " ideal" : "")
+        + (c.fav ? " fav" : "")
+        + (c.focus ? " focus" : "");
+      const badges = [
+        c.ideal ? '<span class="badge ideal-tag">理想</span>' : "",
+        c.fav ? '<span class="badge fav-tag">お気に入り</span>' : "",
+        `<span class="badge ${c.nn ? "nn" : "off"}">${c.nn ? "NN★" : "★なし"}</span>`
+      ].filter(Boolean).join(" ");
       el.innerHTML = `
         <div class="photos">
           <a class="main" href="${photo(c.id, 1)}" target="_blank" rel="noopener">
@@ -279,10 +288,7 @@
         <div class="body">
           <div class="name-row">
             <h2 class="name">${c.name}</h2>
-            <div>
-              ${c.ideal ? '<span class="badge ideal-tag">理想</span> ' : ""}
-              <span class="badge ${c.nn ? "nn" : "off"}">${c.nn ? "NN★" : "★なし"}</span>
-            </div>
+            <div>${badges}</div>
           </div>
           <p class="meta">${c.size}<br>${c.age} ／ 感度 ${c.sense}</p>
           <p class="note">${c.note}</p>
@@ -300,7 +306,7 @@
       CASTS.filter((c) => {
         if (filter === "all") return true;
         if (filter === "nn") return c.nn;
-        if (filter === "ideal") return c.ideal || c.id === "miyazawa" || c.id === "matsushima" || c.id === "kamiya" || c.id === "arisu";
+        if (filter === "focus") return FOCUS_IDS.includes(c.id);
         return true;
       }).forEach((c) => grid.appendChild(card(c)));
     }
@@ -313,7 +319,7 @@
       });
     });
 
-    render("all");
+    render("focus");
   </script>
 </body>
 </html>
