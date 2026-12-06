@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>会員ページ NNマーク比較（パンドラ／ハールブルク／ローテンブルク）</title>
+  <style>
+    :root {
+      --bg: #12141a;
+      --panel: #1a1e27;
+      --line: #343b4a;
+      --text: #edf0f5;
+      --muted: #9aa3b5;
+      --accent: #c4a484;
+      --nn: #7d9b78;
+      --off: #8a6a63;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+      background:
+        radial-gradient(900px 480px at 10% -10%, #2a2430, transparent),
+        radial-gradient(800px 500px at 90% 0%, #1c2433, var(--bg));
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 28px 20px 10px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-weight: 600;
+      font-size: clamp(1.35rem, 3vw, 1.9rem);
+      letter-spacing: 0.03em;
+    }
+    .sub { color: var(--muted); font-size: 0.95rem; max-width: 44rem; }
+    .logins {
+      margin-top: 14px;
+      display: grid;
+      gap: 8px;
+    }
+    .login {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86rem;
+    }
+    .login a { color: var(--accent); }
+    .links { margin-top: 12px; }
+    .links a { color: var(--accent); margin-right: 12px; }
+    .stats {
+      max-width: 1200px;
+      margin: 8px auto 0;
+      padding: 0 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .toolbar {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px 18px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button.filter {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      padding: 8px 12px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button.filter.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .grid {
+      max-width: 1200px;
+      margin: 0 auto 48px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    article.card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .thumb {
+      aspect-ratio: 3/4;
+      background: #0b0d11;
+      overflow: hidden;
+    }
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .body { padding: 12px 12px 14px; }
+    .name-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .name { margin: 0; font-size: 1.05rem; font-weight: 600; }
+    .shop-tag { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      border: 1px solid var(--line);
+      padding: 2px 7px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    .badge.nn { color: #cfe3cb; border-color: #5f7a5c; }
+    .badge.off { color: #d7b6b1; border-color: var(--off); }
+    .meta { color: var(--muted); font-size: 0.84rem; margin: 8px 0 0; }
+    .links-card { margin-top: 10px; font-size: 0.82rem; }
+    .links-card a { color: var(--accent); }
+    footer {
+      max-width: 1200px;
+      margin: 0 auto 40px;
+      padding: 0 20px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>会員ページ NNマーク比較</h1>
+    <p class="sub">会員在籍一覧の★／☆をそのまま表示。付いていれば NS/NN。聖女・ヴェルサイユは2026時点で会員マーク方式なし。</p>
+    <div class="logins" id="logins"></div>
+    <p class="links">
+      <a href="./pandora8.html">パンドラ注目比較</a>
+      <a href="./seijo_versailles8.html">聖女×ヴェルサイユ</a>
+      <a href="./yoshiwara_picks.html">追加ピック</a>
+      <a href="./index.html">出勤×爆サイ</a>
+    </p>
+  </header>
+
+  <p class="stats" id="stats">読み込み中…</p>
+
+  <div class="toolbar" id="toolbar"></div>
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    出典: 各店公式の会員ログイン後・在籍一覧。マークと在籍は変動するため、予約前に公式で再確認してください。
+  </footer>
+
+  <script>
+    const SHOPS = [
+      {
+        id: "pandora",
+        label: "パンドラ",
+        data: "./data/pandora_member_nn.json",
+        loginUrl: "https://www.y-pandora.jp/pc/",
+      },
+      {
+        id: "harburg",
+        label: "ハールブルク",
+        data: "./data/harburg_member_nn.json",
+        loginUrl: "https://www.harburg.jp/pc/",
+      },
+      {
+        id: "rothenburg",
+        label: "ローテンブルク",
+        data: "./data/rothenburg_member_nn.json",
+        loginUrl: "https://www.rothen.jp/pc/",
+      },
+    ];
+
+    let filterShop = "all";
+    let filterNn = "all";
+    let casts = [];
+
+    async function loadAll() {
+      const payloads = await Promise.all(
+        SHOPS.map(async (s) => {
+          const res = await fetch(s.data);
+          if (!res.ok) throw new Error(`${s.id} ${res.status}`);
+          const json = await res.json();
+          return { meta: s, json };
+        })
+      );
+
+      const loginBox = document.getElementById("logins");
+      loginBox.innerHTML = payloads.map(({ meta, json }) => {
+        const id = json.member_login?.id || "—";
+        const pw = json.member_login?.pass || json.member_login?.pw || "—";
+        return `<div class="login">${meta.label}: <a href="${meta.loginUrl}" target="_blank" rel="noopener">会員ログイン</a> ／ ID <b>${id}</b> ／ PASS <b>${pw}</b> ／ ${json.mark_meaning || "★=NS/NN"}</div>`;
+      }).join("");
+
+      casts = payloads.flatMap(({ meta, json }) =>
+        (json.girls || []).map((g) => ({
+          ...g,
+          shopId: meta.id,
+          shopLabel: meta.label,
+          fetchedAt: json.fetched_at,
+        }))
+      );
+
+      const lines = payloads.map(({ meta, json }) =>
+        `${meta.label} ${json.count}人（NNマーク ${json.nn_count}）`
+      );
+      document.getElementById("stats").textContent =
+        lines.join(" ／ ") + ` ／ 取得 ${payloads[0]?.json?.fetched_at || ""}`;
+
+      renderToolbar();
+      render();
+    }
+
+    function renderToolbar() {
+      const bar = document.getElementById("toolbar");
+      const shopButtons = [
+        ["all", "全店"],
+        ...SHOPS.map((s) => [s.id, s.label]),
+      ].map(([id, label]) =>
+        `<button class="filter ${filterShop === id ? "active" : ""}" data-shop="${id}" type="button">${label}</button>`
+      ).join("");
+      const nnButtons = [
+        ["all", "マーク問わず"],
+        ["nn", "NNマークのみ"],
+        ["off", "マークなし"],
+      ].map(([id, label]) =>
+        `<button class="filter ${filterNn === id ? "active" : ""}" data-nn="${id}" type="button">${label}</button>`
+      ).join("");
+      bar.innerHTML = shopButtons + nnButtons;
+      bar.querySelectorAll("[data-shop]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterShop = btn.dataset.shop;
+          renderToolbar();
+          render();
+        });
+      });
+      bar.querySelectorAll("[data-nn]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterNn = btn.dataset.nn;
+          renderToolbar();
+          render();
+        });
+      });
+    }
+
+    function render() {
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+      const list = casts.filter((c) => {
+        if (filterShop !== "all" && c.shopId !== filterShop) return false;
+        if (filterNn === "nn" && !c.nn) return false;
+        if (filterNn === "off" && c.nn) return false;
+        return true;
+      });
+      list.forEach((c) => {
+        const el = document.createElement("article");
+        el.className = "card";
+        const name = c.name_display || c.name || c.id;
+        const badge = c.nn
+          ? `<span class="badge nn">${c.nn_label || "NN★"}</span>`
+          : `<span class="badge off">${c.nn_label || "マークなし"}</span>`;
+        const age = c.age ? `${c.age}歳` : "年齢非公開";
+        el.innerHTML = `
+          <a class="thumb" href="${c.profile_url}" target="_blank" rel="noopener">
+            <img src="${c.thumb_url}" alt="${name}" loading="lazy"
+              onerror="this.style.opacity=0.25" />
+          </a>
+          <div class="body">
+            <div class="name-row">
+              <h2 class="name">${name}</h2>
+              ${badge}
+            </div>
+            <div class="shop-tag">${c.shopLabel}</div>
+            <p class="meta">${c.size || "サイズ不明"}<br>${age}</p>
+            <div class="links-card">
+              <a href="${c.profile_url}" target="_blank" rel="noopener">会員プロフ</a>
+            </div>
+          </div>`;
+        grid.appendChild(el);
+      });
+    }
+
+    loadAll().catch((err) => {
+      document.getElementById("stats").textContent = "読み込み失敗: " + err.message;
+    });
+  </script>
+</body>
+</html>

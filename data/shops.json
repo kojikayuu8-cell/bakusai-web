@@ -225,5 +225,135 @@
     "search_placeholders": [
       "仲間"
     ]
+  },
+  {
+    "id": "onemore",
+    "fujoho_id": "66838",
+    "name": "One More 奥様 鶯谷店",
+    "short_name": "ワンモア奥様",
+    "area": "鶯谷",
+    "official": "https://onemore-uguisudani.com/",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=66838",
+    "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=66838",
+    "weekly_url": "https://fujoho.jp/index.php?p=shop_info_weekly&id=66838&h=ON",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5919/tid=13602848/p=1/",
+    "cache_dir": "mire_work/cache_onemore",
+    "data_dir": "onemore",
+    "photo_prefix": "om",
+    "staff_photo_prefix": "oms",
+    "search_placeholders": [
+      "みらい",
+      "せな",
+      "かなの",
+      "ゆあ",
+      "まや",
+      "さくら",
+      "はる"
+    ]
+  },
+  {
+    "id": "pandora",
+    "fujoho_id": "57699",
+    "name": "パンドラ（吉原）",
+    "short_name": "パンドラ",
+    "area": "吉原",
+    "official": "https://www.y-pandora.jp/",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=57699",
+    "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=57699",
+    "weekly_url": "https://fujoho.jp/index.php?p=shop_info_weekly&id=57699&h=ON",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5072/tid=13302171/p=1/",
+    "cache_dir": "mire_work/cache_pandora",
+    "data_dir": "pandora",
+    "photo_prefix": "pd",
+    "staff_photo_prefix": "pds",
+    "search_placeholders": [
+      "浅倉",
+      "宮沢",
+      "有栖"
+    ]
+  },
+  {
+    "id": "maria",
+    "fujoho_id": "50993",
+    "name": "聖女（マリア）",
+    "short_name": "聖女",
+    "area": "吉原",
+    "official": "https://www.y-maria.jp/",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=50993",
+    "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=50993",
+    "weekly_url": "https://fujoho.jp/index.php?p=shop_info_weekly&id=50993&h=ON",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5072/tid=13249255/p=1/",
+    "cache_dir": "mire_work/cache_maria",
+    "data_dir": "maria",
+    "photo_prefix": "ma",
+    "staff_photo_prefix": "mas",
+    "search_placeholders": [
+      "ゆいか",
+      "なつ",
+      "せれん"
+    ]
+  },
+  {
+    "id": "versailles",
+    "fujoho_id": "57791",
+    "name": "ヴェルサイユ",
+    "short_name": "ヴェルサイユ",
+    "area": "吉原",
+    "official": "https://y-versailles.com/",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=57791",
+    "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=57791",
+    "weekly_url": "https://fujoho.jp/index.php?p=shop_info_weekly&id=57791&h=ON",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5072/tid=13626700/p=1/",
+    "cache_dir": "mire_work/cache_versailles",
+    "data_dir": "versailles",
+    "photo_prefix": "ve",
+    "staff_photo_prefix": "ves",
+    "search_placeholders": [
+      "あや",
+      "てんか",
+      "さら"
+    ]
+  },
+  {
+    "id": "harburg",
+    "fujoho_id": "46364",
+    "name": "ハールブルク",
+    "short_name": "ハールブルク",
+    "area": "吉原",
+    "official": "https://www.harburg.jp/",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=46364",
+    "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=46364",
+    "weekly_url": "https://fujoho.jp/index.php?p=shop_info_weekly&id=46364&h=ON",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5072/tid=13281439/p=1/",
+    "cache_dir": "mire_work/cache_harburg",
+    "data_dir": "harburg",
+    "photo_prefix": "hb",
+    "staff_photo_prefix": "hbs",
+    "search_placeholders": [
+      "桜井",
+      "小牧",
+      "乃木"
+    ]
+  },
+  {
+    "id": "rothenburg",
+    "fujoho_id": "19543",
+    "name": "ローテンブルク",
+    "short_name": "ローテンブルク",
+    "area": "吉原",
+    "official": "https://www.rothen.jp/",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=19543",
+    "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=19543",
+    "weekly_url": "https://fujoho.jp/index.php?p=shop_info_weekly&id=19543&h=ON",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5072/tid=13590942/p=1/",
+    "cache_dir": "mire_work/cache_rothenburg",
+    "data_dir": "rothenburg",
+    "photo_prefix": "rt",
+    "staff_photo_prefix": "rts",
+    "search_placeholders": [
+      "白川",
+      "森川",
+      "響"
+    ]
   }
 ]

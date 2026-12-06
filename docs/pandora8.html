@@ -230,6 +230,8 @@
       <a href="./seijo_versailles8.html" style="color:var(--accent)">聖女×ヴェルサイユ比較</a>
       ／
       <a href="./yoshiwara_picks.html" style="color:var(--accent)">追加ピック（みれい・せれん等）</a>
+      ／
+      <a href="./member_nn.html" style="color:var(--accent)">会員NNマーク一覧</a>
     </p>
   </header>
 
@@ -447,6 +449,17 @@
 
     renderAttendBoard();
     render("focus");
+  
+    // Sync NN badges from live member_nn.json (★ = NS/NN)
+    fetch("./data/pandora_member_nn.json").then(r=>r.json()).then(d=>{
+      const map=Object.fromEntries((d.girls||[]).map(g=>[g.id, !!g.nn]));
+      CASTS.forEach(c=>{ if (c.id in map) c.nn = map[c.id]; });
+      document.querySelectorAll("button.filter").forEach(b=>{ if(b.classList.contains("active")) b.click(); });
+      // re-render current filter
+      const active=[...document.querySelectorAll("button.filter")].find(b=>b.classList.contains("active"));
+      if (active) active.click();
+    }).catch(()=>{});
+
   </script>
 </body>
 </html>
