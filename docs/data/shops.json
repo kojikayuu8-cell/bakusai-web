@@ -4,71 +4,63 @@
     "name": "私のブラジャーどこいった？",
     "short_name": "ブラジャー",
     "area": "日暮里",
-    "data_file": "bra.json",
-    "search_placeholders": [
-      "ミレ",
-      "コヨリ",
-      "ぱふぃ"
-    ]
+    "official": "https://www.mybra-dh.com/top.html",
+    "data_file": "bra.json"
   },
   {
     "id": "kazarimado",
     "name": "飾窓",
     "short_name": "飾り窓日暮里",
     "area": "日暮里",
-    "data_file": "kazarimado.json",
-    "search_placeholders": [
-      "ハルジオン",
-      "サクラ",
-      "ザクロ"
-    ]
+    "official": "https://fujoho.jp/index.php?p=shop_info&id=61970",
+    "data_file": "kazarimado.json"
   },
   {
     "id": "ayame",
     "name": "菖蒲（あやめ）",
     "short_name": "あやめ",
     "area": "日暮里",
-    "data_file": "ayame.json",
-    "search_placeholders": [
-      "キヨシ",
-      "さくらば",
-      "ここみ"
-    ]
+    "official": "http://ayame.click/",
+    "data_file": "ayame.json"
   },
   {
     "id": "oshinoko",
     "name": "推しの娘",
     "short_name": "推しの娘",
     "area": "日暮里",
-    "data_file": "oshinoko.json",
-    "search_placeholders": [
-      "たお",
-      "ユウ",
-      "のあ"
-    ]
+    "official": "https://www.oshinoko-dh.com/",
+    "data_file": "oshinoko.json"
   },
   {
     "id": "gokujo",
     "name": "極嬢",
     "short_name": "極嬢",
     "area": "日暮里",
-    "data_file": "gokujo.json",
-    "search_placeholders": [
-      "あずさ",
-      "りん",
-      "なな"
-    ]
+    "official": "https://gokujo-nippori.com/",
+    "data_file": "gokujo.json"
   },
   {
     "id": "noblesse",
     "name": "Noblesse R～ノブレスアール～",
     "short_name": "ノブレスアール",
     "area": "北千住",
-    "data_file": "noblesse.json",
-    "search_placeholders": [
-      "桜井める",
-      "小川あやか",
-      "白石さゆり"
-    ]
+    "official": "https://noblesse-esthe.com/",
+    "data_file": "noblesse.json"
+  },
+  {
+    "id": "dairyu",
+    "name": "大龍",
+    "short_name": "大龍",
+    "area": "日暮里",
+    "official": "https://dairyu1.info/",
+    "data_file": "dairyu.json"
+  },
+  {
+    "id": "loveharem",
+    "name": "ラブハーレム",
+    "short_name": "ラブハーレム",
+    "area": "日暮里",
+    "official": "https://www.l-harem.com/",
+    "data_file": "loveharem.json"
   }
 ]

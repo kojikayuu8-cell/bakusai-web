@@ -124,5 +124,47 @@
       "小川あやか",
       "白石さゆり"
     ]
+  },
+  {
+    "id": "dairyu",
+    "fujoho_id": "60532",
+    "name": "大龍",
+    "short_name": "大龍",
+    "area": "日暮里",
+    "official": "https://dairyu1.info/",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=60532",
+    "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=60532",
+    "weekly_url": "https://fujoho.jp/index.php?p=shop_info_weekly&id=60532&h=ON",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5869/tid=13492355/p=1/",
+    "cache_dir": "mire_work/cache_dairyu",
+    "data_dir": "dairyu",
+    "photo_prefix": "d",
+    "staff_photo_prefix": "ds",
+    "search_placeholders": [
+      "ゆな",
+      "みなこ",
+      "いおり"
+    ]
+  },
+  {
+    "id": "loveharem",
+    "fujoho_id": "60147",
+    "name": "ラブハーレム",
+    "short_name": "ラブハーレム",
+    "area": "日暮里",
+    "official": "https://www.l-harem.com/",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=60147",
+    "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=60147",
+    "weekly_url": "https://fujoho.jp/index.php?p=shop_info_weekly&id=60147&h=ON",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5869/tid=13479831/p=1/",
+    "cache_dir": "mire_work/cache_loveharem",
+    "data_dir": "loveharem",
+    "photo_prefix": "lh",
+    "staff_photo_prefix": "lhs",
+    "search_placeholders": [
+      "りん",
+      "ふあ",
+      "いちか"
+    ]
   }
 ]
