@@ -4,8 +4,9 @@
 
 ## いま有効な通知先
 
-- GitHub Issue: https://github.com/kojikayuu8-cell/bakusai-web/issues/5  
-  （Issue を Watch / Subscribe するとメール等で届きます）
+- **この Cursor チャット**（30分ごとの裏監視。差分があればここに要約を投稿）
+- GitHub Issue 枠: https://github.com/kojikayuu8-cell/bakusai-web/issues/5  
+  （Actions 有効後はここにもコメントされます）
 
 ## GitHub Actions を有効にする（推奨・恒久）
 
