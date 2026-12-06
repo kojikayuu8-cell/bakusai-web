@@ -254,6 +254,7 @@
   {
     "id": "pandora",
     "fujoho_id": "57699",
+    "osusumejou_id": "318",
     "name": "パンドラ（吉原）",
     "short_name": "パンドラ",
     "area": "吉原",
@@ -275,6 +276,7 @@
   {
     "id": "maria",
     "fujoho_id": "50993",
+    "osusumejou_id": "184",
     "name": "聖女（マリア）",
     "short_name": "聖女",
     "area": "吉原",
@@ -296,6 +298,7 @@
   {
     "id": "versailles",
     "fujoho_id": "57791",
+    "osusumejou_id": "317",
     "name": "ヴェルサイユ",
     "short_name": "ヴェルサイユ",
     "area": "吉原",
@@ -338,6 +341,7 @@
   {
     "id": "rothenburg",
     "fujoho_id": "19543",
+    "osusumejou_id": "118",
     "name": "ローテンブルク",
     "short_name": "ローテンブルク",
     "area": "吉原",
