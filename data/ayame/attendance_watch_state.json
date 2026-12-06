@@ -1,0 +1,118 @@
+{
+  "updated_at": "2026-12-06T01:23:20Z",
+  "snapshot": {
+    "shop_id": "ayame",
+    "date_label": "",
+    "count": 10,
+    "fingerprint": "9ad867002e42709b",
+    "girls": [
+      {
+        "name": "えみはら",
+        "working": "14:00～22:00",
+        "status": "満員御礼"
+      },
+      {
+        "name": "ことね",
+        "working": "12:00～17:00",
+        "status": ""
+      },
+      {
+        "name": "すみか",
+        "working": "10:00～翌0:30",
+        "status": ""
+      },
+      {
+        "name": "まつり",
+        "working": "19:00～23:00",
+        "status": "満員御礼"
+      },
+      {
+        "name": "みお",
+        "working": "10:00～翌0:30",
+        "status": ""
+      },
+      {
+        "name": "ももか",
+        "working": "10:00～翌0:30",
+        "status": ""
+      },
+      {
+        "name": "りんね",
+        "working": "11:00～翌0:30",
+        "status": ""
+      },
+      {
+        "name": "アメミヤ",
+        "working": "9:00～23:30",
+        "status": ""
+      },
+      {
+        "name": "イロハ",
+        "working": "21:00～23:00",
+        "status": ""
+      },
+      {
+        "name": "キヨシ",
+        "working": "11:00～翌0:30",
+        "status": ""
+      }
+    ],
+    "fetched_at": "2026-12-06T01:23:20Z"
+  },
+  "last_diff": {
+    "added": [
+      {
+        "name": "えみはら",
+        "working": "14:00～22:00",
+        "status": "満員御礼"
+      },
+      {
+        "name": "ことね",
+        "working": "12:00～17:00",
+        "status": ""
+      },
+      {
+        "name": "すみか",
+        "working": "10:00～翌0:30",
+        "status": ""
+      },
+      {
+        "name": "まつり",
+        "working": "19:00～23:00",
+        "status": "満員御礼"
+      },
+      {
+        "name": "みお",
+        "working": "10:00～翌0:30",
+        "status": ""
+      },
+      {
+        "name": "ももか",
+        "working": "10:00～翌0:30",
+        "status": ""
+      },
+      {
+        "name": "りんね",
+        "working": "11:00～翌0:30",
+        "status": ""
+      },
+      {
+        "name": "アメミヤ",
+        "working": "9:00～23:30",
+        "status": ""
+      },
+      {
+        "name": "イロハ",
+        "working": "21:00～23:00",
+        "status": ""
+      },
+      {
+        "name": "キヨシ",
+        "working": "11:00～翌0:30",
+        "status": ""
+      }
+    ],
+    "removed": [],
+    "updated": []
+  }
+}

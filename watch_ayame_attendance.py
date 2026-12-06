@@ -1,0 +1,406 @@
+#!/usr/bin/env python3
+"""あやめの当日出勤を監視し、差分があればアラートする。
+
+使い方:
+  python3 watch_ayame_attendance.py            # 取得して差分表示
+  python3 watch_ayame_attendance.py --apply    # 差分時に保存・サイト更新
+  python3 watch_ayame_attendance.py --notify   # 差分時に Webhook / GitHub Issue
+
+環境変数:
+  ATTENDANCE_WEBHOOK_URL  Discord / Slack 互換の Incoming Webhook
+  GITHUB_TOKEN            GitHub Issue コメント用（Actions では自動）
+  GITHUB_REPOSITORY       owner/repo（Actions では自動）
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from collect_shop_data import scrape_attendance
+from shops_lib import load_shop_map
+
+ROOT = Path(__file__).resolve().parent
+SHOP_ID = "ayame"
+DATA_DIR = ROOT / "data" / SHOP_ID
+ATTENDANCE_PATH = DATA_DIR / "attendance.json"
+STATE_PATH = DATA_DIR / "attendance_watch_state.json"
+DOCS_JSON = ROOT / "docs" / "data" / f"{SHOP_ID}.json"
+JST = timezone(timedelta(hours=9))
+SITE_URL = "https://kojikayuu8-cell.github.io/bakusai-web/?shop=ayame#today"
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def jst_now_label() -> str:
+    return datetime.now(JST).strftime("%Y-%m-%d %H:%M JST")
+
+
+def girl_key(g: dict) -> tuple[str, str, str]:
+    name = str(g.get("name") or "").strip()
+    working = str(g.get("working") or "").strip()
+    status = str(g.get("status") or "").strip()
+    return name, working, status
+
+
+def snapshot_from_attendance(payload: dict) -> dict:
+    girls = []
+    for g in payload.get("girls") or []:
+        name, working, status = girl_key(g)
+        if not name:
+            continue
+        girls.append({"name": name, "working": working, "status": status})
+    girls.sort(key=lambda x: x["name"])
+    raw = json.dumps(girls, ensure_ascii=False, sort_keys=True)
+    return {
+        "shop_id": SHOP_ID,
+        "date_label": payload.get("date_label") or "",
+        "count": len(girls),
+        "fingerprint": hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16],
+        "girls": girls,
+        "fetched_at": payload.get("fetched_at") or utc_now(),
+    }
+
+
+def load_json(path: Path) -> dict | None:
+    if not path.is_file():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def diff_snapshots(old: dict | None, new: dict) -> dict:
+    old_map = {
+        g["name"]: g for g in ((old or {}).get("girls") or []) if g.get("name")
+    }
+    new_map = {g["name"]: g for g in (new.get("girls") or []) if g.get("name")}
+    added = []
+    removed = []
+    changed = []
+    for name, g in new_map.items():
+        if name not in old_map:
+            added.append(g)
+        else:
+            prev = old_map[name]
+            if (prev.get("working"), prev.get("status")) != (
+                g.get("working"),
+                g.get("status"),
+            ):
+                changed.append({"name": name, "from": prev, "to": g})
+    for name, g in old_map.items():
+        if name not in new_map:
+            removed.append(g)
+    changed_flag = bool(added or removed or changed) or (
+        (old or {}).get("fingerprint") != new.get("fingerprint")
+    )
+    return {
+        "changed": changed_flag,
+        "added": added,
+        "removed": removed,
+        "updated": changed,
+        "old_count": len(old_map),
+        "new_count": len(new_map),
+    }
+
+
+def format_girl(g: dict) -> str:
+    bits = [g.get("name") or "?"]
+    if g.get("working"):
+        bits.append(str(g["working"]))
+    if g.get("status"):
+        bits.append(str(g["status"]))
+    return " / ".join(bits)
+
+
+def build_message(diff: dict, snap: dict) -> str:
+    lines = [
+        f"【あやめ 出勤更新】{jst_now_label()}",
+        f"出勤 {diff['old_count']} → {diff['new_count']} 名"
+        + (f"（{snap.get('date_label')}）" if snap.get("date_label") else ""),
+    ]
+    if diff["added"]:
+        lines.append("追加:")
+        lines.extend(f"  + {format_girl(g)}" for g in diff["added"])
+    if diff["removed"]:
+        lines.append("削除:")
+        lines.extend(f"  - {format_girl(g)}" for g in diff["removed"])
+    if diff["updated"]:
+        lines.append("変更:")
+        for row in diff["updated"]:
+            lines.append(
+                f"  * {row['name']}: {format_girl(row['from'])} → {format_girl(row['to'])}"
+            )
+    if not (diff["added"] or diff["removed"] or diff["updated"]):
+        lines.append("（明細は同じだが fingerprint が変化）")
+    lines.append(SITE_URL)
+    return "\n".join(lines)
+
+
+def post_webhook(url: str, text: str) -> None:
+    # Discord: content / Slack: text の両対応
+    body = json.dumps(
+        {"content": text, "text": text, "username": "ayame-attendance"},
+        ensure_ascii=False,
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={"Content-Type": "application/json", "User-Agent": "ayame-watch/1.0"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        resp.read()
+
+
+def ensure_alert_issue(token: str, repo: str) -> int | None:
+    """固定タイトルの Issue を用意し、番号を返す。"""
+    title = "あやめ出勤アラート"
+    api = f"https://api.github.com/repos/{repo}/issues"
+    # search open issues by title via list
+    req = urllib.request.Request(
+        f"{api}?state=open&per_page=50",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "ayame-watch/1.0",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        issues = json.loads(resp.read().decode("utf-8"))
+    for issue in issues:
+        if issue.get("title") == title:
+            return int(issue["number"])
+    payload = json.dumps(
+        {
+            "title": title,
+            "body": (
+                "あやめの当日出勤に変化があったとき、この Issue にコメントします。\n"
+                f"サイト: {SITE_URL}\n"
+            ),
+            "labels": ["attendance-alert"],
+        },
+        ensure_ascii=False,
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        api,
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json",
+            "User-Agent": "ayame-watch/1.0",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            created = json.loads(resp.read().decode("utf-8"))
+        return int(created["number"])
+    except urllib.error.HTTPError as exc:
+        # label が無い場合は labels なしで再試行
+        if exc.code != 422:
+            raise
+        payload = json.dumps(
+            {
+                "title": title,
+                "body": (
+                    "あやめの当日出勤に変化があったとき、この Issue にコメントします。\n"
+                    f"サイト: {SITE_URL}\n"
+                ),
+            },
+            ensure_ascii=False,
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            api,
+            data=payload,
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/vnd.github+json",
+                "Content-Type": "application/json",
+                "User-Agent": "ayame-watch/1.0",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            created = json.loads(resp.read().decode("utf-8"))
+        return int(created["number"])
+
+
+def comment_on_issue(token: str, repo: str, number: int, text: str) -> None:
+    api = f"https://api.github.com/repos/{repo}/issues/{number}/comments"
+    payload = json.dumps({"body": f"```\n{text}\n```"}, ensure_ascii=False).encode(
+        "utf-8"
+    )
+    req = urllib.request.Request(
+        api,
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json",
+            "User-Agent": "ayame-watch/1.0",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        resp.read()
+
+
+def notify(text: str) -> list[str]:
+    sent: list[str] = []
+    errors: list[str] = []
+    webhook = (os.environ.get("ATTENDANCE_WEBHOOK_URL") or "").strip()
+    if webhook:
+        try:
+            post_webhook(webhook, text)
+            sent.append("webhook")
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"webhook: {exc}")
+    token = (os.environ.get("GITHUB_TOKEN") or "").strip()
+    repo = (os.environ.get("GITHUB_REPOSITORY") or "").strip()
+    if token and repo:
+        try:
+            number = ensure_alert_issue(token, repo)
+            if number is not None:
+                comment_on_issue(token, repo, number, text)
+                sent.append(f"github-issue#{number}")
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"github: {exc}")
+    if errors:
+        print("notify partial errors: " + " | ".join(errors), file=sys.stderr)
+    return sent
+
+
+def patch_docs_json(attendance: dict) -> bool:
+    """docs/data/ayame.json の当日ステータスだけ軽く更新。"""
+    docs = load_json(DOCS_JSON)
+    if not docs:
+        return False
+    from build_from_local import apply_attendance_status
+
+    schedule = docs.get("schedule") or []
+    staff = docs.get("staff") or []
+    apply_attendance_status(schedule, staff, attendance)
+    docs["schedule"] = schedule
+    docs["staff"] = staff
+    docs["updated_at"] = jst_now_label()
+    docs["source_fetched_at"] = attendance.get("fetched_at") or utc_now()
+    DOCS_JSON.write_text(
+        json.dumps(docs, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return True
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="差分があるとき attendance / state / docs を更新する",
+    )
+    parser.add_argument(
+        "--notify",
+        action="store_true",
+        help="差分があるとき Webhook / GitHub Issue で通知する",
+    )
+    parser.add_argument(
+        "--force-notify",
+        action="store_true",
+        help="差分がなくても現在の出勤を通知する（疎通確認用）",
+    )
+    args = parser.parse_args()
+
+    shops = load_shop_map()
+    if SHOP_ID not in shops:
+        print(f"shop {SHOP_ID} not found in data/shops.json", file=sys.stderr)
+        return 2
+    cfg = shops[SHOP_ID]
+    print(f"fetch attendance {cfg['name']} id={cfg['fujoho_id']} ...")
+    attendance = scrape_attendance(cfg["fujoho_id"], cfg["id"], cfg["name"])
+    new_snap = snapshot_from_attendance(attendance)
+    old_state = load_json(STATE_PATH) or {}
+    old_snap = old_state.get("snapshot")
+    if not old_snap and ATTENDANCE_PATH.is_file():
+        prev = load_json(ATTENDANCE_PATH)
+        if prev:
+            old_snap = snapshot_from_attendance(prev)
+
+    diff = diff_snapshots(old_snap, new_snap)
+    print(
+        f"fingerprint {((old_snap or {}).get('fingerprint') or '-')} -> {new_snap['fingerprint']} "
+        f"count {diff['old_count']} -> {diff['new_count']} changed={diff['changed']}"
+    )
+    message = build_message(diff, new_snap)
+    print(message)
+
+    if not diff["changed"] and not args.force_notify:
+        # 取得時刻だけは進めるが、通知はしない
+        if args.apply:
+            ATTENDANCE_PATH.write_text(
+                json.dumps(attendance, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+        return 0
+
+    if args.apply and diff["changed"]:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        ATTENDANCE_PATH.write_text(
+            json.dumps(attendance, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        STATE_PATH.write_text(
+            json.dumps(
+                {
+                    "updated_at": utc_now(),
+                    "snapshot": new_snap,
+                    "last_diff": {
+                        "added": diff["added"],
+                        "removed": diff["removed"],
+                        "updated": [
+                            {
+                                "name": u["name"],
+                                "from": u["from"],
+                                "to": u["to"],
+                            }
+                            for u in diff["updated"]
+                        ],
+                    },
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        patched = patch_docs_json(attendance)
+        print(f"saved attendance + state; docs_patched={patched}")
+
+    if args.notify and (diff["changed"] or args.force_notify):
+        channels = notify(message)
+        if channels:
+            print("notified via: " + ", ".join(channels))
+        else:
+            print(
+                "no notify channel configured "
+                "(set ATTENDANCE_WEBHOOK_URL and/or GITHUB_TOKEN)",
+                file=sys.stderr,
+            )
+            if os.environ.get("CI"):
+                return 1
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
