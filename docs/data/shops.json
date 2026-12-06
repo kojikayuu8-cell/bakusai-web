@@ -4,6 +4,7 @@
     "name": "私のブラジャーどこいった？",
     "short_name": "ブラジャー",
     "area": "日暮里",
+    "category": "デリヘル",
     "data_file": "bra.json",
     "search_placeholders": [
       "ミレ",
@@ -16,6 +17,7 @@
     "name": "飾窓",
     "short_name": "飾り窓日暮里",
     "area": "日暮里",
+    "category": "デリヘル",
     "data_file": "kazarimado.json",
     "search_placeholders": [
       "ハルジオン",
@@ -28,6 +30,7 @@
     "name": "菖蒲（あやめ）",
     "short_name": "あやめ",
     "area": "日暮里",
+    "category": "デリヘル",
     "data_file": "ayame.json",
     "search_placeholders": [
       "キヨシ",
@@ -40,6 +43,7 @@
     "name": "推しの娘",
     "short_name": "推しの娘",
     "area": "日暮里",
+    "category": "デリヘル",
     "data_file": "oshinoko.json",
     "search_placeholders": [
       "たお",
@@ -52,6 +56,7 @@
     "name": "極嬢",
     "short_name": "極嬢",
     "area": "日暮里",
+    "category": "デリヘル",
     "data_file": "gokujo.json",
     "search_placeholders": [
       "あずさ",
@@ -60,22 +65,11 @@
     ]
   },
   {
-    "id": "noblesse",
-    "name": "Noblesse R～ノブレスアール～",
-    "short_name": "ノブレスアール",
-    "area": "北千住",
-    "data_file": "noblesse.json",
-    "search_placeholders": [
-      "桜井める",
-      "小川あやか",
-      "白石さゆり"
-    ]
-  },
-  {
     "id": "dairyu",
     "name": "大龍",
     "short_name": "大龍",
     "area": "日暮里",
+    "category": "デリヘル",
     "data_file": "dairyu.json",
     "search_placeholders": [
       "ゆな",
@@ -88,6 +82,7 @@
     "name": "ラブハーレム",
     "short_name": "ラブハーレム",
     "area": "日暮里",
+    "category": "デリヘル",
     "data_file": "loveharem.json",
     "search_placeholders": [
       "りん",
@@ -100,6 +95,7 @@
     "name": "鶯谷デリヘル倶楽部",
     "short_name": "デリクラ",
     "area": "鶯谷",
+    "category": "デリヘル",
     "data_file": "deliclub.json",
     "search_placeholders": [
       "おとは",
@@ -111,6 +107,7 @@
     "name": "上野人妻城",
     "short_name": "人妻城",
     "area": "上野",
+    "category": "デリヘル",
     "data_file": "uenojou.json",
     "search_placeholders": [
       "美都穂",
@@ -122,6 +119,7 @@
     "name": "鶯谷人妻城",
     "short_name": "鶯谷人妻城",
     "area": "鶯谷",
+    "category": "デリヘル",
     "data_file": "uguisujou.json",
     "search_placeholders": [
       "仲間"
@@ -132,6 +130,7 @@
     "name": "One More 奥様 鶯谷店",
     "short_name": "ワンモア奥様",
     "area": "鶯谷",
+    "category": "デリヘル",
     "data_file": "onemore.json",
     "search_placeholders": [
       "みらい",
@@ -148,6 +147,7 @@
     "name": "パンドラ（吉原）",
     "short_name": "パンドラ",
     "area": "吉原",
+    "category": "ソープ",
     "data_file": "pandora.json",
     "search_placeholders": [
       "浅倉",
@@ -160,6 +160,7 @@
     "name": "聖女（マリア）",
     "short_name": "聖女",
     "area": "吉原",
+    "category": "ソープ",
     "data_file": "maria.json",
     "search_placeholders": [
       "ゆいか",
@@ -172,6 +173,7 @@
     "name": "ヴェルサイユ",
     "short_name": "ヴェルサイユ",
     "area": "吉原",
+    "category": "ソープ",
     "data_file": "versailles.json",
     "search_placeholders": [
       "あや",
@@ -184,6 +186,7 @@
     "name": "ハールブルク",
     "short_name": "ハールブルク",
     "area": "吉原",
+    "category": "ソープ",
     "data_file": "harburg.json",
     "search_placeholders": [
       "桜井",
@@ -196,11 +199,25 @@
     "name": "ローテンブルク",
     "short_name": "ローテンブルク",
     "area": "吉原",
+    "category": "ソープ",
     "data_file": "rothenburg.json",
     "search_placeholders": [
       "白川",
       "森川",
       "響"
+    ]
+  },
+  {
+    "id": "noblesse",
+    "name": "Noblesse R～ノブレスアール～",
+    "short_name": "ノブレスアール",
+    "area": "北千住",
+    "category": "メンエス",
+    "data_file": "noblesse.json",
+    "search_placeholders": [
+      "桜井める",
+      "小川あやか",
+      "白石さゆり"
     ]
   }
 ]

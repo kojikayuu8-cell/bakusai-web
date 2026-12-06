@@ -33,6 +33,12 @@ def main() -> int:
     p.add_argument("--name", required=True, help="正式店名")
     p.add_argument("--short-name", default="", help="切替チップ用の短い名前")
     p.add_argument("--area", default="日暮里")
+    p.add_argument(
+        "--category",
+        default="デリヘル",
+        choices=["デリヘル", "ソープ", "メンエス"],
+        help="店舗カテゴリ（切替UIの分组）",
+    )
     p.add_argument("--fujoho-id", required=True)
     p.add_argument("--bakusai-url", required=True, help="爆サイ起点スレ URL")
     p.add_argument("--official", default="", help="公式サイト URL")
@@ -59,6 +65,7 @@ def main() -> int:
         "name": args.name,
         "short_name": args.short_name or args.name,
         "area": args.area,
+        "category": args.category,
         "official": args.official,
         "bakusai_start_url": args.bakusai_url,
         "search_placeholders": placeholders,

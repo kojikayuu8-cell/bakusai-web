@@ -95,6 +95,23 @@
     }
   }
 
+  const CATEGORY_ORDER = ["デリヘル", "ソープ", "メンエス"];
+
+  function groupShopsByCategory(shops) {
+    const buckets = new Map(CATEGORY_ORDER.map((c) => [c, []]));
+    const extras = [];
+    shops.forEach((s) => {
+      const cat = s.category || "デリヘル";
+      if (buckets.has(cat)) buckets.get(cat).push(s);
+      else extras.push(s);
+    });
+    const groups = CATEGORY_ORDER.filter((c) => buckets.get(c).length).map(
+      (c) => ({ category: c, shops: buckets.get(c) })
+    );
+    if (extras.length) groups.push({ category: "その他", shops: extras });
+    return groups;
+  }
+
   function renderShopSwitch(containerId) {
     const el = document.getElementById(containerId);
     if (!el) return Promise.resolve();
@@ -108,13 +125,22 @@
       el.setAttribute("aria-label", "店舗切替");
       // いまのページ種を保ったまま shop だけ差し替え（/staff/ でも staff.html）
       const file = currentPageFile();
-      el.innerHTML = shops
-        .map((s) => {
-          const href = pageUrl(file, s.id, location.hash || "");
-          const cls = s.id === active ? "shop-chip active" : "shop-chip";
-          return `<a class="${cls}" href="${href}">${escape(
-            s.short_name || s.name
-          )}</a>`;
+      el.innerHTML = groupShopsByCategory(shops)
+        .map((group) => {
+          const chips = group.shops
+            .map((s) => {
+              const href = pageUrl(file, s.id, location.hash || "");
+              const cls = s.id === active ? "shop-chip active" : "shop-chip";
+              return `<a class="${cls}" href="${href}">${escape(
+                s.short_name || s.name
+              )}</a>`;
+            })
+            .join("");
+          return `<div class="shop-cat" data-category="${escape(
+            group.category
+          )}"><span class="shop-cat-label">${escape(
+            group.category
+          )}</span><div class="shop-cat-chips">${chips}</div></div>`;
         })
         .join("");
     });

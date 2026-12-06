@@ -5,6 +5,7 @@
     "name": "私のブラジャーどこいった？",
     "short_name": "ブラジャー",
     "area": "日暮里",
+    "category": "デリヘル",
     "official": "https://www.mybra-dh.com/top.html",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=62918",
     "staff_url": "https://www.mybra-dh.com/staff.html",
@@ -26,6 +27,7 @@
     "name": "飾窓",
     "short_name": "飾り窓日暮里",
     "area": "日暮里",
+    "category": "デリヘル",
     "official": "https://fujoho.jp/index.php?p=shop_info&id=61970",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=61970",
     "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=61970",
@@ -47,6 +49,7 @@
     "name": "菖蒲（あやめ）",
     "short_name": "あやめ",
     "area": "日暮里",
+    "category": "デリヘル",
     "official": "http://ayame.click/",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=69566",
     "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=69566",
@@ -68,6 +71,7 @@
     "name": "推しの娘",
     "short_name": "推しの娘",
     "area": "日暮里",
+    "category": "デリヘル",
     "official": "https://www.oshinoko-dh.com/",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=66501",
     "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=66501",
@@ -89,6 +93,7 @@
     "name": "極嬢",
     "short_name": "極嬢",
     "area": "日暮里",
+    "category": "デリヘル",
     "official": "https://gokujo-nippori.com/",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=64232",
     "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=64232",
@@ -105,32 +110,12 @@
     ]
   },
   {
-    "id": "noblesse",
-    "fujoho_id": "",
-    "name": "Noblesse R～ノブレスアール～",
-    "short_name": "ノブレスアール",
-    "area": "北千住",
-    "official": "https://noblesse-esthe.com/",
-    "source_url": "https://www.salonowa.jp/shop/noblesse-r-7409",
-    "staff_url": "https://www.salonowa.jp/shop/noblesse-r-7409/therapists",
-    "weekly_url": "https://www.salonowa.jp/shop/noblesse-r-7409/schedule",
-    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=136/bid=6040/tid=13639134/ttgid=312/p=1/",
-    "cache_dir": "mire_work/cache_noblesse",
-    "data_dir": "noblesse",
-    "photo_prefix": "n",
-    "staff_photo_prefix": "ns",
-    "search_placeholders": [
-      "桜井める",
-      "小川あやか",
-      "白石さゆり"
-    ]
-  },
-  {
     "id": "dairyu",
     "fujoho_id": "60532",
     "name": "大龍",
     "short_name": "大龍",
     "area": "日暮里",
+    "category": "デリヘル",
     "official": "https://dairyu1.info/",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=60532",
     "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=60532",
@@ -152,6 +137,7 @@
     "name": "ラブハーレム",
     "short_name": "ラブハーレム",
     "area": "日暮里",
+    "category": "デリヘル",
     "official": "https://www.l-harem.com/",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=60147",
     "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=60147",
@@ -173,6 +159,7 @@
     "name": "鶯谷デリヘル倶楽部",
     "short_name": "デリクラ",
     "area": "鶯谷",
+    "category": "デリヘル",
     "official": "https://www.u-deliclub.com/",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=15339",
     "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=15339",
@@ -193,6 +180,7 @@
     "name": "上野人妻城",
     "short_name": "人妻城",
     "area": "上野",
+    "category": "デリヘル",
     "official": "https://www.hitodumajo.com/ueno/",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=1331",
     "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=1331",
@@ -213,6 +201,7 @@
     "name": "鶯谷人妻城",
     "short_name": "鶯谷人妻城",
     "area": "鶯谷",
+    "category": "デリヘル",
     "official": "https://www.hitodumajo.com/uguisudani/",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=3727",
     "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=3727",
@@ -232,6 +221,7 @@
     "name": "One More 奥様 鶯谷店",
     "short_name": "ワンモア奥様",
     "area": "鶯谷",
+    "category": "デリヘル",
     "official": "https://onemore-uguisudani.com/",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=66838",
     "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=66838",
@@ -254,10 +244,10 @@
   {
     "id": "pandora",
     "fujoho_id": "57699",
-    "osusumejou_id": "318",
     "name": "パンドラ（吉原）",
     "short_name": "パンドラ",
     "area": "吉原",
+    "category": "ソープ",
     "official": "https://www.y-pandora.jp/",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=57699",
     "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=57699",
@@ -271,15 +261,16 @@
       "浅倉",
       "宮沢",
       "有栖"
-    ]
+    ],
+    "osusumejou_id": "318"
   },
   {
     "id": "maria",
     "fujoho_id": "50993",
-    "osusumejou_id": "184",
     "name": "聖女（マリア）",
     "short_name": "聖女",
     "area": "吉原",
+    "category": "ソープ",
     "official": "https://www.y-maria.jp/",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=50993",
     "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=50993",
@@ -293,15 +284,16 @@
       "ゆいか",
       "なつ",
       "せれん"
-    ]
+    ],
+    "osusumejou_id": "184"
   },
   {
     "id": "versailles",
     "fujoho_id": "57791",
-    "osusumejou_id": "317",
     "name": "ヴェルサイユ",
     "short_name": "ヴェルサイユ",
     "area": "吉原",
+    "category": "ソープ",
     "official": "https://y-versailles.com/",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=57791",
     "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=57791",
@@ -315,7 +307,8 @@
       "あや",
       "てんか",
       "さら"
-    ]
+    ],
+    "osusumejou_id": "317"
   },
   {
     "id": "harburg",
@@ -323,6 +316,7 @@
     "name": "ハールブルク",
     "short_name": "ハールブルク",
     "area": "吉原",
+    "category": "ソープ",
     "official": "https://www.harburg.jp/",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=46364",
     "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=46364",
@@ -341,10 +335,10 @@
   {
     "id": "rothenburg",
     "fujoho_id": "19543",
-    "osusumejou_id": "118",
     "name": "ローテンブルク",
     "short_name": "ローテンブルク",
     "area": "吉原",
+    "category": "ソープ",
     "official": "https://www.rothen.jp/",
     "source_url": "https://fujoho.jp/index.php?p=shop_info&id=19543",
     "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=19543",
@@ -358,6 +352,29 @@
       "白川",
       "森川",
       "響"
+    ],
+    "osusumejou_id": "118"
+  },
+  {
+    "id": "noblesse",
+    "fujoho_id": "",
+    "name": "Noblesse R～ノブレスアール～",
+    "short_name": "ノブレスアール",
+    "area": "北千住",
+    "category": "メンエス",
+    "official": "https://noblesse-esthe.com/",
+    "source_url": "https://www.salonowa.jp/shop/noblesse-r-7409",
+    "staff_url": "https://www.salonowa.jp/shop/noblesse-r-7409/therapists",
+    "weekly_url": "https://www.salonowa.jp/shop/noblesse-r-7409/schedule",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=136/bid=6040/tid=13639134/ttgid=312/p=1/",
+    "cache_dir": "mire_work/cache_noblesse",
+    "data_dir": "noblesse",
+    "photo_prefix": "n",
+    "staff_photo_prefix": "ns",
+    "search_placeholders": [
+      "桜井める",
+      "小川あやか",
+      "白石さゆり"
     ]
   }
 ]

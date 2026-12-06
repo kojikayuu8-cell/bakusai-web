@@ -63,12 +63,25 @@ def normalize_shop(raw: dict) -> dict:
     if staff_photo_prefix is None:
         staff_photo_prefix = "s" if shop_id == "bra" else f"{photo_prefix}s"
 
-    return {
+    category = (raw.get("category") or "").strip()
+    if category not in {"デリヘル", "ソープ", "メンエス"}:
+        # 未指定時のざっくり推定（明示 category を優先）
+        area = (raw.get("area") or "").strip()
+        name = (raw.get("name") or shop_id).strip()
+        if "吉原" in area or "ソープ" in name:
+            category = "ソープ"
+        elif "メンエス" in name or "エステ" in name or shop_id == "noblesse":
+            category = "メンエス"
+        else:
+            category = "デリヘル"
+
+    out = {
         "id": shop_id,
         "fujoho_id": fujoho_id,
         "name": (raw.get("name") or shop_id).strip(),
         "short_name": (raw.get("short_name") or raw.get("name") or shop_id).strip(),
         "area": (raw.get("area") or "").strip(),
+        "category": category,
         "official": official,
         "source_url": source_url,
         "staff_url": staff,
@@ -84,6 +97,10 @@ def normalize_shop(raw: dict) -> dict:
         "weekly": weekly,
         "bakusai": bakusai,
     }
+    oj = str(raw.get("osusumejou_id") or "").strip()
+    if oj:
+        out["osusumejou_id"] = oj
+    return out
 
 
 def save_shops(shops: list[dict], path: Path | None = None) -> None:
@@ -98,6 +115,7 @@ def save_shops(shops: list[dict], path: Path | None = None) -> None:
             "name": n["name"],
             "short_name": n["short_name"],
             "area": n["area"],
+            "category": n["category"],
             "official": n["official"],
             "source_url": n["source_url"],
             "staff_url": n["staff_url"],
@@ -109,23 +127,38 @@ def save_shops(shops: list[dict], path: Path | None = None) -> None:
             "staff_photo_prefix": n["staff_photo_prefix"],
             "search_placeholders": n["search_placeholders"],
         }
+        if n.get("osusumejou_id"):
+            row["osusumejou_id"] = n["osusumejou_id"]
         out.append(row)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+CATEGORY_ORDER = ("デリヘル", "ソープ", "メンエス")
+
+
 def docs_shops_index(shops: list[dict] | None = None) -> list[dict]:
     rows = shops if shops is not None else load_shops()
+    ranked = sorted(
+        enumerate(rows),
+        key=lambda pair: (
+            CATEGORY_ORDER.index(pair[1]["category"])
+            if pair[1].get("category") in CATEGORY_ORDER
+            else 99,
+            pair[0],
+        ),
+    )
     return [
         {
             "id": s["id"],
             "name": s["name"],
             "short_name": s["short_name"],
             "area": s["area"],
+            "category": s.get("category") or "デリヘル",
             "data_file": f"{s['id']}.json",
             "search_placeholders": list(s.get("search_placeholders") or []),
         }
-        for s in rows
+        for _, s in ranked
     ]
 
 
