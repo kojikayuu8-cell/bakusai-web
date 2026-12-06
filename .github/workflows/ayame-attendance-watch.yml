@@ -7,9 +7,12 @@ on:
   workflow_dispatch:
     inputs:
       force_notify:
-        description: "差分がなくても通知する（疎通確認）"
-        type: boolean
-        default: false
+        description: "差分なしでも Slack 通知する（疎通確認）"
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
 
 permissions:
   contents: write
@@ -41,11 +44,14 @@ jobs:
           ATTENDANCE_WEBHOOK_URL: ${{ secrets.ATTENDANCE_WEBHOOK_URL }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          FORCE_NOTIFY: ${{ github.event_name == 'workflow_dispatch' && inputs.force_notify || 'no' }}
         run: |
           set -euo pipefail
+          echo "FORCE_NOTIFY=${FORCE_NOTIFY}"
           EXTRA=()
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_notify }}" = "true" ]; then
+          if [ "${FORCE_NOTIFY}" = "yes" ]; then
             EXTRA+=(--force-notify)
+            echo "force notify enabled"
           fi
           python3 watch_ayame_attendance.py --apply --notify "${EXTRA[@]}" | tee /tmp/watch-out.txt
           if grep -q '^saved attendance' /tmp/watch-out.txt; then
