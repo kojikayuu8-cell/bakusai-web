@@ -58,6 +58,7 @@
             <tr>
               <th scope="col">#</th>
               <th scope="col">キャスト</th>
+              <th scope="col"><button type="button" class="sort-btn" data-key="today_sort" data-dir="desc">当日出勤</button></th>
               <th scope="col"><button type="button" class="sort-btn" data-key="net_score" data-dir="desc">ネット</button></th>
               <th scope="col"><button type="button" class="sort-btn" data-key="pos" data-dir="desc">高評価</button></th>
               <th scope="col"><button type="button" class="sort-btn" data-key="neg" data-dir="desc">悪評</button></th>
@@ -96,14 +97,102 @@
       return [];
     }
 
+    function todayMd() {
+      const d = new Date();
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    function findSchedule(name) {
+      return ((state.data && state.data.schedule) || []).find((g) => g.name === name);
+    }
+
+    function findStaff(name) {
+      return ((state.data && state.data.staff) || []).find((g) => g.name === name);
+    }
+
+    function todayWeekRow(girl) {
+      if (!girl) return null;
+      const md = todayMd();
+      const week = girl.week || [];
+      return (
+        week.find((w) => {
+          const m = String(w.date || "").match(/(\d{1,2})\/(\d{1,2})/);
+          if (!m) return false;
+          return `${Number(m[1])}/${Number(m[2])}` === md;
+        }) || null
+      );
+    }
+
+    function bookingStatusKind(status) {
+      const s = String(status || "");
+      if (/満枠|満員御礼|満員/.test(s)) return "manwaku";
+      if (/受付終了/.test(s)) return "closed";
+      return "";
+    }
+
+    function todayInfoFor(name) {
+      const weekly = findSchedule(name);
+      const staff = findStaff(name);
+      const row = todayWeekRow(weekly);
+      let time = "";
+      let status = "";
+      if (row && row.time && row.time !== "—") {
+        time = row.time;
+        status = row.status || "";
+      } else {
+        const st = (staff && staff.schedule_today) || "";
+        if (st && /\d/.test(st) && !/休|未掲載|なし|休み/.test(st)) {
+          time = st.replace(/^本日\s*/, "");
+        }
+        if (!status) {
+          status =
+            (weekly && weekly.status_today) ||
+            (staff && staff.status_today) ||
+            "";
+        }
+      }
+      const kind = bookingStatusKind(status);
+      const working = !!(time && time !== "—");
+      return {
+        working,
+        time,
+        kind,
+        label: working ? `本日 ${time}` : "本日休み / 未掲載",
+        // 出勤中 > 満枠 > 受付終了 > 休み
+        sort: working ? (kind === "manwaku" ? 3 : kind === "closed" ? 2 : 4) : 0,
+      };
+    }
+
+    function todayCellHtml(info) {
+      if (!info.working) {
+        return `<span class="rank-today off">${escapeHtml(info.label)}</span>`;
+      }
+      const pill =
+        info.kind === "manwaku"
+          ? `<span class="status-pill manwaku">満枠</span>`
+          : info.kind === "closed"
+            ? `<span class="status-pill closed">受付終了</span>`
+            : "";
+      return `<span class="rank-today on${
+        info.kind ? ` is-${info.kind}` : ""
+      }">${escapeHtml(info.label)}${pill ? ` ${pill}` : ""}</span>`;
+    }
+
     function sortedRows() {
-      const rows = rankingRows(state.data);
+      const rows = rankingRows(state.data).map((row) => {
+        const today = todayInfoFor(row.name);
+        return { ...row, today, today_sort: today.sort };
+      });
       const key = state.sortKey;
       const dir = state.sortDir === "asc" ? 1 : -1;
       rows.sort((a, b) => {
         const av = Number(a[key] ?? 0);
         const bv = Number(b[key] ?? 0);
         if (av !== bv) return (av - bv) * dir;
+        if (key !== "today_sort") {
+          const ts = (b.today_sort || 0) - (a.today_sort || 0);
+          if (ts) return ts;
+        }
         return String(a.name || "").localeCompare(String(b.name || ""), "ja");
       });
       return rows;
@@ -122,6 +211,7 @@
         btn.dataset.dir = on ? state.sortDir : (btn.dataset.key === "neg" ? "desc" : "desc");
         const arrow = on ? (state.sortDir === "asc" ? " ↑" : " ↓") : "";
         const labels = {
+          today_sort: "当日出勤",
           net_score: "ネット",
           pos: "高評価",
           neg: "悪評",
@@ -133,13 +223,15 @@
 
     function renderTable() {
       const rows = sortedRows();
+      const workingCount = rows.filter((r) => r.today && r.today.working).length;
       $("rankLead").textContent = rows.length
-        ? `${rows.length} 名（並び: ${state.sortKey} / ${state.sortDir === "asc" ? "昇順" : "降順"}）`
+        ? `${rows.length} 名 · 本日出勤 ${workingCount} 名（並び: ${state.sortKey} / ${state.sortDir === "asc" ? "昇順" : "降順"}）`
         : "まだランキング用のコメントがありません。result_*.txt を増やして sync してください。";
       const body = $("rankBody");
       body.innerHTML = "";
       rows.forEach((row, i) => {
         const tr = document.createElement("tr");
+        if (row.today && row.today.working) tr.classList.add("is-working-today");
         const net = Number(row.net_score || 0);
         const netClass = net > 0 ? "pos" : net < 0 ? "neg" : "neu";
         const age = row.age ? `<span class="age">(${escapeHtml(row.age)})</span>` : "";
@@ -161,6 +253,7 @@
             </a>
             ${votes}
           </td>
+          <td class="rank-today-cell">${todayCellHtml(row.today || todayInfoFor(row.name))}</td>
           <td class="num net ${netClass}">${net > 0 ? "+" : ""}${net}</td>
           <td class="num">${row.pos ?? 0}</td>
           <td class="num">${row.neg ?? 0}</td>

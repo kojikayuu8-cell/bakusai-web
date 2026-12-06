@@ -1055,6 +1055,41 @@ mark.cast-hit {
   font-size: 0.75rem;
   color: rgba(26, 20, 16, 0.5);
 }
+.rank-today-cell {
+  min-width: 9.5rem;
+  font-size: 0.86rem;
+}
+.rank-today {
+  display: inline-block;
+  line-height: 1.45;
+}
+.rank-today.on {
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+.rank-today.off {
+  color: rgba(26, 20, 16, 0.42);
+}
+.rank-today .status-pill {
+  display: inline-block;
+  margin-left: 0.2rem;
+  padding: 0.06rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  vertical-align: 0.05em;
+}
+.rank-today .status-pill.manwaku {
+  color: #7a2e12;
+  background: #ffd2b8;
+}
+.rank-today .status-pill.closed {
+  color: rgba(26, 20, 16, 0.7);
+  background: rgba(26, 20, 16, 0.1);
+}
+.rank-table tbody tr.is-working-today {
+  background: rgba(15, 106, 98, 0.04);
+}
 .rank-table td.num {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
