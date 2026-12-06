@@ -4,63 +4,127 @@
     "name": "私のブラジャーどこいった？",
     "short_name": "ブラジャー",
     "area": "日暮里",
-    "official": "https://www.mybra-dh.com/top.html",
-    "data_file": "bra.json"
+    "data_file": "bra.json",
+    "search_placeholders": [
+      "ミレ",
+      "コヨリ",
+      "ぱふぃ"
+    ]
   },
   {
     "id": "kazarimado",
     "name": "飾窓",
     "short_name": "飾り窓日暮里",
     "area": "日暮里",
-    "official": "https://fujoho.jp/index.php?p=shop_info&id=61970",
-    "data_file": "kazarimado.json"
+    "data_file": "kazarimado.json",
+    "search_placeholders": [
+      "ハルジオン",
+      "サクラ",
+      "ザクロ"
+    ]
   },
   {
     "id": "ayame",
     "name": "菖蒲（あやめ）",
     "short_name": "あやめ",
     "area": "日暮里",
-    "official": "http://ayame.click/",
-    "data_file": "ayame.json"
+    "data_file": "ayame.json",
+    "search_placeholders": [
+      "キヨシ",
+      "さくらば",
+      "ここみ"
+    ]
   },
   {
     "id": "oshinoko",
     "name": "推しの娘",
     "short_name": "推しの娘",
     "area": "日暮里",
-    "official": "https://www.oshinoko-dh.com/",
-    "data_file": "oshinoko.json"
+    "data_file": "oshinoko.json",
+    "search_placeholders": [
+      "たお",
+      "ユウ",
+      "のあ"
+    ]
   },
   {
     "id": "gokujo",
     "name": "極嬢",
     "short_name": "極嬢",
     "area": "日暮里",
-    "official": "https://gokujo-nippori.com/",
-    "data_file": "gokujo.json"
+    "data_file": "gokujo.json",
+    "search_placeholders": [
+      "あずさ",
+      "りん",
+      "なな"
+    ]
   },
   {
     "id": "noblesse",
     "name": "Noblesse R～ノブレスアール～",
     "short_name": "ノブレスアール",
     "area": "北千住",
-    "official": "https://noblesse-esthe.com/",
-    "data_file": "noblesse.json"
+    "data_file": "noblesse.json",
+    "search_placeholders": [
+      "桜井める",
+      "小川あやか",
+      "白石さゆり"
+    ]
   },
   {
     "id": "dairyu",
     "name": "大龍",
     "short_name": "大龍",
     "area": "日暮里",
-    "official": "https://dairyu1.info/",
-    "data_file": "dairyu.json"
+    "data_file": "dairyu.json",
+    "search_placeholders": [
+      "ゆな",
+      "みなこ",
+      "いおり"
+    ]
   },
   {
     "id": "loveharem",
     "name": "ラブハーレム",
     "short_name": "ラブハーレム",
     "area": "日暮里",
-    "official": "https://www.l-harem.com/",
-    "data_file": "loveharem.json"
+    "data_file": "loveharem.json",
+    "search_placeholders": [
+      "りん",
+      "ふあ",
+      "いちか"
+    ]
+  },
+  {
+    "id": "deliclub",
+    "name": "鶯谷デリヘル倶楽部",
+    "short_name": "デリクラ",
+    "area": "鶯谷",
+    "data_file": "deliclub.json",
+    "search_placeholders": [
+      "おとは",
+      "みら"
+    ]
+  },
+  {
+    "id": "uenojou",
+    "name": "上野人妻城",
+    "short_name": "人妻城",
+    "area": "上野",
+    "data_file": "uenojou.json",
+    "search_placeholders": [
+      "美都穂",
+      "みずほ"
+    ]
+  },
+  {
+    "id": "uguisujou",
+    "name": "鶯谷人妻城",
+    "short_name": "鶯谷人妻城",
+    "area": "鶯谷",
+    "data_file": "uguisujou.json",
+    "search_placeholders": [
+      "仲間"
+    ]
   }
 ]

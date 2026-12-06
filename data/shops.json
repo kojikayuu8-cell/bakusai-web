@@ -166,5 +166,64 @@
       "ふあ",
       "いちか"
     ]
+  },
+  {
+    "id": "deliclub",
+    "fujoho_id": "15339",
+    "name": "鶯谷デリヘル倶楽部",
+    "short_name": "デリクラ",
+    "area": "鶯谷",
+    "official": "https://www.u-deliclub.com/",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=15339",
+    "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=15339",
+    "weekly_url": "https://fujoho.jp/index.php?p=shop_info_weekly&id=15339&h=ON",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5919/tid=13518275/p=1/",
+    "cache_dir": "mire_work/cache_deliclub",
+    "data_dir": "deliclub",
+    "photo_prefix": "dc",
+    "staff_photo_prefix": "dcs",
+    "search_placeholders": [
+      "おとは",
+      "みら"
+    ]
+  },
+  {
+    "id": "uenojou",
+    "fujoho_id": "1331",
+    "name": "上野人妻城",
+    "short_name": "人妻城",
+    "area": "上野",
+    "official": "https://www.hitodumajo.com/ueno/",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=1331",
+    "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=1331",
+    "weekly_url": "https://fujoho.jp/index.php?p=shop_info_weekly&id=1331&h=ON",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5919/tid=13187921/p=1/",
+    "cache_dir": "mire_work/cache_uenojou",
+    "data_dir": "uenojou",
+    "photo_prefix": "uj",
+    "staff_photo_prefix": "ujs",
+    "search_placeholders": [
+      "美都穂",
+      "みずほ"
+    ]
+  },
+  {
+    "id": "uguisujou",
+    "fujoho_id": "3727",
+    "name": "鶯谷人妻城",
+    "short_name": "鶯谷人妻城",
+    "area": "鶯谷",
+    "official": "https://www.hitodumajo.com/uguisudani/",
+    "source_url": "https://fujoho.jp/index.php?p=shop_info&id=3727",
+    "staff_url": "https://fujoho.jp/index.php?p=shop_girl_list&id=3727",
+    "weekly_url": "https://fujoho.jp/index.php?p=shop_info_weekly&id=3727&h=ON",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=103/bid=5919/tid=13649952/p=1/",
+    "cache_dir": "mire_work/cache_uguisujou",
+    "data_dir": "uguisujou",
+    "photo_prefix": "ugj",
+    "staff_photo_prefix": "ugjs",
+    "search_placeholders": [
+      "仲間"
+    ]
   }
 ]
