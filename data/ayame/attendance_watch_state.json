@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-06T06:30:17Z",
+  "updated_at": "2026-12-06T07:30:18Z",
   "snapshot": {
     "shop_id": "ayame",
     "date_label": "",
     "count": 10,
-    "fingerprint": "195c1f04d9c8053f",
+    "fingerprint": "f47f118995907636",
     "girls": [
       {
         "name": "えみはら",
@@ -19,7 +19,7 @@
       {
         "name": "すみか",
         "working": "10:00～翌0:30",
-        "status": "すぐヒメ"
+        "status": "待機中"
       },
       {
         "name": "みお",
@@ -57,49 +57,23 @@
         "status": "すぐヒメ"
       }
     ],
-    "fetched_at": "2026-12-06T06:30:17Z"
+    "fetched_at": "2026-12-06T07:30:18Z"
   },
   "last_diff": {
     "added": [],
     "removed": [],
     "updated": [
       {
-        "name": "みお",
+        "name": "すみか",
         "from": {
-          "name": "みお",
+          "name": "すみか",
           "working": "10:00～翌0:30",
           "status": "すぐヒメ"
         },
         "to": {
-          "name": "みお",
+          "name": "すみか",
           "working": "10:00～翌0:30",
           "status": "待機中"
-        }
-      },
-      {
-        "name": "ももか",
-        "from": {
-          "name": "ももか",
-          "working": "10:00～翌0:30",
-          "status": "すぐヒメ"
-        },
-        "to": {
-          "name": "ももか",
-          "working": "10:00～翌0:30",
-          "status": "待機中"
-        }
-      },
-      {
-        "name": "りんね",
-        "from": {
-          "name": "りんね",
-          "working": "11:00～翌0:30",
-          "status": "待機中"
-        },
-        "to": {
-          "name": "りんね",
-          "working": "11:00～翌0:30",
-          "status": "すぐヒメ"
         }
       }
     ]
