@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>パンドラ 会員写真 8人比較</title>
+  <style>
+    :root {
+      --bg: #14110f;
+      --panel: #1c1815;
+      --line: #3a322c;
+      --text: #f3ebe3;
+      --muted: #b5a79a;
+      --accent: #c4a484;
+      --nn: #7d9b78;
+      --off: #8a6a63;
+      --ideal: #d4b48a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+      background: radial-gradient(1200px 600px at 20% -10%, #2a221c, var(--bg));
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 28px 20px 12px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-weight: 600;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      letter-spacing: 0.04em;
+    }
+    .sub { color: var(--muted); font-size: 0.95rem; max-width: 42rem; }
+    .login {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+    }
+    .login a { color: var(--accent); }
+    .toolbar {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8px 20px 18px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button.filter {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      padding: 8px 12px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button.filter.active {
+      border-color: var(--accent);
+      color: var(--ideal);
+    }
+    .grid {
+      max-width: 1200px;
+      margin: 0 auto 48px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    article.card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    article.card.ideal { border-color: var(--ideal); }
+    .photos {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 2px;
+      background: #000;
+      min-height: 280px;
+    }
+    .photos a {
+      display: block;
+      overflow: hidden;
+      background: #0a0908;
+    }
+    .photos a.main { grid-row: 1 / span 2; }
+    .photos img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      min-height: 140px;
+      transition: transform 0.35s ease;
+    }
+    .photos a:hover img { transform: scale(1.03); }
+    .body { padding: 14px 14px 16px; }
+    .name-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .name { font-size: 1.25rem; margin: 0; letter-spacing: 0.06em; }
+    .badge {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      padding: 3px 7px;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+    .badge.nn { color: var(--nn); border-color: var(--nn); }
+    .badge.off { color: var(--off); border-color: var(--off); }
+    .badge.ideal-tag { color: var(--ideal); border-color: var(--ideal); }
+    .meta { color: var(--muted); font-size: 0.88rem; margin: 0 0 8px; font-family: ui-sans-serif, system-ui, sans-serif; }
+    .note { margin: 0; font-size: 0.92rem; color: #e8ddd2; }
+    .links {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.82rem;
+    }
+    .links a { color: var(--accent); }
+    footer {
+      max-width: 1200px;
+      margin: 0 auto 40px;
+      padding: 0 20px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>パンドラ 会員写真 8人比較</h1>
+    <p class="sub">会員ページ写真（/member/）で並べた比較。理想軸は浅倉。NNは会員名簿の★を反映。</p>
+    <div class="login">
+      会員ログイン:
+      <a href="https://www.y-pandora.jp/pc/" target="_blank" rel="noopener">y-pandora.jp</a>
+      ／ ID <b>3874</b> ／ PASS <b>6969</b>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button class="filter active" data-filter="all" type="button">全員</button>
+    <button class="filter" data-filter="nn" type="button">NN★のみ</button>
+    <button class="filter" data-filter="ideal" type="button">浅倉理想軸</button>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    写真出典: パンドラ公式会員ページ（公開パス /companion/*/member/）。在籍・★は変動するため予約前に会員名簿で再確認してください。
+  </footer>
+
+  <script>
+    const CASTS = [
+      {
+        id: "asakura",
+        name: "浅倉",
+        size: "T158 / 93(H)-57-88",
+        nn: true,
+        ideal: true,
+        age: "推定30代前半〜",
+        sense: "感度高〜最高",
+        note: "理想軸。愛人密着・抱きつき。姫予約ほぼ必須。",
+        tags: ["ideal", "nn"]
+      },
+      {
+        id: "miyazawa",
+        name: "宮沢",
+        size: "T160 / 88(F)-56-89",
+        nn: true,
+        age: "大人寄り",
+        sense: "中〜",
+        note: "お気に入り。明るき妖艶→痴女スイッチ。",
+        tags: ["nn"]
+      },
+      {
+        id: "matsushima",
+        name: "松嶋",
+        size: "T171 / 87(D)-58-89",
+        nn: true,
+        age: "20代前半寄り",
+        sense: "中（目安60%）",
+        note: "クールに見えて気さく。技・マット強め。",
+        tags: ["nn"]
+      },
+      {
+        id: "kamiya",
+        name: "神谷",
+        size: "T174 / 86(E)-57-88",
+        nn: true,
+        age: "20代後半寄り",
+        sense: "中（技・段取り寄り）",
+        note: "黒髪ロング・モデル体型。NN実績多め。",
+        tags: ["nn"]
+      },
+      {
+        id: "arisu",
+        name: "有栖",
+        size: "T156 / 82(C)-55-85",
+        nn: true,
+        age: "20代前半〜中盤",
+        sense: "中〜高",
+        note: "黒髪・癒し・人懐っこい。胸は控えめ。",
+        tags: ["nn"]
+      },
+      {
+        id: "hoshino",
+        name: "星野",
+        size: "T164 / 92(H)-58-87",
+        nn: true,
+        age: "お姉さん寄り",
+        sense: "中〜高",
+        note: "癒し＋会話。髪はショート。",
+        tags: ["nn"]
+      },
+      {
+        id: "momose",
+        name: "百瀬",
+        size: "T160 / 88(E)-57-83",
+        nn: false,
+        age: "大人寄り",
+        sense: "中",
+        note: "黒髪ロング癒しどストライク。会員★なし。",
+        tags: []
+      },
+      {
+        id: "himeno",
+        name: "姫野",
+        size: "T157 / 89(G)-57-88",
+        nn: false,
+        age: "お姉さん寄り",
+        sense: "高めの声あり",
+        note: "打ち解け・人気枠。会員★なし。",
+        tags: []
+      }
+    ];
+
+    const grid = document.getElementById("grid");
+
+    function photo(id, n) {
+      return `https://www.y-pandora.jp/companion/${id}/member/photo${n}.jpg`;
+    }
+
+    function card(c) {
+      const el = document.createElement("article");
+      el.className = "card" + (c.ideal ? " ideal" : "");
+      el.dataset.tags = (c.ideal ? "ideal " : "") + (c.nn ? "nn" : "off");
+      el.innerHTML = `
+        <div class="photos">
+          <a class="main" href="${photo(c.id, 1)}" target="_blank" rel="noopener">
+            <img src="${photo(c.id, 1)}" alt="${c.name} 会員写真1" loading="lazy" />
+          </a>
+          <a href="${photo(c.id, 2)}" target="_blank" rel="noopener">
+            <img src="${photo(c.id, 2)}" alt="${c.name} 会員写真2" loading="lazy" />
+          </a>
+          <a href="${photo(c.id, 3)}" target="_blank" rel="noopener">
+            <img src="${photo(c.id, 3)}" alt="${c.name} 会員写真3" loading="lazy" />
+          </a>
+        </div>
+        <div class="body">
+          <div class="name-row">
+            <h2 class="name">${c.name}</h2>
+            <div>
+              ${c.ideal ? '<span class="badge ideal-tag">理想</span> ' : ""}
+              <span class="badge ${c.nn ? "nn" : "off"}">${c.nn ? "NN★" : "★なし"}</span>
+            </div>
+          </div>
+          <p class="meta">${c.size}<br>${c.age} ／ 感度 ${c.sense}</p>
+          <p class="note">${c.note}</p>
+          <div class="links">
+            <a href="https://www.y-pandora.jp/pc/profile.php?id=${c.id}" target="_blank" rel="noopener">会員プロフ</a>
+            <a href="${photo(c.id, 4)}" target="_blank" rel="noopener">写真4</a>
+            <a href="${photo(c.id, 5)}" target="_blank" rel="noopener">写真5</a>
+          </div>
+        </div>`;
+      return el;
+    }
+
+    function render(filter) {
+      grid.innerHTML = "";
+      CASTS.filter((c) => {
+        if (filter === "all") return true;
+        if (filter === "nn") return c.nn;
+        if (filter === "ideal") return c.ideal || c.id === "miyazawa" || c.id === "matsushima" || c.id === "kamiya" || c.id === "arisu";
+        return true;
+      }).forEach((c) => grid.appendChild(card(c)));
+    }
+
+    document.querySelectorAll("button.filter").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("button.filter").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        render(btn.dataset.filter);
+      });
+    });
+
+    render("all");
+  </script>
+</body>
+</html>
