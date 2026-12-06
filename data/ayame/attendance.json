@@ -2,7 +2,7 @@
   "shop_id": "ayame",
   "source_url": "https://fujoho.jp/index.php?p=shop_info&id=69566",
   "shop": "菖蒲（あやめ）",
-  "fetched_at": "2026-12-06T14:31:19Z",
+  "fetched_at": "2026-12-06T15:22:52Z",
   "date_label": "",
   "since_year": 2024,
   "count": 10,
@@ -33,7 +33,7 @@
       "age": 19,
       "copy": "♡笑顔も色気も両方持ってる愛され系♡",
       "working": "10:00～翌0:30",
-      "status": "待機中",
+      "status": "",
       "keywords": [
         "みお",
         "ミオ"
@@ -65,26 +65,10 @@
       "age": 19,
       "copy": "♡甘い顔立ちに思わず夢中♡",
       "working": "11:00～翌0:30",
-      "status": "待機中",
+      "status": "",
       "keywords": [
         "りんね",
         "リンネ"
-      ],
-      "comment_count": 0,
-      "comments": []
-    },
-    {
-      "name": "キヨシ",
-      "photo_url": "https://img.fujoho.jp/public/img_girl/girl_6b101d5ea11900.02078219_240x320.jpg",
-      "girl_url": "https://fujoho.jp/index.php?p=girl&id=5798936",
-      "girl_id": "5798936",
-      "age": 18,
-      "copy": "低身長細身可愛子です",
-      "working": "11:00～翌0:30",
-      "status": "待機中",
-      "keywords": [
-        "キヨシ",
-        "きよし"
       ],
       "comment_count": 0,
       "comments": []
@@ -101,6 +85,22 @@
       "keywords": [
         "リリア",
         "りりあ"
+      ],
+      "comment_count": 0,
+      "comments": []
+    },
+    {
+      "name": "キヨシ",
+      "photo_url": "https://img.fujoho.jp/public/img_girl/girl_6b101d5ea11900.02078219_240x320.jpg",
+      "girl_url": "https://fujoho.jp/index.php?p=girl&id=5798936",
+      "girl_id": "5798936",
+      "age": 18,
+      "copy": "低身長細身可愛子です",
+      "working": "11:00～翌0:30",
+      "status": "満員御礼",
+      "keywords": [
+        "キヨシ",
+        "きよし"
       ],
       "comment_count": 0,
       "comments": []
