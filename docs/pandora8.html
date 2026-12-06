@@ -139,6 +139,74 @@
       font-size: 0.82rem;
     }
     .links a { color: var(--accent); }
+    .attend-board {
+      max-width: 1200px;
+      margin: 0 auto 8px;
+      padding: 0 20px 12px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    .attend-board h2 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      font-family: inherit;
+    }
+    .attend-list {
+      display: grid;
+      gap: 6px;
+    }
+    .attend-row {
+      display: grid;
+      grid-template-columns: 4.5rem 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      font-size: 0.84rem;
+    }
+    .attend-row .who { color: var(--text); }
+    .attend-row .when { color: var(--muted); }
+    .attend-row .when b { color: #e8ddd2; font-weight: 600; }
+    .sched {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    .sched .day {
+      border: 1px solid var(--line);
+      padding: 5px 3px;
+      text-align: center;
+      min-height: 52px;
+      background: #161310;
+    }
+    .sched .day.on {
+      border-color: #6e5a48;
+      background: #241e19;
+    }
+    .sched .d {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .sched .t {
+      display: block;
+      font-size: 0.68rem;
+      line-height: 1.25;
+      color: #e8ddd2;
+    }
+    .sched .day.off .t { color: #6a5f56; }
+    .next {
+      margin: 8px 0 0;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.84rem;
+      color: var(--ideal);
+    }
     footer {
       max-width: 1200px;
       margin: 0 auto 40px;
@@ -152,13 +220,18 @@
 <body>
   <header>
     <h1>パンドラ 会員写真比較</h1>
-    <p class="sub">注目は浅倉・宮沢・松嶋・神谷・有栖の5人。会員写真（/member/）と★で比較。理想軸は浅倉、お気に入りは宮沢。</p>
+    <p class="sub">注目は浅倉・宮沢・松嶋・神谷・有栖の5人。会員写真・★・出勤（12/6–12/12）を並べて比較。</p>
     <div class="login">
       会員ログイン:
       <a href="https://www.y-pandora.jp/pc/" target="_blank" rel="noopener">y-pandora.jp</a>
       ／ ID <b>3874</b> ／ PASS <b>6969</b>
     </div>
   </header>
+
+  <section class="attend-board">
+    <h2>注目5人の直近出勤</h2>
+    <div class="attend-list" id="attendBoard"></div>
+  </section>
 
   <div class="toolbar">
     <button class="filter active" data-filter="focus" type="button">注目5人</button>
@@ -169,11 +242,13 @@
   <main class="grid" id="grid"></main>
 
   <footer>
-    写真出典: パンドラ公式会員ページ（公開パス /companion/*/member/）。在籍・★は変動するため予約前に会員名簿で再確認してください。
+    写真: パンドラ会員ページ。出勤: マンゾク出勤表（2026-12-06時点・12/6–12/12）。変動するため予約前に公式で再確認してください。
   </footer>
 
   <script>
     const FOCUS_IDS = ["asakura", "miyazawa", "matsushima", "kamiya", "arisu"];
+    const DAYS = ["12/6日", "12/7月", "12/8火", "12/9水", "12/10木", "12/11金", "12/12土"];
+    // Source: Manzoku schedule snapshot 2026-12-06 (Asia/Tokyo)
     const CASTS = [
       {
         id: "asakura",
@@ -184,7 +259,8 @@
         focus: true,
         age: "推定30代前半〜",
         sense: "感度高〜最高",
-        note: "理想軸。愛人密着・抱きつき。姫予約ほぼ必須。"
+        note: "理想軸。愛人密着・抱きつき。姫予約ほぼ必須。",
+        schedule: ["-", "-", "-", "-", "-", "-", "-"]
       },
       {
         id: "miyazawa",
@@ -195,7 +271,8 @@
         focus: true,
         age: "大人寄り",
         sense: "中〜",
-        note: "お気に入り。明るき妖艶→痴女スイッチ。"
+        note: "お気に入り。明るき妖艶→痴女スイッチ。",
+        schedule: ["-", "-", "13:00–21:00", "-", "-", "-", "13:00–21:00"]
       },
       {
         id: "matsushima",
@@ -205,7 +282,8 @@
         focus: true,
         age: "20代前半寄り",
         sense: "中（目安60%）",
-        note: "クールに見えて気さく。技・マット強め。"
+        note: "クールに見えて気さく。技・マット強め。",
+        schedule: ["-", "-", "-", "-", "-", "12:00–20:00", "-"]
       },
       {
         id: "kamiya",
@@ -215,7 +293,8 @@
         focus: true,
         age: "20代後半寄り",
         sense: "中（技・段取り寄り）",
-        note: "黒髪ロング・モデル体型。NN実績多め。"
+        note: "黒髪ロング・モデル体型。NN実績多め。",
+        schedule: ["-", "11:00–21:00", "11:00–21:00", "-", "-", "11:00–21:00", "10:00–19:00"]
       },
       {
         id: "arisu",
@@ -225,7 +304,8 @@
         focus: true,
         age: "20代前半〜中盤",
         sense: "中〜高",
-        note: "黒髪・癒し・人懐っこい。胸は控えめ。"
+        note: "黒髪・癒し・人懐っこい。胸は控えめ。",
+        schedule: ["-", "-", "10:00–16:00", "-", "-", "10:00–16:00", "10:00–16:00"]
       },
       {
         id: "hoshino",
@@ -234,7 +314,8 @@
         nn: true,
         age: "お姉さん寄り",
         sense: "中〜高",
-        note: "参考。癒し＋会話。髪はショート。"
+        note: "参考。癒し＋会話。髪はショート。",
+        schedule: ["11:00–19:00", "-", "-", "11:00–19:00", "-", "11:00–19:00", "-"]
       },
       {
         id: "momose",
@@ -243,7 +324,8 @@
         nn: false,
         age: "大人寄り",
         sense: "中",
-        note: "参考。黒髪ロング癒し。会員★なし。"
+        note: "参考。黒髪ロング癒し。会員★なし。",
+        schedule: ["-", "-", "-", "11:00–20:00", "-", "-", "-"]
       },
       {
         id: "himeno",
@@ -252,14 +334,33 @@
         nn: false,
         age: "お姉さん寄り",
         sense: "高めの声あり",
-        note: "参考。打ち解け・人気枠。会員★なし。"
+        note: "参考。打ち解け・人気枠。会員★なし。",
+        schedule: ["09:00–19:00", "-", "09:00–17:00", "-", "-", "09:00–19:00", "09:00–19:00"]
       }
     ];
 
     const grid = document.getElementById("grid");
+    const attendBoard = document.getElementById("attendBoard");
 
     function photo(id, n) {
       return `https://www.y-pandora.jp/companion/${id}/member/photo${n}.jpg`;
+    }
+
+    function isOff(slot) {
+      return !slot || slot === "-";
+    }
+
+    function nextShifts(c) {
+      return c.schedule
+        .map((t, i) => (!isOff(t) ? `${DAYS[i]} ${t}` : null))
+        .filter(Boolean);
+    }
+
+    function scheduleHtml(c) {
+      return `<div class="sched">${c.schedule.map((t, i) => {
+        const on = !isOff(t);
+        return `<div class="day ${on ? "on" : "off"}"><span class="d">${DAYS[i]}</span><span class="t">${on ? t.replace("-", "–") : "休み"}</span></div>`;
+      }).join("")}</div>`;
     }
 
     function card(c) {
@@ -273,6 +374,10 @@
         c.fav ? '<span class="badge fav-tag">お気に入り</span>' : "",
         `<span class="badge ${c.nn ? "nn" : "off"}">${c.nn ? "NN★" : "★なし"}</span>`
       ].filter(Boolean).join(" ");
+      const next = nextShifts(c);
+      const nextText = next.length
+        ? `次の出勤: ${next.slice(0, 3).join(" ／ ")}`
+        : "次の出勤: 今週の掲載なし";
       el.innerHTML = `
         <div class="photos">
           <a class="main" href="${photo(c.id, 1)}" target="_blank" rel="noopener">
@@ -292,13 +397,29 @@
           </div>
           <p class="meta">${c.size}<br>${c.age} ／ 感度 ${c.sense}</p>
           <p class="note">${c.note}</p>
+          <p class="next">${nextText}</p>
+          ${scheduleHtml(c)}
           <div class="links">
             <a href="https://www.y-pandora.jp/pc/profile.php?id=${c.id}" target="_blank" rel="noopener">会員プロフ</a>
+            <a href="https://www.manzoku.or.jp/tokyo/shop/45231/schedule/" target="_blank" rel="noopener">出勤表</a>
             <a href="${photo(c.id, 4)}" target="_blank" rel="noopener">写真4</a>
             <a href="${photo(c.id, 5)}" target="_blank" rel="noopener">写真5</a>
           </div>
         </div>`;
       return el;
+    }
+
+    function renderAttendBoard() {
+      attendBoard.innerHTML = "";
+      CASTS.filter((c) => FOCUS_IDS.includes(c.id)).forEach((c) => {
+        const next = nextShifts(c);
+        const row = document.createElement("div");
+        row.className = "attend-row";
+        row.innerHTML = `<div class="who">${c.name}</div><div class="when">${
+          next.length ? next.map((x) => `<b>${x}</b>`).join(" ／ ") : "今週の掲載なし"
+        }</div>`;
+        attendBoard.appendChild(row);
+      });
     }
 
     function render(filter) {
@@ -319,6 +440,7 @@
       });
     });
 
+    renderAttendBoard();
     render("focus");
   </script>
 </body>
