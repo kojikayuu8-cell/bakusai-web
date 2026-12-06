@@ -133,21 +133,34 @@ def download_photo(url: str, dest: Path, referer: str = WEEKLY_URL) -> bool:
         return False
 
 
-def existing_local_photo_by_name(name: str) -> str:
-    """Reuse an already-downloaded photo whose filename contains the cast name."""
+def existing_local_photo_by_name(name: str, prefix: str = "") -> str:
+    """Reuse a same-shop local photo whose filename contains the cast name.
+
+    Filenames look like ``02_みれ``, ``s03_ももえ``, ``k25_ザクロ``.
+    Matching is scoped by ``prefix`` so shops that share a cast name
+    (e.g. あやめ / 飾り窓の「ザクロ」) do not reuse each other's photos.
+    """
     if not PHOTOS_DIR.is_dir():
         return ""
     cleaned = re.sub(r"[^\w\u3040-\u30ff\u4e00-\u9fff\-]+", "_", name, flags=re.UNICODE)
     cleaned = cleaned.strip("_")
     if not cleaned:
         return ""
+    head_re = (
+        re.compile(rf"^{re.escape(prefix)}\d+$")
+        if prefix
+        else re.compile(r"^\d+$")
+    )
     for path in sorted(PHOTOS_DIR.iterdir()):
         if not path.is_file():
             continue
         stem = path.stem
-        # filenames look like 02_みれ or s03_ももえ
-        if stem.endswith(f"_{cleaned}") or f"_{cleaned}." in path.name:
-            return f"assets/photos/{path.name}"
+        if not (stem.endswith(f"_{cleaned}") or f"_{cleaned}." in path.name):
+            continue
+        head = stem.rsplit("_", 1)[0]
+        if not head_re.fullmatch(head):
+            continue
+        return f"assets/photos/{path.name}"
     return ""
 
 
@@ -162,21 +175,37 @@ def localize_photos(
     for i, girl in enumerate(girls, start=1):
         g = dict(girl)
         remote = g.get("photo") or ""
-        # Already a local relative path from a previous sync
+        # Already a local relative path from a previous sync — keep only if the
+        # filename belongs to this shop prefix (同名キャストの店舗横断再利用を防ぐ).
         if remote and not remote.startswith("http"):
             local_path = ROOT / "docs" / remote
-            if local_path.is_file():
+            fname = Path(remote).name
+            head = Path(fname).stem.rsplit("_", 1)[0] if "_" in Path(fname).stem else ""
+            head_ok = (
+                bool(re.fullmatch(rf"{re.escape(prefix)}\d+", head))
+                if prefix
+                else bool(re.fullmatch(r"\d+", head))
+            )
+            if local_path.is_file() and head_ok:
                 out.append(g)
                 continue
-        reused = existing_local_photo_by_name(g.get("name") or "")
+            # Wrong-shop path: drop it so we download/reuse under this prefix.
+            g["photo"] = ""
+            remote = ""
+        reused = existing_local_photo_by_name(g.get("name") or "", prefix=prefix)
         if reused:
             g["photo"] = reused
             out.append(g)
             continue
-        fname = safe_filename(i, g.get("name") or "cast", remote, prefix=prefix)
+        source_url = remote if remote.startswith("http") else (girl.get("photo") or "")
+        if not source_url.startswith("http"):
+            source_url = ""
+        fname = safe_filename(i, g.get("name") or "cast", source_url, prefix=prefix)
         dest = PHOTOS_DIR / fname
         rel = f"assets/photos/{fname}"
-        if remote.startswith("http") and download_photo(remote, dest, referer=referer):
+        if source_url.startswith("http") and download_photo(
+            source_url, dest, referer=referer
+        ):
             g["photo"] = rel
         elif dest.is_file():
             g["photo"] = rel
