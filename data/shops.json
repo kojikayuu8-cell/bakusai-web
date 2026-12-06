@@ -103,5 +103,26 @@
       "りん",
       "なな"
     ]
+  },
+  {
+    "id": "noblesse",
+    "fujoho_id": "",
+    "name": "Noblesse R～ノブレスアール～",
+    "short_name": "ノブレスアール",
+    "area": "北千住",
+    "official": "https://noblesse-esthe.com/",
+    "source_url": "https://www.salonowa.jp/shop/noblesse-r-7409",
+    "staff_url": "https://www.salonowa.jp/shop/noblesse-r-7409/therapists",
+    "weekly_url": "https://www.salonowa.jp/shop/noblesse-r-7409/schedule",
+    "bakusai_start_url": "https://bakusai.com/thr_res/acode=3/ctgid=136/bid=6040/tid=13639134/ttgid=312/p=1/",
+    "cache_dir": "mire_work/cache_noblesse",
+    "data_dir": "noblesse",
+    "photo_prefix": "n",
+    "staff_photo_prefix": "ns",
+    "search_placeholders": [
+      "桜井める",
+      "小川あやか",
+      "白石さゆり"
+    ]
   }
 ]
