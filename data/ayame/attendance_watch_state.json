@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-06T03:30:10Z",
+  "updated_at": "2026-12-06T03:52:16Z",
   "snapshot": {
     "shop_id": "ayame",
     "date_label": "",
     "count": 11,
-    "fingerprint": "01c610aba9b91bf8",
+    "fingerprint": "522792662238a32a",
     "girls": [
       {
         "name": "えみはら",
@@ -14,12 +14,12 @@
       {
         "name": "ことね",
         "working": "12:00～17:00",
-        "status": ""
+        "status": "すぐヒメ"
       },
       {
         "name": "すみか",
         "working": "10:00～翌0:30",
-        "status": ""
+        "status": "待機中"
       },
       {
         "name": "まつり",
@@ -29,49 +29,43 @@
       {
         "name": "みお",
         "working": "10:00～翌0:30",
-        "status": ""
+        "status": "待機中"
       },
       {
         "name": "ももか",
         "working": "10:00～翌0:30",
-        "status": ""
+        "status": "待機中"
       },
       {
         "name": "りんね",
         "working": "11:00～翌0:30",
-        "status": ""
+        "status": "すぐヒメ"
       },
       {
         "name": "アメミヤ",
         "working": "9:00～23:30",
-        "status": ""
+        "status": "すぐヒメ"
       },
       {
         "name": "イロハ",
         "working": "21:00～23:00",
-        "status": ""
+        "status": "すぐヒメ"
       },
       {
         "name": "キヨシ",
         "working": "11:00～翌0:30",
-        "status": ""
+        "status": "すぐヒメ"
       },
       {
         "name": "リリア",
         "working": "12:30～翌0:30",
-        "status": ""
+        "status": "すぐヒメ"
       }
     ],
-    "fetched_at": "2026-12-06T03:30:10Z"
+    "fetched_at": "2026-12-06T03:52:16Z"
   },
   "last_diff": {
-    "added": [
-      {
-        "name": "リリア",
-        "working": "12:30～翌0:30",
-        "status": ""
-      }
-    ],
+    "added": [],
     "removed": [],
     "updated": [
       {
@@ -79,12 +73,116 @@
         "from": {
           "name": "ことね",
           "working": "12:00～17:00",
-          "status": "すぐヒメ"
+          "status": ""
         },
         "to": {
           "name": "ことね",
           "working": "12:00～17:00",
+          "status": "すぐヒメ"
+        }
+      },
+      {
+        "name": "すみか",
+        "from": {
+          "name": "すみか",
+          "working": "10:00～翌0:30",
           "status": ""
+        },
+        "to": {
+          "name": "すみか",
+          "working": "10:00～翌0:30",
+          "status": "待機中"
+        }
+      },
+      {
+        "name": "みお",
+        "from": {
+          "name": "みお",
+          "working": "10:00～翌0:30",
+          "status": ""
+        },
+        "to": {
+          "name": "みお",
+          "working": "10:00～翌0:30",
+          "status": "待機中"
+        }
+      },
+      {
+        "name": "ももか",
+        "from": {
+          "name": "ももか",
+          "working": "10:00～翌0:30",
+          "status": ""
+        },
+        "to": {
+          "name": "ももか",
+          "working": "10:00～翌0:30",
+          "status": "待機中"
+        }
+      },
+      {
+        "name": "りんね",
+        "from": {
+          "name": "りんね",
+          "working": "11:00～翌0:30",
+          "status": ""
+        },
+        "to": {
+          "name": "りんね",
+          "working": "11:00～翌0:30",
+          "status": "すぐヒメ"
+        }
+      },
+      {
+        "name": "アメミヤ",
+        "from": {
+          "name": "アメミヤ",
+          "working": "9:00～23:30",
+          "status": ""
+        },
+        "to": {
+          "name": "アメミヤ",
+          "working": "9:00～23:30",
+          "status": "すぐヒメ"
+        }
+      },
+      {
+        "name": "イロハ",
+        "from": {
+          "name": "イロハ",
+          "working": "21:00～23:00",
+          "status": ""
+        },
+        "to": {
+          "name": "イロハ",
+          "working": "21:00～23:00",
+          "status": "すぐヒメ"
+        }
+      },
+      {
+        "name": "キヨシ",
+        "from": {
+          "name": "キヨシ",
+          "working": "11:00～翌0:30",
+          "status": ""
+        },
+        "to": {
+          "name": "キヨシ",
+          "working": "11:00～翌0:30",
+          "status": "すぐヒメ"
+        }
+      },
+      {
+        "name": "リリア",
+        "from": {
+          "name": "リリア",
+          "working": "12:30～翌0:30",
+          "status": ""
+        },
+        "to": {
+          "name": "リリア",
+          "working": "12:30～翌0:30",
+          "status": "すぐヒメ"
         }
       }
     ]
@@ -93,6 +191,6 @@
     "added": [],
     "removed": [],
     "updated": [],
-    "watch_count": 0
+    "watch_count": 7
   }
 }
