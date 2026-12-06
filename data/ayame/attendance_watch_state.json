@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-06T05:31:59Z",
+  "updated_at": "2026-12-06T05:57:21Z",
   "snapshot": {
     "shop_id": "ayame",
     "date_label": "",
     "count": 10,
-    "fingerprint": "36eac4ad20b5f865",
+    "fingerprint": "8e7f7ad9e83a7a75",
     "girls": [
       {
         "name": "えみはら",
@@ -19,45 +19,45 @@
       {
         "name": "すみか",
         "working": "10:00～翌0:30",
-        "status": ""
+        "status": "すぐヒメ"
       },
       {
         "name": "みお",
         "working": "10:00～翌0:30",
-        "status": ""
+        "status": "すぐヒメ"
       },
       {
         "name": "ももか",
         "working": "10:00～翌0:30",
-        "status": ""
+        "status": "すぐヒメ"
       },
       {
         "name": "りんね",
         "working": "11:00～翌0:30",
-        "status": ""
+        "status": "すぐヒメ"
       },
       {
         "name": "アメミヤ",
         "working": "9:00～23:30",
-        "status": ""
+        "status": "すぐヒメ"
       },
       {
         "name": "イロハ",
         "working": "21:00～23:00",
-        "status": ""
+        "status": "すぐヒメ"
       },
       {
         "name": "キヨシ",
         "working": "11:00～翌0:30",
-        "status": ""
+        "status": "すぐヒメ"
       },
       {
         "name": "リリア",
         "working": "12:30～翌0:30",
-        "status": ""
+        "status": "すぐヒメ"
       }
     ],
-    "fetched_at": "2026-12-06T05:31:59Z"
+    "fetched_at": "2026-12-06T05:57:21Z"
   },
   "last_diff": {
     "added": [],
@@ -68,12 +68,12 @@
         "from": {
           "name": "すみか",
           "working": "10:00～翌0:30",
-          "status": "待機中"
+          "status": ""
         },
         "to": {
           "name": "すみか",
           "working": "10:00～翌0:30",
-          "status": ""
+          "status": "すぐヒメ"
         }
       },
       {
@@ -81,12 +81,12 @@
         "from": {
           "name": "みお",
           "working": "10:00～翌0:30",
-          "status": "待機中"
+          "status": ""
         },
         "to": {
           "name": "みお",
           "working": "10:00～翌0:30",
-          "status": ""
+          "status": "すぐヒメ"
         }
       },
       {
@@ -94,12 +94,12 @@
         "from": {
           "name": "ももか",
           "working": "10:00～翌0:30",
-          "status": "すぐヒメ"
+          "status": ""
         },
         "to": {
           "name": "ももか",
           "working": "10:00～翌0:30",
-          "status": ""
+          "status": "すぐヒメ"
         }
       },
       {
@@ -107,12 +107,12 @@
         "from": {
           "name": "りんね",
           "working": "11:00～翌0:30",
-          "status": "すぐヒメ"
+          "status": ""
         },
         "to": {
           "name": "りんね",
           "working": "11:00～翌0:30",
-          "status": ""
+          "status": "すぐヒメ"
         }
       },
       {
@@ -120,12 +120,12 @@
         "from": {
           "name": "アメミヤ",
           "working": "9:00～23:30",
-          "status": "すぐヒメ"
+          "status": ""
         },
         "to": {
           "name": "アメミヤ",
           "working": "9:00～23:30",
-          "status": ""
+          "status": "すぐヒメ"
         }
       },
       {
@@ -133,12 +133,12 @@
         "from": {
           "name": "イロハ",
           "working": "21:00～23:00",
-          "status": "すぐヒメ"
+          "status": ""
         },
         "to": {
           "name": "イロハ",
           "working": "21:00～23:00",
-          "status": ""
+          "status": "すぐヒメ"
         }
       },
       {
@@ -146,12 +146,12 @@
         "from": {
           "name": "キヨシ",
           "working": "11:00～翌0:30",
-          "status": "すぐヒメ"
+          "status": ""
         },
         "to": {
           "name": "キヨシ",
           "working": "11:00～翌0:30",
-          "status": ""
+          "status": "すぐヒメ"
         }
       },
       {
@@ -159,12 +159,12 @@
         "from": {
           "name": "リリア",
           "working": "12:30～翌0:30",
-          "status": "すぐヒメ"
+          "status": ""
         },
         "to": {
           "name": "リリア",
           "working": "12:30～翌0:30",
-          "status": ""
+          "status": "すぐヒメ"
         }
       }
     ]
