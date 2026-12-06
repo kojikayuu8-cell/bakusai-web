@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-06T15:30:09Z",
+  "updated_at": "2026-12-06T16:30:15Z",
   "snapshot": {
     "shop_id": "ayame",
     "date_label": "",
     "count": 10,
-    "fingerprint": "ce5edb5d17f7e694",
+    "fingerprint": "fa97a24f7fbc717d",
     "girls": [
       {
         "name": "えみはら",
@@ -19,7 +19,7 @@
       {
         "name": "すみか",
         "working": "10:00～翌0:30",
-        "status": "待機中"
+        "status": "受付終了"
       },
       {
         "name": "みお",
@@ -29,7 +29,7 @@
       {
         "name": "ももか",
         "working": "10:00～翌0:30",
-        "status": "待機中"
+        "status": "受付終了"
       },
       {
         "name": "りんね",
@@ -54,38 +54,51 @@
       {
         "name": "リリア",
         "working": "12:30～翌0:30",
-        "status": "待機中"
+        "status": "受付終了"
       }
     ],
-    "fetched_at": "2026-12-06T15:30:09Z"
+    "fetched_at": "2026-12-06T16:30:15Z"
   },
   "last_diff": {
     "added": [],
     "removed": [],
     "updated": [
       {
-        "name": "みお",
+        "name": "すみか",
         "from": {
-          "name": "みお",
+          "name": "すみか",
           "working": "10:00～翌0:30",
-          "status": ""
+          "status": "待機中"
         },
         "to": {
-          "name": "みお",
+          "name": "すみか",
           "working": "10:00～翌0:30",
           "status": "受付終了"
         }
       },
       {
-        "name": "りんね",
+        "name": "ももか",
         "from": {
-          "name": "りんね",
-          "working": "11:00～翌0:30",
-          "status": ""
+          "name": "ももか",
+          "working": "10:00～翌0:30",
+          "status": "待機中"
         },
         "to": {
-          "name": "りんね",
-          "working": "11:00～翌0:30",
+          "name": "ももか",
+          "working": "10:00～翌0:30",
+          "status": "受付終了"
+        }
+      },
+      {
+        "name": "リリア",
+        "from": {
+          "name": "リリア",
+          "working": "12:30～翌0:30",
+          "status": "待機中"
+        },
+        "to": {
+          "name": "リリア",
+          "working": "12:30～翌0:30",
           "status": "受付終了"
         }
       }
@@ -95,6 +108,6 @@
     "added": [],
     "removed": [],
     "updated": [],
-    "watch_count": 10
+    "watch_count": 9
   }
 }
