@@ -97,17 +97,41 @@ def fetch_latest_from_webhook(conf: dict) -> dict | None:
     rows = data.get("data") or []
     for row in rows:
         content = row.get("content")
-        if not content:
-            continue
-        try:
-            parsed = json.loads(content)
-        except Exception:
+        parsed = None
+        if content:
+            try:
+                parsed = json.loads(content)
+            except Exception:
+                parsed = None
+        if parsed is None:
+            # GET ?payload=... フォールバック
+            query = row.get("query") or {}
+            raw_q = query.get("payload")
+            if isinstance(raw_q, list):
+                raw_q = raw_q[0] if raw_q else None
+            if isinstance(raw_q, str) and raw_q.strip():
+                try:
+                    from urllib.parse import unquote
+
+                    parsed = json.loads(unquote(raw_q))
+                except Exception:
+                    parsed = None
+        if not isinstance(parsed, dict):
             continue
         normalized = normalize_payload(parsed)
         if normalized is None:
             continue
         # skip pure pings without shops key shape
         if "shops" not in parsed and not any(k in parsed for k in SHOP_IDS):
+            continue
+        # ignore our own connection tests
+        note = str(parsed.get("note") or "")
+        names = []
+        shops = parsed.get("shops") if isinstance(parsed.get("shops"), dict) else {}
+        for v in shops.values():
+            if isinstance(v, list):
+                names.extend(v)
+        if note in {"cors-test", "waiting for site auto-sync"} or names == ["通信テスト"] or names == ["テスト花子"]:
             continue
         normalized["pulled_request_id"] = row.get("uuid")
         normalized["pulled_at"] = utc_now()

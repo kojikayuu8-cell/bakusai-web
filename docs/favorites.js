@@ -273,23 +273,23 @@
     const url = conf && conf.inbox_url;
     if (!url) return payload;
     try {
-      // text/plain なら CORS プリフライトが不要（application/json だと OPTIONS だけで止まる）
+      // Content-Type は厳密に text/plain（charset 付きだと Chrome が preflight する）
       const body = JSON.stringify(payload);
-      const blob = new Blob([body], { type: "text/plain;charset=UTF-8" });
       let ok = false;
       if (navigator.sendBeacon) {
-        ok = navigator.sendBeacon(url, blob);
+        ok = navigator.sendBeacon(url, new Blob([body], { type: "text/plain" }));
       }
       if (!ok) {
-        const res = await fetch(url, {
+        await fetch(url, {
           method: "POST",
-          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          headers: { "Content-Type": "text/plain" },
           body,
-          mode: "cors",
+          mode: "no-cors",
           keepalive: true,
         });
-        if (!res.ok) throw new Error(String(res.status));
+        ok = true;
       }
+      if (!ok) throw new Error("beacon failed");
       lastPushSig = sig;
       global.dispatchEvent(
         new CustomEvent("mitecho:favorites-synced", {
@@ -298,27 +298,31 @@
       );
     } catch (err) {
       try {
-        // 最後の手段: opaque でも届くことがある
-        await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=UTF-8" },
-          body: JSON.stringify(payload),
-          mode: "no-cors",
-          keepalive: true,
-        });
-        lastPushSig = sig;
-        global.dispatchEvent(
-          new CustomEvent("mitecho:favorites-synced", {
-            detail: { ok: true, opaque: true, payload },
-          })
-        );
+        // GET フォールバック（短めの JSON なら届く）
+        const q = encodeURIComponent(JSON.stringify(payload));
+        if (q.length < 1800) {
+          await fetch(`${url}?payload=${q}`, {
+            method: "GET",
+            mode: "no-cors",
+            keepalive: true,
+            cache: "no-store",
+          });
+          lastPushSig = sig;
+          global.dispatchEvent(
+            new CustomEvent("mitecho:favorites-synced", {
+              detail: { ok: true, via: "get", payload },
+            })
+          );
+          return payload;
+        }
       } catch (_) {
-        global.dispatchEvent(
-          new CustomEvent("mitecho:favorites-synced", {
-            detail: { ok: false, error: String(err && err.message) },
-          })
-        );
+        /* fall through */
       }
+      global.dispatchEvent(
+        new CustomEvent("mitecho:favorites-synced", {
+          detail: { ok: false, error: String(err && err.message) },
+        })
+      );
     }
     return payload;
   }
