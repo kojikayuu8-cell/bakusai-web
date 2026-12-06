@@ -1,24 +1,23 @@
 # あやめ出勤アラート（裏監視）
 
-30分ごとに風俗情報のあやめ当日出勤を取得し、前回と違うときアラートします。
+あやめの当日出勤を定期取得し、前回と違うときアラートします。
 
-## 届く場所
+## いま有効な通知先
 
-1. **GitHub Issue**「あやめ出勤アラート」へのコメント（リポジトリ監視でメール通知可）
-2. **任意** Discord / Slack などの Incoming Webhook
+- GitHub Issue: https://github.com/kojikayuu8-cell/bakusai-web/issues/5  
+  （Issue を Watch / Subscribe するとメール等で届きます）
 
-## Webhook を足す（任意）
+## GitHub Actions を有効にする（推奨・恒久）
 
-1. Discord または Slack で Incoming Webhook URL を発行
-2. GitHub リポジトリ → Settings → Secrets and variables → Actions
-3. Secret 名 `ATTENDANCE_WEBHOOK_URL` に URL を保存
+この環境のトークンに `workflow` 権限がないため、YAML は `ops/ayame-attendance-watch.yml` に置いてあります。
 
-未設定でも Issue コメントは出ます。
+1. そのファイルを `.github/workflows/ayame-attendance-watch.yml` にコピーして push  
+   （または PAT に workflow 権限を付けて同じ配置で push）
+2. 任意: Discord / Slack の Incoming Webhook URL を  
+   repo Secrets の `ATTENDANCE_WEBHOOK_URL` に保存
+3. Actions タブで **ayame-attendance-watch** が 30 分ごとに走ることを確認
 
-## 手動実行
-
-Actions タブの **ayame-attendance-watch** → Run workflow  
-疎通だけ確認するときは `force_notify` を true にしてください。
+## 手動
 
 ```bash
 python3 watch_ayame_attendance.py --apply --notify
