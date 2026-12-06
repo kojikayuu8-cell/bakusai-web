@@ -67,14 +67,16 @@ def normalize_payload(raw) -> dict | None:
     if total == 0 and not raw.get("updated_at"):
         # empty payload is still valid (user cleared all)
         pass
+    raw_updated = str(raw.get("updated_at") or "").strip()
     return {
-        "updated_at": str(raw.get("updated_at") or utc_now()),
+        "updated_at": raw_updated,
         "note": str(
             raw.get("note")
             or "Slack / Issue 通知は、ここに載った名前の出勤変化だけ送ります。"
         ),
         "shops": shops,
         "source": "favorites-auto-sync",
+        "from_site": raw_updated.endswith("Z") and "T" in raw_updated,
     }
 
 
@@ -155,8 +157,7 @@ def main() -> int:
             ensure_ascii=False,
         )
     )
-    updated_at = str(latest.get("updated_at") or "")
-    from_site = "T" in updated_at and updated_at.endswith("Z")
+    from_site = bool(latest.get("from_site"))
     if not counts and not from_site:
         print("skip write: empty placeholder in inbox")
         return 0

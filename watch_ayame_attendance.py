@@ -405,8 +405,7 @@ def main() -> int:
             counts = {
                 k: len(v) for k, v in (latest_fav.get("shops") or {}).items() if v
             }
-            updated_at = str(latest_fav.get("updated_at") or "")
-            from_site = "T" in updated_at and updated_at.endswith("Z")
+            from_site = bool(latest_fav.get("from_site"))
             if counts or from_site:
                 write_watch_files(
                     {
