@@ -142,7 +142,10 @@ def build_message(diff: dict, snap: dict) -> str:
                 f"  * {row['name']}: {format_girl(row['from'])} → {format_girl(row['to'])}"
             )
     if not (diff["added"] or diff["removed"] or diff["updated"]):
-        lines.append("（明細は同じだが fingerprint が変化）")
+        if diff["changed"]:
+            lines.append("（並び以外のメタ情報が変化）")
+        else:
+            lines.append("変化なし")
     lines.append(SITE_URL)
     return "\n".join(lines)
 
