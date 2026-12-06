@@ -293,6 +293,7 @@
       });
       if (!res.ok) throw new Error(String(res.status));
       lastPushSig = sig;
+      showSyncToast(true, payload);
       global.dispatchEvent(
         new CustomEvent("mitecho:favorites-synced", {
           detail: { ok: true, payload },
@@ -307,6 +308,7 @@
           );
           if (!ok) throw new Error("beacon failed");
           lastPushSig = sig;
+          showSyncToast(true, payload);
           global.dispatchEvent(
             new CustomEvent("mitecho:favorites-synced", {
               detail: { ok: true, via: "beacon", payload },
@@ -316,6 +318,7 @@
         }
         throw err;
       } catch (err2) {
+        showSyncToast(false, payload, String(err2 && err2.message));
         global.dispatchEvent(
           new CustomEvent("mitecho:favorites-synced", {
             detail: { ok: false, error: String(err2 && err2.message) },
@@ -324,6 +327,47 @@
       }
     }
     return payload;
+  }
+
+  function showSyncToast(ok, payload, error) {
+    try {
+      let el = document.getElementById("favSyncToast");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "favSyncToast";
+        el.setAttribute("role", "status");
+        el.style.cssText =
+          "position:fixed;z-index:9999;left:50%;bottom:1.2rem;transform:translateX(-50%);" +
+          "max-width:min(92vw,28rem);padding:0.65rem 0.9rem;border-radius:10px;" +
+          "font:600 0.9rem/1.35 sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.18);";
+        document.body.appendChild(el);
+      }
+      const shopId = (payload && payload.shop_id) || currentShopId();
+      const n =
+        (payload &&
+          payload.shops &&
+          Array.isArray(payload.shops[shopId]) &&
+          payload.shops[shopId].length) ||
+        0;
+      if (ok) {
+        el.style.background = "#e7f6ef";
+        el.style.color = "#0f5c4c";
+        el.style.border = "1px solid rgba(15,106,98,.35)";
+        el.textContent = `通知同期OK（この店舗のお気に入り ${n} 名）`;
+      } else {
+        el.style.background = "#fdeceb";
+        el.style.color = "#8a1f1f";
+        el.style.border = "1px solid rgba(176,40,40,.35)";
+        el.textContent =
+          "通知同期NG（ntfy.sh がブロックされてる可能性）。広告ブロックで ntfy.sh を許可して再読み込みして。";
+      }
+      clearTimeout(showSyncToast._timer);
+      showSyncToast._timer = setTimeout(() => {
+        if (el && el.parentNode) el.remove();
+      }, 6000);
+    } catch (_) {
+      /* ignore */
+    }
   }
 
   function schedulePushWatchFavorites(delayMs = 200, opts = {}) {
