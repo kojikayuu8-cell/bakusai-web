@@ -615,11 +615,25 @@ a.cast-body:hover .nm {
   background: #d8f0eb;
   color: var(--accent-deep);
 }
+/* お気に入り: 暖色の左ライン + 薄い背景 */
 .cast-card.is-fav {
-  border-color: rgba(176, 96, 24, 0.35);
+  border-color: rgba(176, 96, 24, 0.42);
+  background: #fff3e6;
+  box-shadow: inset 3px 0 0 #c45f18;
 }
+/* 入った: 既存の左ライン（ティール）を維持 */
 .cast-card.is-visited {
-  box-shadow: inset 3px 0 0 rgba(15, 106, 98, 0.55);
+  border-color: rgba(15, 106, 98, 0.35);
+  background: #eef8f5;
+  box-shadow: inset 3px 0 0 rgba(15, 106, 98, 0.75);
+}
+/* 両方: 左に暖色、その右隣にティールの二重ライン */
+.cast-card.is-fav.is-visited {
+  border-color: rgba(176, 96, 24, 0.4);
+  background: linear-gradient(90deg, #fff3e6 0%, #eef8f5 72%);
+  box-shadow:
+    inset 3px 0 0 #c45f18,
+    inset 7px 0 0 rgba(15, 106, 98, 0.75);
 }
 .rank-marks-cell {
   white-space: nowrap;
@@ -631,8 +645,19 @@ a.cast-body:hover .nm {
 .rank-table tr.is-fav .rank-name {
   color: #8a3a18;
 }
+.rank-table tr.is-fav {
+  background: #fff6eb;
+  box-shadow: inset 3px 0 0 #c45f18;
+}
 .rank-table tr.is-visited {
-  box-shadow: inset 3px 0 0 rgba(15, 106, 98, 0.55);
+  background: #eef8f5;
+  box-shadow: inset 3px 0 0 rgba(15, 106, 98, 0.75);
+}
+.rank-table tr.is-fav.is-visited {
+  background: linear-gradient(90deg, #fff3e6 0%, #eef8f5 72%);
+  box-shadow:
+    inset 3px 0 0 #c45f18,
+    inset 7px 0 0 rgba(15, 106, 98, 0.75);
 }
 .rank-bakusai {
   color: var(--accent-deep);
