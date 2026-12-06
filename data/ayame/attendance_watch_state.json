@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-06T15:22:52Z",
+  "updated_at": "2026-12-06T15:30:09Z",
   "snapshot": {
     "shop_id": "ayame",
     "date_label": "",
     "count": 10,
-    "fingerprint": "c2890360181972f1",
+    "fingerprint": "ce5edb5d17f7e694",
     "girls": [
       {
         "name": "えみはら",
@@ -24,7 +24,7 @@
       {
         "name": "みお",
         "working": "10:00～翌0:30",
-        "status": ""
+        "status": "受付終了"
       },
       {
         "name": "ももか",
@@ -34,7 +34,7 @@
       {
         "name": "りんね",
         "working": "11:00～翌0:30",
-        "status": ""
+        "status": "受付終了"
       },
       {
         "name": "アメミヤ",
@@ -57,7 +57,7 @@
         "status": "待機中"
       }
     ],
-    "fetched_at": "2026-12-06T15:22:52Z"
+    "fetched_at": "2026-12-06T15:30:09Z"
   },
   "last_diff": {
     "added": [],
@@ -68,12 +68,12 @@
         "from": {
           "name": "みお",
           "working": "10:00～翌0:30",
-          "status": "待機中"
+          "status": ""
         },
         "to": {
           "name": "みお",
           "working": "10:00～翌0:30",
-          "status": ""
+          "status": "受付終了"
         }
       },
       {
@@ -81,25 +81,12 @@
         "from": {
           "name": "りんね",
           "working": "11:00～翌0:30",
-          "status": "待機中"
+          "status": ""
         },
         "to": {
           "name": "りんね",
           "working": "11:00～翌0:30",
-          "status": ""
-        }
-      },
-      {
-        "name": "キヨシ",
-        "from": {
-          "name": "キヨシ",
-          "working": "11:00～翌0:30",
-          "status": "待機中"
-        },
-        "to": {
-          "name": "キヨシ",
-          "working": "11:00～翌0:30",
-          "status": "満員御礼"
+          "status": "受付終了"
         }
       }
     ]
