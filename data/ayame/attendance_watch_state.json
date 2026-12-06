@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-06T04:57:52Z",
+  "updated_at": "2026-12-06T05:31:59Z",
   "snapshot": {
     "shop_id": "ayame",
     "date_label": "",
     "count": 10,
-    "fingerprint": "01f0ff5a8660baf3",
+    "fingerprint": "36eac4ad20b5f865",
     "girls": [
       {
         "name": "えみはら",
@@ -19,67 +19,74 @@
       {
         "name": "すみか",
         "working": "10:00～翌0:30",
-        "status": "待機中"
+        "status": ""
       },
       {
         "name": "みお",
         "working": "10:00～翌0:30",
-        "status": "待機中"
+        "status": ""
       },
       {
         "name": "ももか",
         "working": "10:00～翌0:30",
-        "status": "すぐヒメ"
+        "status": ""
       },
       {
         "name": "りんね",
         "working": "11:00～翌0:30",
-        "status": "すぐヒメ"
+        "status": ""
       },
       {
         "name": "アメミヤ",
         "working": "9:00～23:30",
-        "status": "すぐヒメ"
+        "status": ""
       },
       {
         "name": "イロハ",
         "working": "21:00～23:00",
-        "status": "すぐヒメ"
+        "status": ""
       },
       {
         "name": "キヨシ",
         "working": "11:00～翌0:30",
-        "status": "すぐヒメ"
+        "status": ""
       },
       {
         "name": "リリア",
         "working": "12:30～翌0:30",
-        "status": "すぐヒメ"
+        "status": ""
       }
     ],
-    "fetched_at": "2026-12-06T04:57:52Z"
+    "fetched_at": "2026-12-06T05:31:59Z"
   },
   "last_diff": {
     "added": [],
-    "removed": [
-      {
-        "name": "まつり",
-        "working": "19:00～23:00",
-        "status": "満員御礼"
-      }
-    ],
+    "removed": [],
     "updated": [
       {
-        "name": "ことね",
+        "name": "すみか",
         "from": {
-          "name": "ことね",
-          "working": "12:00～17:00",
-          "status": "すぐヒメ"
+          "name": "すみか",
+          "working": "10:00～翌0:30",
+          "status": "待機中"
         },
         "to": {
-          "name": "ことね",
-          "working": "12:00～17:00",
-          "status": "満員御礼"
+          "name": "すみか",
+          "working": "10:00～翌0:30",
+          "status": ""
+        }
+      },
+      {
+        "name": "みお",
+        "from": {
+          "name": "みお",
+          "working": "10:00～翌0:30",
+          "status": "待機中"
+        },
+        "to": {
+          "name": "みお",
+          "working": "10:00～翌0:30",
+          "status": ""
         }
       },
       {
@@ -87,25 +94,84 @@
         "from": {
           "name": "ももか",
           "working": "10:00～翌0:30",
-          "status": "待機中"
+          "status": "すぐヒメ"
         },
         "to": {
           "name": "ももか",
           "working": "10:00～翌0:30",
+          "status": ""
+        }
+      },
+      {
+        "name": "りんね",
+        "from": {
+          "name": "りんね",
+          "working": "11:00～翌0:30",
           "status": "すぐヒメ"
+        },
+        "to": {
+          "name": "りんね",
+          "working": "11:00～翌0:30",
+          "status": ""
+        }
+      },
+      {
+        "name": "アメミヤ",
+        "from": {
+          "name": "アメミヤ",
+          "working": "9:00～23:30",
+          "status": "すぐヒメ"
+        },
+        "to": {
+          "name": "アメミヤ",
+          "working": "9:00～23:30",
+          "status": ""
+        }
+      },
+      {
+        "name": "イロハ",
+        "from": {
+          "name": "イロハ",
+          "working": "21:00～23:00",
+          "status": "すぐヒメ"
+        },
+        "to": {
+          "name": "イロハ",
+          "working": "21:00～23:00",
+          "status": ""
+        }
+      },
+      {
+        "name": "キヨシ",
+        "from": {
+          "name": "キヨシ",
+          "working": "11:00～翌0:30",
+          "status": "すぐヒメ"
+        },
+        "to": {
+          "name": "キヨシ",
+          "working": "11:00～翌0:30",
+          "status": ""
+        }
+      },
+      {
+        "name": "リリア",
+        "from": {
+          "name": "リリア",
+          "working": "12:30～翌0:30",
+          "status": "すぐヒメ"
+        },
+        "to": {
+          "name": "リリア",
+          "working": "12:30～翌0:30",
+          "status": ""
         }
       }
     ]
   },
   "last_fav_diff": {
     "added": [],
-    "removed": [
-      {
-        "name": "まつり",
-        "working": "19:00～23:00",
-        "status": "満員御礼"
-      }
-    ],
+    "removed": [],
     "updated": [],
     "watch_count": 10
   }
