@@ -193,6 +193,65 @@
     return toggle("fav", name, shopId);
   }
 
+  function exportWatchFavoritesPayload() {
+    const all = readAll();
+    const shops = {};
+    const shopIds = new Set([
+      ...Object.keys(all),
+      "ayame",
+      "bra",
+      "kazarimado",
+      "oshinoko",
+      "gokujo",
+    ]);
+    for (const id of shopIds) {
+      const slot = all[id] || emptyShop();
+      const fav = Array.isArray(slot.fav)
+        ? slot.fav.map((n) => String(n || "").trim()).filter(Boolean)
+        : [];
+      shops[id] = Array.from(new Set(fav));
+    }
+    return {
+      updated_at: new Date().toISOString(),
+      note: "Slack / Issue 通知は、ここに載った名前の出勤変化だけ送ります。",
+      shops,
+    };
+  }
+
+  function downloadWatchFavorites(filename = "watch_favorites.json") {
+    const payload = exportWatchFavoritesPayload();
+    const blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], {
+      type: "application/json;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return payload;
+  }
+
+  async function copyWatchFavoriteNames(shopId) {
+    const id = shopId || currentShopId();
+    const names = list("fav", id);
+    const text = names.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return names;
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    return names;
+  }
+
   global.MitechoFavorites = {
     STORAGE_KEY,
     KINDS,
@@ -208,5 +267,8 @@
     isFavorite,
     toggleFavorite,
     currentShopId,
+    exportWatchFavoritesPayload,
+    downloadWatchFavorites,
+    copyWatchFavoriteNames,
   };
 })(window);

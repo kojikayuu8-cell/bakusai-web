@@ -355,6 +355,39 @@ main {
   font-size: 0.88rem;
   color: var(--accent-deep);
 }
+.watch-sync {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(196, 95, 24, 0.28);
+  background: linear-gradient(120deg, #fff7ef 0%, #fffaf4 100%);
+  border-radius: 12px;
+  max-width: 40rem;
+}
+.watch-sync-lead,
+.watch-sync-status,
+.watch-sync-hint {
+  margin: 0 0 0.45rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: rgba(26, 20, 16, 0.78);
+}
+.watch-sync-status {
+  font-weight: 700;
+  color: #8a3f0d;
+}
+.watch-sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.55rem 0 0.35rem;
+}
+.watch-sync-hint {
+  margin-bottom: 0;
+  color: rgba(26, 20, 16, 0.62);
+}
+.board[data-mode="fav"] .watch-sync {
+  display: block;
+}
 .search-filter-note {
   margin: 0;
   font-size: 0.88rem;

@@ -3,6 +3,7 @@ const state = {
   selected: null,
   query: "",
   boardMode: "today", // today | week | fav
+  watchFavorites: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -125,7 +126,7 @@ function syncBoardChrome() {
     const n =
       (window.MitechoFavorites && MitechoFavorites.count("fav")) || 0;
     title.textContent = "お気に入り";
-    lead.textContent = `登録 ${n} 名。各カードの「★ 解除」で削除できます（この端末に保存）。`;
+    lead.textContent = `登録 ${n} 名。各カードの「★ 解除」で削除できます（この端末に保存）。出勤通知は下の通知リストに載せた名前だけです。`;
   } else if (state.boardMode === "visited") {
     const n =
       (window.MitechoFavorites && MitechoFavorites.count("visited")) || 0;
@@ -138,6 +139,98 @@ function syncBoardChrome() {
   }
   const board = $("board");
   if (board) board.dataset.mode = state.boardMode;
+  syncWatchPanel();
+}
+
+async function loadServerWatchFavorites() {
+  if (state.watchFavorites) return state.watchFavorites;
+  try {
+    const res = await fetch("./data/watch_favorites.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(String(res.status));
+    state.watchFavorites = await res.json();
+  } catch (_) {
+    state.watchFavorites = { shops: {} };
+  }
+  return state.watchFavorites;
+}
+
+function syncWatchPanel() {
+  const panel = $("watchSync");
+  if (!panel) return;
+  const show = state.boardMode === "fav";
+  panel.hidden = !show;
+  if (!show) return;
+  const shopId =
+    (window.MitechoFavorites && MitechoFavorites.currentShopId()) ||
+    (state.data && state.data.shop_id) ||
+    "bra";
+  const localNames =
+    (window.MitechoFavorites && MitechoFavorites.list("fav", shopId)) || [];
+  const status = $("watchSyncStatus");
+  const hint = $("watchSyncHint");
+  const server = state.watchFavorites || { shops: {} };
+  const serverNames = Array.isArray(server.shops && server.shops[shopId])
+    ? server.shops[shopId]
+    : [];
+  if (status) {
+    status.textContent = `この店舗の端末お気に入り ${localNames.length} 名 / 通知リスト ${serverNames.length} 名`;
+  }
+  if (hint) {
+    if (!localNames.length) {
+      hint.textContent =
+        "★ で登録したあと「通知リストを書き出す」→ このチャットに JSON を渡せば通知対象を更新できます。";
+    } else if (!serverNames.length) {
+      hint.textContent =
+        "通知リストがまだ空です。書き出した JSON をエージェントに渡すか data/watch_favorites.json を更新してください。";
+    } else {
+      const localSet = new Set(localNames);
+      const missing = serverNames.filter((n) => !localSet.has(n));
+      const extra = localNames.filter((n) => !serverNames.includes(n));
+      if (!missing.length && !extra.length) {
+        hint.textContent = "端末のお気に入りと通知リストは一致しています。";
+      } else {
+        const bits = [];
+        if (extra.length) bits.push(`未反映 ${extra.length} 名`);
+        if (missing.length) bits.push(`端末に無い通知名 ${missing.length} 名`);
+        hint.textContent = bits.join(" / ") + "。書き出して同期できます。";
+      }
+    }
+  }
+}
+
+function setupWatchSync() {
+  const exportBtn = $("watchExportBtn");
+  const copyBtn = $("watchCopyBtn");
+  if (exportBtn && !exportBtn.dataset.bound) {
+    exportBtn.dataset.bound = "1";
+    exportBtn.addEventListener("click", () => {
+      if (!window.MitechoFavorites) return;
+      const payload = MitechoFavorites.downloadWatchFavorites();
+      const shopId = MitechoFavorites.currentShopId();
+      const n = (payload.shops[shopId] || []).length;
+      const hint = $("watchSyncHint");
+      if (hint) {
+        hint.textContent = `watch_favorites.json を保存しました（${shopId}: ${n} 名）。このファイルをチャットに添付／中身を貼れば通知リストを更新します。`;
+      }
+    });
+  }
+  if (copyBtn && !copyBtn.dataset.bound) {
+    copyBtn.dataset.bound = "1";
+    copyBtn.addEventListener("click", async () => {
+      if (!window.MitechoFavorites) return;
+      const names = await MitechoFavorites.copyWatchFavoriteNames();
+      const hint = $("watchSyncHint");
+      if (hint) {
+        hint.textContent = names.length
+          ? `${names.length} 名をコピーしました。チャットに貼って「これで通知して」と送ってください。`
+          : "コピーするお気に入りがありません。";
+      }
+    });
+  }
+  loadServerWatchFavorites().then(() => syncWatchPanel());
+  window.addEventListener("mitecho:marks-change", () => {
+    if (state.boardMode === "fav") syncWatchPanel();
+  });
 }
 
 function aliasInText(alias, text) {
@@ -1092,6 +1185,7 @@ async function boot() {
   }
   renderMeta();
   setupBoardMode();
+  setupWatchSync();
   setupSearch();
   renderRoster();
   syncViewNav();

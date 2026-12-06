@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""あやめの当日出勤を監視し、差分があればアラートする。
+"""あやめの当日出勤を監視し、お気に入りの差分だけアラートする。
 
 使い方:
   python3 watch_ayame_attendance.py            # 取得して差分表示
   python3 watch_ayame_attendance.py --apply    # 差分時に保存・サイト更新
-  python3 watch_ayame_attendance.py --notify   # 差分時に Webhook / GitHub Issue
+  python3 watch_ayame_attendance.py --notify   # お気に入り差分時に Webhook / Issue
+
+通知対象は data/watch_favorites.json の shops.ayame（サイトのお気に入りと同期）。
 
 環境変数:
   ATTENDANCE_WEBHOOK_URL  Discord / Slack 互換の Incoming Webhook
@@ -32,9 +34,12 @@ SHOP_ID = "ayame"
 DATA_DIR = ROOT / "data" / SHOP_ID
 ATTENDANCE_PATH = DATA_DIR / "attendance.json"
 STATE_PATH = DATA_DIR / "attendance_watch_state.json"
+WATCH_FAVORITES_PATH = ROOT / "data" / "watch_favorites.json"
+DOCS_WATCH_FAVORITES_PATH = ROOT / "docs" / "data" / "watch_favorites.json"
 DOCS_JSON = ROOT / "docs" / "data" / f"{SHOP_ID}.json"
 JST = timezone(timedelta(hours=9))
 SITE_URL = "https://kojikayuu8-cell.github.io/bakusai-web/?shop=ayame#today"
+FAV_SITE_URL = "https://kojikayuu8-cell.github.io/bakusai-web/?shop=ayame#fav"
 
 
 def utc_now() -> str:
@@ -123,12 +128,69 @@ def format_girl(g: dict) -> str:
     return " / ".join(bits)
 
 
-def build_message(diff: dict, snap: dict) -> str:
+def load_watch_favorites(shop_id: str = SHOP_ID) -> list[str]:
+    """data/watch_favorites.json から店舗の通知対象名を読む。"""
+    payload = load_json(WATCH_FAVORITES_PATH) or load_json(DOCS_WATCH_FAVORITES_PATH) or {}
+    shops = payload.get("shops") if isinstance(payload.get("shops"), dict) else {}
+    raw = shops.get(shop_id)
+    if raw is None:
+        raw = payload.get(shop_id)
+    if not isinstance(raw, list):
+        return []
+    names: list[str] = []
+    seen: set[str] = set()
+    for item in raw:
+        name = str(item or "").strip()
+        if name and name not in seen:
+            seen.add(name)
+            names.append(name)
+    return names
+
+
+def filter_diff_for_favorites(diff: dict, names: list[str]) -> dict:
+    """全体差分からお気に入り分だけ残す。リストが空なら通知なし。"""
+    watch = {n for n in names if n}
+    if not watch:
+        return {
+            "changed": False,
+            "added": [],
+            "removed": [],
+            "updated": [],
+            "old_count": diff.get("old_count", 0),
+            "new_count": diff.get("new_count", 0),
+            "watch_count": 0,
+            "watchlist_empty": True,
+            "full_changed": bool(diff.get("changed")),
+        }
+    added = [g for g in (diff.get("added") or []) if g.get("name") in watch]
+    removed = [g for g in (diff.get("removed") or []) if g.get("name") in watch]
+    updated = [u for u in (diff.get("updated") or []) if u.get("name") in watch]
+    return {
+        "changed": bool(added or removed or updated),
+        "added": added,
+        "removed": removed,
+        "updated": updated,
+        "old_count": diff.get("old_count", 0),
+        "new_count": diff.get("new_count", 0),
+        "watch_count": len(watch),
+        "watchlist_empty": False,
+        "full_changed": bool(diff.get("changed")),
+    }
+
+
+def build_message(diff: dict, snap: dict, *, favorites_only: bool = True) -> str:
+    title = "【あやめ お気に入り出勤】" if favorites_only else "【あやめ 出勤更新】"
     lines = [
-        f"【あやめ 出勤更新】{jst_now_label()}",
-        f"出勤 {diff['old_count']} → {diff['new_count']} 名"
+        f"{title}{jst_now_label()}",
+        f"全体出勤 {diff['old_count']} → {diff['new_count']} 名"
         + (f"（{snap.get('date_label')}）" if snap.get("date_label") else ""),
     ]
+    if favorites_only:
+        if diff.get("watchlist_empty"):
+            lines.append("通知リストが空です。サイトのお気に入りページで書き出して更新してください。")
+            lines.append(FAV_SITE_URL)
+            return "\n".join(lines)
+        lines.append(f"監視お気に入り {diff.get('watch_count', 0)} 名")
     if diff["added"]:
         lines.append("追加:")
         lines.extend(f"  + {format_girl(g)}" for g in diff["added"])
@@ -142,10 +204,12 @@ def build_message(diff: dict, snap: dict) -> str:
                 f"  * {row['name']}: {format_girl(row['from'])} → {format_girl(row['to'])}"
             )
     if not (diff["added"] or diff["removed"] or diff["updated"]):
-        if diff["changed"]:
+        if favorites_only and diff.get("full_changed"):
+            lines.append("お気に入り以外の出勤変化のみ（通知スキップ対象）")
+        elif diff["changed"]:
             lines.append("（並び以外のメタ情報が変化）")
         else:
-            lines.append("変化なし")
+            lines.append("お気に入りの出勤変化なし")
     lines.append(SITE_URL)
     return "\n".join(lines)
 
@@ -188,8 +252,9 @@ def ensure_alert_issue(token: str, repo: str) -> int | None:
         {
             "title": title,
             "body": (
-                "あやめの当日出勤に変化があったとき、この Issue にコメントします。\n"
+                "あやめの当日出勤のうち、data/watch_favorites.json のお気に入りに変化があったときコメントします。\n"
                 f"サイト: {SITE_URL}\n"
+                f"お気に入り: {FAV_SITE_URL}\n"
             ),
             "labels": ["attendance-alert"],
         },
@@ -218,8 +283,9 @@ def ensure_alert_issue(token: str, repo: str) -> int | None:
             {
                 "title": title,
                 "body": (
-                    "あやめの当日出勤に変化があったとき、この Issue にコメントします。\n"
+                    "あやめの当日出勤のうち、data/watch_favorites.json のお気に入りに変化があったときコメントします。\n"
                     f"サイト: {SITE_URL}\n"
+                    f"お気に入り: {FAV_SITE_URL}\n"
                 ),
             },
             ensure_ascii=False,
@@ -340,11 +406,15 @@ def main() -> int:
             old_snap = snapshot_from_attendance(prev)
 
     diff = diff_snapshots(old_snap, new_snap)
+    watch_names = load_watch_favorites(SHOP_ID)
+    fav_diff = filter_diff_for_favorites(diff, watch_names)
     print(
         f"fingerprint {((old_snap or {}).get('fingerprint') or '-')} -> {new_snap['fingerprint']} "
-        f"count {diff['old_count']} -> {diff['new_count']} changed={diff['changed']}"
+        f"count {diff['old_count']} -> {diff['new_count']} "
+        f"full_changed={diff['changed']} fav_changed={fav_diff['changed']} "
+        f"watchlist={len(watch_names)}"
     )
-    message = build_message(diff, new_snap)
+    message = build_message(fav_diff, new_snap, favorites_only=True)
     print(message)
 
     if not diff["changed"] and not args.force_notify:
@@ -379,6 +449,19 @@ def main() -> int:
                             for u in diff["updated"]
                         ],
                     },
+                    "last_fav_diff": {
+                        "added": fav_diff["added"],
+                        "removed": fav_diff["removed"],
+                        "updated": [
+                            {
+                                "name": u["name"],
+                                "from": u["from"],
+                                "to": u["to"],
+                            }
+                            for u in fav_diff["updated"]
+                        ],
+                        "watch_count": fav_diff.get("watch_count", 0),
+                    },
                 },
                 ensure_ascii=False,
                 indent=2,
@@ -389,7 +472,44 @@ def main() -> int:
         patched = patch_docs_json(attendance)
         print(f"saved attendance + state; docs_patched={patched}")
 
-    if args.notify and (diff["changed"] or args.force_notify):
+    should_notify = args.notify and (
+        fav_diff["changed"]
+        or (
+            args.force_notify
+            and (bool(watch_names) or fav_diff.get("watchlist_empty"))
+        )
+    )
+    if args.notify and diff["changed"] and not fav_diff["changed"]:
+        if fav_diff.get("watchlist_empty"):
+            print("notify skipped: watch_favorites.json の ayame が空")
+        else:
+            print("notify skipped: お気に入り以外の出勤変化のみ")
+
+    if should_notify:
+        if args.force_notify and not fav_diff["changed"]:
+            # 疎通: 監視リストにある現在出勤だけ抜粋
+            watch_set = set(watch_names)
+            current = [
+                g for g in (new_snap.get("girls") or []) if g.get("name") in watch_set
+            ]
+            force_lines = [
+                f"【あやめ お気に入り出勤・疎通】{jst_now_label()}",
+                f"監視お気に入り {len(watch_names)} 名 / いま出勤中 {len(current)} 名",
+            ]
+            if fav_diff.get("watchlist_empty"):
+                force_lines.append(
+                    "通知リストが空です。お気に入りページで書き出して更新してください。"
+                )
+                force_lines.append(FAV_SITE_URL)
+            else:
+                if current:
+                    force_lines.append("いま出勤:")
+                    force_lines.extend(f"  · {format_girl(g)}" for g in current)
+                else:
+                    force_lines.append("監視中のお気に入りはいま出勤表にいません。")
+                force_lines.append(SITE_URL)
+            message = "\n".join(force_lines)
+            print(message)
         channels = notify(message)
         if channels:
             print("notified via: " + ", ".join(channels))

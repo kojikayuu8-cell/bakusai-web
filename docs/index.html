@@ -74,6 +74,21 @@
           />
         </label>
         <p class="search-hint" id="searchHint" hidden></p>
+        <div class="watch-sync" id="watchSync" hidden>
+          <p class="watch-sync-lead" id="watchSyncLead">
+            Slack 通知は、リポジトリの通知リストに載ったお気に入りの出勤変化だけ送られます。
+          </p>
+          <p class="watch-sync-status" id="watchSyncStatus"></p>
+          <div class="watch-sync-actions">
+            <button type="button" class="btn ghost" id="watchExportBtn">
+              通知リストを書き出す
+            </button>
+            <button type="button" class="btn ghost" id="watchCopyBtn">
+              名前をコピー
+            </button>
+          </div>
+          <p class="watch-sync-hint" id="watchSyncHint"></p>
+        </div>
       </div>
       <div class="layout">
         <aside class="roster" id="roster" aria-label="出勤一覧"></aside>
