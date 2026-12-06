@@ -13,8 +13,8 @@
       "ここみ"
     ]
   },
-  "updated_at": "2026-12-06 23:00 JST",
-  "source_fetched_at": "2026-12-06T14:00:07Z",
+  "updated_at": "2026-12-06 23:31 JST",
+  "source_fetched_at": "2026-12-06T14:31:19Z",
   "note": "出勤・在籍は風俗情報サイト公開データ。爆サイは収集済み公開レスをキャスト名キーワードで突き合わせ。posts=15823 → hits=1352。ランキングは本文キーワード極性（高評価APIは未取得）。在籍全員にプロフィール／コメントのリード要約を付与。",
   "aliases": {
     "みれ": [
@@ -359,7 +359,7 @@
           "status": ""
         }
       ],
-      "status_today": "すぐヒメ"
+      "status_today": "待機中"
     },
     {
       "name": "みお",
@@ -617,7 +617,7 @@
           "status": ""
         }
       ],
-      "status_today": "待機中"
+      "status_today": "受付終了"
     },
     {
       "name": "ここみ",
@@ -891,7 +891,7 @@
       ],
       "photo": "assets/photos/as01_キヨシ.jpg",
       "schedule_today": "11:00~翌0:30",
-      "status_today": "すぐヒメ",
+      "status_today": "待機中",
       "official_href": "https://fujoho.jp/index.php?p=girl&id=5798936"
     },
     {
@@ -1003,7 +1003,7 @@
       ],
       "photo": "assets/photos/as09_アメミヤ.jpg",
       "schedule_today": "9:00~23:30",
-      "status_today": "待機中",
+      "status_today": "受付終了",
       "official_href": "https://fujoho.jp/index.php?p=girl&id=5755409"
     },
     {
